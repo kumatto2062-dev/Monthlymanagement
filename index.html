@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>IRIAM Event Collector v0.6</title>
+    <title>IRIAM Event Collector v0.6.1</title>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js"></script>
     <style>
       * {
@@ -348,9 +348,11 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
 </style></head>
   <body>
     <main>
-      <header class="mast"><div><h1>IRIAM イベント手帳</h1><small>Event Collector · v0.6　管理用</small></div><button id="top-import">S1〜S3のイベントを取り込む</button></header>
+      <header class="mast"><div><h1>IRIAM イベント手帳</h1><small>Event Collector · v0.6.1　管理用</small></div><button id="top-import">S1〜S3のイベントを取り込む</button></header>
 <section id="cloudPanel">
  <div class="flex"><strong>端末間の同期</strong><span id="syncLabel" role="status">端末保存</span><button id="signOut06" hidden>ログアウト</button></div>
+ <div class="flex"><span id="ruleResult" role="status">未ログイン ／ 端末に保存</span><button id="checkRules" class="secondary" title="保存済みデータがある場合は、同じ内容を再保存して権限を確認します">ルールを確認</button></div>
+ <div class="flex"><span id="eventSync" role="status"></span><button id="retryEvents" hidden>未同期のイベントを再送</button></div>
  <details id="cloudDetails" open>
   <summary>ログイン・データ移行</summary>
   <form id="cloudLogin" class="flex">
@@ -480,7 +482,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
 <button id="folder-start" type="button">自動受信フォルダーを選択</button><p id="folder-state" role="status"></p>
 </details>
 <p id="official-status" role="status"></p>
-<details><summary>受信ファイル・コピー済みデータから取り込む</summary><label>受信用JSONファイル<input id="receive-json" type="file" accept=".json,application/json"></label><textarea id="official-input" aria-label="公式イベントデータ"></textarea><button id="official-import">公式情報を取り込む</button></details></div>
+<label>イベント受信ファイル（iriam-inbox-….json）<input id="receive-json" type="file" accept=".json,application/json"></label><details><summary>コピー済みデータから取り込む</summary><textarea id="official-input" aria-label="公式イベントデータ"></textarea><button id="official-import">公式情報を取り込む</button></details></div>
         <details>
           <summary>補助辞書を手入力する（任意）</summary>
           <p>
@@ -1907,7 +1909,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
             if(e.data.phase==="ready")parent.postMessage({phase:"data",kind,nonce,payload},e.origin==="null"?"*":e.origin);
             else if(e.data.phase==="saved")finish(true);
           };
-          const timer=setTimeout(()=>finish(false),2500);
+          const timer=setTimeout(()=>finish(false),8000);
           window.addEventListener("message",listen);
           parent.postMessage({phase:"hello",kind,nonce},"*");
         });
@@ -2256,6 +2258,10 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
         if (!file) return;
         try {
           const data = JSON.parse(await file.text());
+          if(Array.isArray(data?.records) || data?.url || (Array.isArray(data)&&data[0]?.url&&!data[0]?.calendarMonth)){
+            await receive.official(data);
+            return;
+          }
           const imported = normalizeRows(data);
           if (!imported.length) throw Error("イベントが入っていません。");
           if (!confirm("編集中の表とOCRテキストを置き換えますか？")) return;
@@ -2442,7 +2448,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
           }
           try{await Promise.all([worker(),worker()]);}finally{notice.remove();}
         }
-        if(await deliver("official",records).catch(()=>false)){alert("月間予定に反映しました。Collectorで確認できます。");return;}
+        if(await deliver("official",records).catch(()=>false)){alert("手帳で受信しました。「参加イベントを選ぶ」で確認できます。");return;}
         const data=JSON.stringify({type:"iriam-weekly-inbox",records});
         const anchor=document.createElement("a"),blobURL=URL.createObjectURL(new Blob([data],{type:"application/json"}));
         anchor.href=blobURL;anchor.download="iriam-inbox-"+Date.now()+"-"+crypto.randomUUID()+".json";
@@ -2532,51 +2538,53 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
           $("official-status").textContent=peers.official?"受信待ち：開いたタブでイベントを選び「予定を手帳に送る」を押してください。":"ポップアップを許可してもう一度開いてください。";
         };
         receive.official=async data=>{
-            requireReady();
-            const original=officialList;
+            if(connecting && !cloud){
+              const until=Date.now()+5000;
+              while(connecting && !cloud && Date.now()<until)await new Promise(resolve=>setTimeout(resolve,100));
+            }
+            if(Array.isArray(data?.records))data=data.records;
+            if(data?.planner)throw Error("これは手帳の移行用JSONです。ログイン・データ移行から選択してください。");
+            let rejected=0;
             const next={...officialList};
             const received=new Set();
             const beforeIds=new Set(Object.keys(officialList));
             for(const item of Array.isArray(data)?data:[data]){
-              const o=officialRecord(item);if(!o)continue;const old=next[o.eventId];
+              let o;
+              try{o=officialRecord(item);}catch{rejected++;continue;}
+              if(!o)continue;
+              const old=next[o.eventId];
               if(rankBounds(o.rank || old?.rank || "") && !targetsS(o.rank || old?.rank))continue;
+              try{next[o.eventId]=mergeEvent(old,o);}catch{rejected++;continue;}
               received.add(o.eventId);
-              o.type ||= old?.type||"";o.rank ||= old?.rank||"";o.startDate ||= old?.startDate||"";
-              for(const k of ["startTime","endTime","difficulty"]){
-                if(k==="startTime" && old?.startTime && o.startDate!==old.startTime.slice(0,10)) continue;
-                o[k]??=old?.[k]??null;
-              }
-              next[o.eventId]=officialRecord(o);
             }
-            if(!received.size)throw Error("S1〜S3対象のイベントが見つかりませんでした。");
+            if(!received.size)throw Error(rejected?"イベント名・公式URL・日時の形式を確認してください。":"S1〜S3対象のイベントが見つかりませんでした。");
             if(cloud){
-              await commitCloud(current=>{
-                for(const id of received){
-                  if(!sameValue(original[id],current.events[id]) && !sameValue(next[id],current.events[id]))return;
-                  current.events[id]=next[id];
-                }
-                return current;
-              });
+              const batch=pendingEvents();
+              for(const id of received)batch[id]=next[id];
+              localStorage.setItem(inboxKey(),JSON.stringify(batch));
             }else{
-              officialList=next;matchCache.clear();
+              localStorage.setItem(officialKey,JSON.stringify(next));
+              showTransfer("端末保存済み。ログイン前に取り込んだ場合はログイン後に同じファイルを選択してください。");
             }
+            officialList=next;matchCache.clear();
             const records=[...received].map(id=>next[id]);
             const eligible=records.filter(o=>targetsS(o.rank));
             const inMonth=eligible.find(o=>o.startDate && o.startDate.slice(0,7)<=activeMonth && (o.endTime?.slice(0,7)||o.startDate.slice(0,7))>=activeMonth);
             const focus=inMonth || eligible.find(o=>o.startDate);
             if(focus && !inMonth){$("month").value=focus.startDate.slice(0,7);changeScope();}
-            $("schedule-mode").value="calendar";$("schedule-week").value="";
+            $("schedule-mode").value="list";$("schedule-week").value="";
             boardMonth=activeMonth;
             selectedDay=focus?"":"unknown";
             render();refreshMonthView();goStep(4);
-            $("weekly-status").textContent=received.size+"件受信・新規 "+[...received].filter(id=>!beforeIds.has(id)).length+"件 ／ 既存 "+[...received].filter(id=>beforeIds.has(id)).length+"件。月間予定に反映しました。";
+            $("weekly-status").textContent=received.size+"件受信・新規 "+[...received].filter(id=>!beforeIds.has(id)).length+"件 ／ 既存 "+[...received].filter(id=>beforeIds.has(id)).length+"件。参加候補に追加しました。";
             const complete=records.filter(o=>o.startDate && o.endTime).length;
             const startOnly=records.filter(o=>o.startDate && !o.endTime).length;
             $("weekly-status").textContent+=" 開始・終了日確認 "+complete+"件 ／ 開始日のみ "+startOnly+"件 ／ 開始日未確認 "+(records.length-complete-startOnly)+"件";
-            if(eligible.length<records.length)$("weekly-status").textContent+=" ／ ランク未確認で非表示 "+(records.length-eligible.length)+"件";
+            if(rejected)$("weekly-status").textContent+=" ／ 形式エラー "+rejected+"件";
+            if(eligible.length<records.length)$("weekly-status").textContent+=" ／ 対象ランク未確認 "+(records.length-eligible.length)+"件";
             $("receipt").textContent=new Date().toLocaleTimeString("ja-JP")+"  "+$("weekly-status").textContent;
             $("official-status").textContent=Object.keys(next).length+"件登録済み。名前の照合に反映しました。";
-            if(!cloud)try{localStorage.setItem(officialKey,JSON.stringify(next));}catch{$("official-status").textContent+=" このタブ内のみ保存。";}
+            if(cloud)void flushPending();
         };
         $("official-input").addEventListener("paste",async event=>{
           const text=event.clipboardData?.getData("text/plain");
@@ -3046,7 +3054,9 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
         $("undated").textContent="日付の要確認（"+events.filter(({row})=>!days(row)).length+"件）";
       }
       function refreshMonthView() {
-        const events = collectMonthEvents().filter(({row})=>targetsS(row.rank));
+        const catalogRows=collectMonthEvents();
+        const unknownRanks=catalogRows.filter(({row})=>officialList[row.eventId] && !rankBounds(row.rank||""));
+        const events=catalogRows.filter(({row})=>targetsS(row.rank));
         const first = activeMonth + "-01";
         const last = new Date(Date.UTC(+first.slice(0,4),+first.slice(5,7),0)).toISOString().slice(0,10);
         const weeks = new Set();
@@ -3093,7 +3103,20 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
         if(calendar)$("schedule-count").textContent=selectedDay?(selectedDay==="unknown"?"日付の要確認":selectedDay)+" ／ "+shown.length+"件":"";
         const container=$("schedule-results");
         container.replaceChildren();
+        $("unknownRankRows")?.remove();
         if(!shown.length && !(calendar&&!selectedDay&&events.length)) container.textContent=events.length?"条件に一致するイベントがありません。":"公式イベント一覧を送信するか、画像をOCRするとここに表示されます。";
+        if(!calendar && unknownRanks.length){
+          const unknown=document.createElement("details");
+          unknown.id="unknownRankRows";
+          unknown.append(textNode("summary","対象ランク未確認 "+unknownRanks.length+"件（公式詳細を確認）"));
+          for(const {row} of unknownRanks){
+            const link=textNode("a",row.name);
+            link.href=officialList[row.eventId].url;
+            link.target="_blank";link.rel="noopener";
+            unknown.append(document.createElement("br"),link);
+          }
+          container.prepend(unknown);
+        }
         for(const {row,sources,ambiguous} of shown) {
           const card=document.createElement("article");
           const title=document.createElement("strong");
@@ -3169,7 +3192,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
         const key="iriam-weekly-consumed-v1";
         try{JSON.parse(localStorage.getItem(key)||"[]").forEach(x=>seen.add(x));}catch{}
         async function scan(){
-          if(!folder||scanning||busy||connecting||saving||(cloud&&!cloudState))return;
+          if(!folder||scanning||busy||connecting||saving)return;
           scanning=true;
           try{
             const pending=[];
@@ -3198,7 +3221,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
           catch(error){if(error.name!=="AbortError")$("folder-state").textContent="フォルダーを選択できません："+error.message;}
         };
         $("receive-json").onchange=async e=>{
-          try{const file=e.target.files[0];if(!file)return;const data=JSON.parse(await file.text());await receive.official(data.type==="iriam-weekly-inbox"?data.records:data);}
+          try{const file=e.target.files[0];if(!file)return;const data=JSON.parse(await file.text());await receive.official(data);}
           catch(error){$("official-status").textContent="受信ファイルを読み込めません："+error.message;}
           finally{e.target.value="";}
         };
@@ -3209,6 +3232,99 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
       const cloudConfig={"apiKey": "AIzaSyB6SdGnGZHAdEFYkjqJgJyqNWKW6tX0UuU", "authDomain": "bordermanagement-ecc46.firebaseapp.com", "databaseURL": "https://bordermanagement-ecc46-default-rtdb.firebaseio.com/", "projectId": "bordermanagement-ecc46", "storageBucket": "bordermanagement-ecc46.firebasestorage.app", "messagingSenderId": "1008015540514", "appId": "1:1008015540514:web:6bb448f77a9b9b541e257b", "measurementId": "G-MGJ2717PMP"};
       let cloud=null,cloudState=null,connecting=false,saving=false;
       let editOriginal="",baseOriginal="",baseDirty=false;
+      function inboxKey(){
+        return "iriam-event-outbox-v1/"+cloud.uid;
+      }
+      function pendingEvents(){
+        return cloud?JSON.parse(localStorage.getItem(inboxKey())||"{}"):{};
+      }
+      function mergeEvent(old,record){
+        const result={...record};
+        if(!old)return result;
+        for(const field of ["type","rank","difficulty","startDate","startTime","endTime"]){
+          if(result[field]==null||result[field]==="")result[field]=old[field];
+        }
+        if(record.startDate && old.startDate!==record.startDate){
+          result.startTime=record.startTime;
+          result.endTime=record.endTime;
+        }
+        return officialRecord(result);
+      }
+      function overlayPending(){
+        if(!cloud)return;
+        const events={...(cloudState?.events||{})};
+        for(const [id,item] of Object.entries(pendingEvents())){
+          events[id]=mergeEvent(events[id],item);
+        }
+        officialList=events;
+        matchCache.clear();
+      }
+      let uploading=false;
+      function showTransfer(message){
+        $("eventSync").textContent=message;
+        $("retryEvents").hidden=!cloud||!Object.keys(pendingEvents()).length;
+      }
+      function connectionSummary(){
+        const c=cloud;
+        $("ruleResult").textContent=c?
+          "ログイン済み ／ 読み取り "+(c.read||"確認中")+" ／ 書き込み "+(c.write||"未確認")+" ／ "+(c.connected?"接続中":"未接続"):
+          "未ログイン ／ 端末に保存";
+      }
+      function denied(error){
+        return /permission|denied/i.test(String(error.code)+" "+error.message);
+      }
+      async function flushPending(){
+        if(!cloud||uploading)return;
+        const batch=pendingEvents(),size=Object.keys(batch).length;
+        if(!size)return;
+        if(!cloudState||!cloud.ready||!cloud.connected||saving||connecting){
+          const reason=cloud.error?"ルール・接続を確認してください。":!cloudState&&cloud.ready?"「ログイン・データ移行」で初回データを選択してください。":"接続または保存の完了を待っています。";
+          showTransfer(size+"件を端末に保存済み。"+reason);return;
+        }
+        uploading=true;showTransfer(size+"件を端末に保存済み。Firebaseへ同期中…");
+        let completed=false;
+        try{
+          await commitCloud(current=>{
+            for(const [id,item] of Object.entries(batch))current.events[id]=mergeEvent(current.events[id],item);
+            return current;
+          });
+          const remaining=pendingEvents();
+          for(const [id,item] of Object.entries(batch))if(sameValue(remaining[id],item))delete remaining[id];
+          localStorage.setItem(inboxKey(),JSON.stringify(remaining));
+          completed=true;
+          showTransfer(size+"件をFirebaseに保存しました。");
+        }catch(error){
+          showTransfer("端末保存済み・未同期 "+size+"件。"+(denied(error)?"Firebaseが書き込みを拒否しました。":error.message));
+        }finally{
+          uploading=false;
+          if(completed && Object.keys(pendingEvents()).length)queueMicrotask(flushPending);
+        }
+      }
+      $("retryEvents").onclick=flushPending;
+      $("checkRules").onclick=async()=>{
+        if(!cloud)return status06("先にボーダー管理のアカウントでログインしてください。");
+        if(!cloud.connected||saving)return status06("接続・保存完了後に再度お試しください。");
+        const session=cloud;
+        $("checkRules").disabled=true;
+        session.read="確認中";session.write="未確認";connectionSummary();
+        try{
+          const snap=await session.db.get(session.ref);
+          if(!session.connected)throw Error("オフラインです。");
+          session.read="成功";
+          if(session.error){
+            status06("読み取りを再確認しました。再接続のためページを再読み込みしてください。");return;
+          }
+          if(!snap.exists()){
+            status06("読み取り成功。書き込みは初回データの保存時に判定します。");return;
+          }
+          if(!session.ready||!cloudState)return;
+          await commitCloud(current=>current);
+          status06("本人の保存先で読み書きに成功しました。");
+        }catch(error){
+          if(session.read!=="成功")session.read=denied(error)?"拒否":"通信失敗";
+          report06(error);
+        }finally{connectionSummary();$("checkRules").disabled=false;}
+      };
       const status06=message=>$("syncLabel").textContent=message;
       const sameValue=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
       function deviceData(){
@@ -3257,19 +3373,20 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
       $("initial").oninput=()=>{baseDirty=true;};
       function applyState(state){
         if(cloud)cloudState=state;
-        planner=state.planner;officialList=state.events;matchCache.clear();
+        planner=state.planner;officialList=state.events;overlayPending();matchCache.clear();
         if(!baseDirty)resetBaseFields();
         $("official-status").textContent=Object.keys(officialList).length+"件登録済み";
         render();refreshMonthView();
       }
       function cloudStatus(){
+        connectionSummary();
         if(!cloud)return;
         const state=!cloud.ready?"接続確認中":!cloud.connected?"オフライン・保存待機":saving?"保存中…":cloudState?"同期中":"初回データを選択してください";
         status06(cloud.mail+" ／ "+state);
       }
       function report06(error){
         const code=String(error.code||"").toLowerCase();
-        const msg=code.includes("permission")?"Firebaseのアクセス権がありません。付属のルールを確認してください。":
+        const msg=denied(error)?"Firebaseのアクセス権がありません。付属のルールを確認してください。":
           code.startsWith("auth/")?"ログインできませんでした。メール・パスワードと接続を確認してください。":
           error.message||"同期できませんでした。";
         status06(msg);$("cloudDetails").open=true;return msg;
@@ -3292,9 +3409,16 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
             return JSON.stringify(validateState(changed));
           },{applyLocally:false});
           if(!result.committed)throw Error("別の端末で同じ項目が更新されました。最新の内容を確認して再編集してください。");
-        }finally{saving=false;cloudStatus();}
+          session.write="成功";
+        }catch(error){
+          session.write=denied(error)?"拒否":"未確認";throw error;
+        }finally{
+          saving=false;cloudStatus();
+          if(!uploading && session.write==="成功")queueMicrotask(flushPending);
+        }
       }
       function acceptSnapshot(raw){
+        cloud.read="成功";
         if(raw===null && cloudState)throw Error("同期データが削除されました。再ログインしてください。");
         if(raw!==null)applyState(validateState(JSON.parse(raw)));
         cloud.ready=true;
@@ -3303,7 +3427,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
         $("importLabel06").hidden=!!cloudState;
         $("cloudNote").textContent=cloudState?"同じアカウントの端末で自動同期します。OCRの下書きはこの端末に保存されます。":"初回のみ移行用JSONを選ぶか、端末の内容で開始します。";
         if(cloudState && !cloud.started){$("cloudDetails").open=false;cloud.started=true;}
-        cloudStatus();
+        cloudStatus();queueMicrotask(flushPending);
       }
       let auth06,authAPI;
       async function connect06(email,password){
@@ -3318,8 +3442,8 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
           const user=email?(await auth.signInWithEmailAndPassword(auth06,email,password)).user:auth06.currentUser;
           if(!user){status06("端末保存");return;}
           const database=db.getDatabase(instance);
-          const session={db,mail:user.email,ref:db.ref(database,"eventPlannerV06/"+user.uid),connected:false,ready:false};
-          cloud=session;
+          const session={db,uid:user.uid,mail:user.email,ref:db.ref(database,"eventPlannerV06/"+user.uid),connected:false,ready:false};
+          cloud=session;overlayPending();refreshMonthView();connectionSummary();
           $("cloudLogin").hidden=true;$("signOut06").hidden=false;
           $("reset-data").disabled=true;$("importLabel06").hidden=true;
           $("reset-data").closest("details").hidden=true;
@@ -3328,16 +3452,16 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
           });
           session.stopConnection=db.onValue(db.ref(database,".info/connected"),snap=>{
             session.connected=snap.val()===true;
-            if(cloud===session && !session.error)cloudStatus();
+            if(cloud===session && !session.error){cloudStatus();if(session.connected)queueMicrotask(flushPending);}
           });
           session.stopData=db.onValue(session.ref,snap=>{
             if(session!==cloud)return;
             try{acceptSnapshot(snap.val());}
             catch(error){session.ready=false;session.error=true;report06(error);}
-          },error=>{session.ready=false;session.error=true;report06(error);});
+          },error=>{session.ready=false;session.error=true;session.read=denied(error)?"拒否":"通信失敗";connectionSummary();report06(error);flushPending();});
         }catch(error){
           if(email)report06(error);else status06("端末保存 ／ Firebaseに接続できません");
-        }finally{connecting=false;$("connect06").disabled=false;$("password06").value="";}
+        }finally{connecting=false;queueMicrotask(flushPending);$("connect06").disabled=false;$("password06").value="";}
       }
       $("cloudLogin").onsubmit=e=>{
         e.preventDefault();connect06($("mail06").value.trim(),$("password06").value);
@@ -3356,12 +3480,18 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
       }
       $("startLocal06").onclick=()=>migrate(deviceData()).catch(error=>alert(report06(error)));
       $("loadCopy06").onchange=async e=>{
-        try{const file=e.target.files[0];if(file)await migrate(JSON.parse(await file.text()));}
+        try{
+          const file=e.target.files[0];if(!file)return;
+          const data=JSON.parse(await file.text());
+          if(Array.isArray(data)||Array.isArray(data.records)||data.url)await receive.official(data);
+          else await migrate(data);
+        }
         catch(error){alert(report06(error));}finally{e.target.value="";}
       };
       $("importLabel06").hidden=true;
       $("clearEvents06").onclick=async()=>{
         if(!cloudState || !confirm("全端末の公式イベントと参加予定を削除します。ランク計画と備考は残ります。削除しますか？"))return;
+        if(Object.keys(pendingEvents()).length)return alert("未同期の受信データがあります。再送後に削除してください。");
         const previous=cloudState;
         try{
           await commitCloud(current=>{
