@@ -1,0 +1,3398 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>IRIAM Event Collector v0.6</title>
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #f1f5f9;
+        color: #18283b;
+        font:
+          15px system-ui,
+          sans-serif;
+      }
+      main {
+        max-width: 1200px;
+        margin: auto;
+        padding: 20px;
+      }
+      header {
+        background: #12334d;
+        color: white;
+        padding: 24px;
+        border-radius: 16px;
+      }
+      h1 {
+        font-size: 25px;
+        margin: 0;
+      }
+      h2 {
+        font-size: 18px;
+      }
+      section {
+        background: white;
+        border: 1px solid #dbe4ed;
+        border-radius: 14px;
+        padding: 18px;
+        margin-top: 16px;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+        padding: 9px;
+        border: 1px solid #bccbd8;
+        border-radius: 7px;
+      }
+      button {
+        cursor: pointer;
+        background: #087ca5;
+        color: white;
+        border: 0;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      .secondary {
+        background: #526579;
+      }
+      .danger {
+        background: #a63c47;
+      }
+      .flex {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      label {
+        display: grid;
+        gap: 5px;
+      }
+      img {
+        max-width: 100%;
+        max-height: 650px;
+        object-fit: contain;
+      }
+      textarea {
+        width: 100%;
+        min-height: 160px;
+      }
+      progress {
+        width: 100%;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+      }
+      .scroll {
+        overflow: auto;
+      }
+      table {
+        border-collapse: collapse;
+        width: 100%;
+        min-width: 860px;
+      }
+      td,
+      th {
+        padding: 5px;
+        border-bottom: 1px solid #e3e9ef;
+        text-align: left;
+      }
+      td input,
+      td select {
+        width: 100%;
+        min-width: 95px;
+      }
+      td:nth-child(1) input {
+        min-width: 260px;
+      }
+      .warn {
+        color: #a65a00;
+      }
+      small {
+        color: #526579;
+      }
+      header small {
+        color: #d4e5ef;
+      }
+      @media (max-width: 700px) {
+        main {
+          padding: 10px;
+        }
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        section {
+          padding: 12px;
+        }
+        table {
+          min-width: 0;
+        }
+        thead {
+          position: absolute;
+          clip-path: inset(50%);
+        }
+        tbody,
+        tr,
+        td {
+          display: block;
+        }
+        tr {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 6px;
+          border-bottom: 1px solid #bccbd8;
+          padding: 8px 0;
+        }
+        td {
+          border: 0;
+          min-width: 0;
+        }
+        td:first-child {
+          grid-column: 1/-1;
+        }
+        td::before {
+          content: attr(data-label);
+          display: block;
+          font-size: 12px;
+          color: #526579;
+        }
+        td input,
+        td select,
+        td:nth-child(1) input {
+          min-width: 0;
+        }
+        td input[type="checkbox"] {
+          width: auto;
+        }
+        input[type="file"] {
+          max-width: 100%;
+        }
+      }
+      .layout > section {
+        min-width: 0;
+      }
+      #preview:not([src]) {
+        display: none;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible {
+        outline: 2px solid #087ca5;
+        outline-offset: 2px;
+      }
+      .review-reason {
+        display: block;
+        min-width: 145px;
+        font-size: 13px;
+        margin-top: 4px;
+      }
+      .needs-review .review-reason {
+        color: #874200;
+      }
+      input[aria-invalid="true"],
+      select[aria-invalid="true"] {
+        border-color: #aa5100;
+        background: #fff5e6;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #unparsed li {
+        margin: 8px 0;
+        overflow-wrap: anywhere;
+      }
+      #unparsed button {
+        margin: 6px;
+      }
+      #collection {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+        gap: 8px;
+        padding: 0;
+        list-style: none;
+      }
+      #collection li {
+        min-width: 0;
+        padding: 9px;
+        border: 1px solid #bccbd8;
+        border-radius: 8px;
+      }
+      #collection li[data-active="true"] {
+        border: 2px solid #087ca5;
+        padding: 8px;
+      }
+      #collection small {
+        display: block;
+        overflow-wrap: anywhere;
+        margin: 5px 0;
+      }
+      #collection button {
+        margin: 2px 4px 2px 0;
+      }
+      #batch-fields {
+        display: grid;
+        gap: 8px;
+      }
+      #portal-data {
+        min-height: 4em;
+      }
+      #batch-fields input {
+        width: 100%;
+      }
+      #batch-results {
+        overflow-wrap: anywhere;
+      }
+    #schedule-results article{border-top:1px solid #dbe4ed;padding:12px 0;overflow-wrap:anywhere}#schedule-results article p{margin:4px 0}#schedule-results button{margin:3px;font-size:13px}#schedule-results small{color:#874200}.step>summary{font-weight:700;font-size:1.15rem;cursor:pointer;padding:5px}nav{margin-top:12px}.layout:has(.step:not([open])){align-items:start}#month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:8px 0}
+        #month-grid>span{text-align:center;font-weight:600}#month-grid button{display:flex;flex-direction:column;align-items:start;min-height:64px;padding:6px;background:white;color:#18283b;border:1px solid #cad7df;text-align:left;overflow:hidden}
+        #month-grid button.has-events{background:#edf7fb;border-color:#79b7ce}#month-grid button.outside{color:#667788}
+        #month-grid button[aria-pressed=true]{outline:2px solid #065877;outline-offset:-2px;background:#d0ebf4}
+        #month-grid .preview-name{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+        @media(max-width:700px){#month-grid button{min-height:48px;padding:3px}#month-grid small{font-size:10px}#month-grid .preview-name{display:none}}
+        #plan-board[hidden]{display:none}#plan-board{display:grid;gap:14px}.plan-week{border:1px solid #c6d7cf;border-radius:12px;padding:12px;background:white}.plan-week h4{margin:0 0 9px}.plan-days,.bar-track{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}.plan-days{font-size:.85rem;border-bottom:1px solid #c6d7cf;padding-bottom:5px}.bar-track{background:repeating-linear-gradient(to right,#dae6df 0 1px,transparent 1px calc(100% / 7));height:13px}.bar-track span{background:#286753;border-radius:6px}.plan-entry{margin:10px 0 0;overflow-wrap:anywhere}.plan-entry small{margin-right:8px;color:#345c4a}.plan-week p{margin:8px 0}.day-choices{display:flex;gap:5px;flex-wrap:wrap}.day-choices button[aria-pressed=true]{background:#224d40;color:white}.day-choices button[aria-pressed=false]{background:#e9f2ec;color:#244c40}.day-choices button:disabled{color:#605f5f;background:#eee}#month-grid .week-booking{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:#edf5ef;border-radius:4px;padding-bottom:4px}#month-grid .week-booking button{grid-column:1/-1;min-height:0;background:transparent;border:0;color:#194f3b;font-size:14px;font-weight:650;padding:4px 8px;overflow-wrap:anywhere}#month-grid .week-booking span{height:9px;background:#287251;border-radius:6px}#month-grid .calendar-week>time{text-align:center;padding:6px 0;border-top:1px solid #cad7cf;font-variant-numeric:tabular-nums}</style>
+  <style>
+body{background:#f5f3ed;color:#203b34;font-family:system-ui,sans-serif}main{max-width:1100px}
+.mast{background:#19473d;color:#fff;border-radius:16px;padding:22px 26px;display:flex;align-items:center;justify-content:space-between;gap:12px}.mast h1{font-size:clamp(21px,4vw,32px)}.mast small{color:#c6ddd4}.mast button{background:#f7e3ab;color:#25392c;font-weight:700}
+#views{display:flex;gap:5px;border-bottom:1px solid #c6cec4;margin:14px 0 0;padding-bottom:5px}#views button{background:transparent;color:#385548}#views button[aria-pressed=true]{background:#215549;color:white}
+#receipt{color:#355449;font-size:14px}section{border-color:#d8ded5;box-shadow:0 2px 7px #12351a09}button{background:#216453}.bookmark{display:inline-block;background:#eaf2ec;color:#215345;padding:9px 12px;border-radius:6px;font-weight:650}#intake details{margin-top:16px}#month-grid button.has-events{background:#e2f0e7;border-color:#91b5a1}#month-grid button[aria-pressed=true]{background:#bde1ca;outline-color:#285d43}#schedule .step>summary{list-style:none;font-size:1.45rem}#schedule summary::marker{content:""}
+#month-grid{gap:4px}#month-grid .calendar-week>time{box-sizing:border-box;display:grid;place-items:center;min-height:58px;padding:7px 0;border:1px solid #92a99e;border-radius:7px;background:#fff;color:#183b30;font-size:clamp(22px,3vw,30px);font-weight:700;line-height:1.2}#month-grid .calendar-week>time.adjacent{background:#eef1ee;color:#53655d;font-size:18px}#month-grid .sat{color:#18528a;background:#eef5fb}#month-grid .sun{color:#983d40;background:#fff3f3}#month-grid>span{padding:7px 0;border-radius:4px;background:#edf2ee}.schedule-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}.schedule-actions button{background:#fff;color:#245646;border:1px solid #7c998a;min-height:42px}.schedule-actions button[aria-pressed=true]{background:#205543;color:#fff}.schedule-actions label{display:flex;align-items:center;gap:5px;margin:0}.schedule-actions input{width:auto}#month-heading{font-size:1.55rem;margin:16px 0 4px}#month-grid .week-booking{padding:4px 0 7px;margin-bottom:4px}#month-grid .week-booking button{font-size:15px}#views{flex-wrap:wrap}#schedule label[hidden]{display:none}@media(max-width:600px){#month-grid{gap:2px}#month-grid .calendar-week>time{min-height:44px;border-radius:4px}#month-grid .calendar-week>time.adjacent{font-size:15px}.mast{padding:15px;flex-wrap:wrap}#views button{padding:8px}.schedule-actions label{flex-basis:100%}}.calendar-week{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:inherit;isolation:isolate}#month-grid .calendar-week>time{grid-row:1/-1;display:block;min-height:52px;padding-top:5px}#month-grid .booking-band{display:block;min-width:0;min-height:30px;margin:0 2px 5px;border:0;border-radius:5px;padding:4px 6px;background:#21634d;color:white;font-size:14px;font-weight:650;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;z-index:1}#month-grid .booking-band:focus-visible{outline:3px solid #d59524;outline-offset:-2px}</style><style>[hidden]{display:none!important}
+#planner .schedule-actions{margin-bottom:8px}
+#planner .period{align-items:center;gap:6px}
+#planner .period button{font-size:20px;min-width:40px;padding:6px 12px}
+#planner #shareMonth{font-size:14px}
+#view-month{width:158px}
+#rankStats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0}
+#rankStats div{background:#eef5f0;border-radius:10px;padding:12px;color:#406357;font-size:13px}
+#rankStats b{display:block;font-size:20px;color:#163d33}
+#rankConfig{padding:10px 0;border-bottom:1px solid #dae4df;font-size:14px}
+#rankConfig summary{cursor:pointer;font-weight:650}
+#initial{margin:12px 0}
+#initial input[type=number]{width:90px}
+#warning:not(:empty),#dayError:not(:empty){background:#fff1db;color:#843716;padding:10px}
+#month-grid .calendar-week>.rankCell{grid-row:1/-1;display:flex;flex-direction:column;align-items:center;min-width:0;padding:6px 1px;border:1px solid #b4c8c0;background:white;border-radius:7px;color:#244338;font-size:13px;text-align:center;line-height:1.5}
+#month-grid .rankCell:hover{background:#e7f4ed}
+#month-grid .rankCell time{font-size:23px;font-weight:700}
+#month-grid .rankCell .score{font-size:16px;font-weight:750;color:#205840}
+#month-grid .rankCell .done{color:#235999}
+#month-grid .rankCell .result{font-weight:bold;color:#894513}
+#month-grid .rankCell .adjacent{font-size:17px;color:#637970}
+#month-grid .calendar-week>.rankCell:disabled{opacity:.75}
+#month-grid .calendar-week>.rankCell.current{box-shadow:inset 0 0 0 2px #278462}
+#month-grid .rankCell .memo{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#month-grid .calendar-week>time small{display:block;font-size:12px;overflow-wrap:anywhere}
+#planTable{overflow:auto;max-height:68vh;margin-top:12px}
+#planTable table{min-width:950px;width:100%;border-collapse:collapse}
+#planTable td,#planTable th{width:auto;padding:8px;font-size:14px;white-space:nowrap;text-align:left}
+#planTable th{position:sticky;top:0;background:#e6f1eb}
+#planTable td:last-child{white-space:pre-wrap;min-width:140px}
+#editor{width:min(480px,95vw);max-height:94dvh;border:none;color:#183b32;border-radius:18px;padding:20px}
+#editor::backdrop{background:#112d2880}
+#editor .flex{justify-content:space-between;align-items:center}
+#editor h2{margin:0}
+#editor label{display:block;margin:8px 0;font-size:14px}
+#editor input,#editor select,#editor textarea{width:100%;min-height:40px;height:auto;font-size:16px}
+#editor .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#editor p,#forecast{font-size:14px;line-height:1.6}
+#editor #projection{padding:10px;background:#edf5ef;border-radius:8px}
+#saveDay{width:100%}
+@media(max-width:680px){
+main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
+#month-grid .calendar-week>.rankCell{font-size:11px;line-height:1.6}
+#month-grid .rankCell .score{font-size:13px}
+#month-grid .rankCell time{font-size:18px}
+#planner .schedule-actions button{font-size:13px;padding:6px}
+}
+</style><style>
+#month-grid time .public-score{display:block;font-size:clamp(13px,3vw,19px);line-height:1.6;color:#205345}
+#month-grid time .public-keep,#month-grid time .public-up,#month-grid time .public-down{
+ display:block;width:calc(100% - 6px);max-width:114px;margin:4px auto 0;padding:4px 0;
+ color:white;background:#17594d;border-radius:5px;font-weight:900;font-size:clamp(12px,2.1vw,17px);line-height:1.35;
+ white-space:nowrap;box-shadow:0 2px 0 #0002;
+}
+#month-grid time .public-up{background:#7026a4}
+#month-grid time .public-down{background:#9d3039}
+@media(max-width:500px){
+ #month-grid time .public-score{font-size:11px}
+ #month-grid time .public-keep,#month-grid time .public-up,#month-grid time .public-down{font-size:clamp(10px,3.1vw,14px);width:calc(100% - 2px);padding:5px 0}
+}
+</style><style>#forecast div{white-space:pre-line;margin:8px 0;padding:9px;background:#f2f6f4;border-radius:7px;font-size:12px}#forecast div::first-line{font-size:16px;font-weight:bold;color:#174d3b}#borderInfo{display:block;margin-bottom:8px}</style><style>
+#month-grid [data-support="2"]{--ink:#1562ae;--tint:#eaf4ff;--edge:#76acdf}
+#month-grid [data-support="4"]{--ink:#a64800;--tint:#fff1d9;--edge:#ec9b36}
+#month-grid [data-support="6"]{--ink:#bd1645;--tint:#ffe4ec;--edge:#ce2152}
+#month-grid .calendar-week>time[data-support]{background:var(--tint);border-color:var(--edge);color:#192f3b}
+#month-grid .calendar-week>time[data-support="6"]{box-shadow:inset 0 0 0 1px var(--edge)}
+#month-grid [data-support] .public-score{background:var(--ink);color:white;font-weight:800;border-radius:6px;font-variant-numeric:tabular-nums;text-align:center}
+#month-grid time[data-support] .public-score{margin:3px auto;max-width:calc(100% - 4px);width:68px;font-size:clamp(16px,3vw,20px);line-height:1.4}
+#month-grid time:not([data-support]) .public-score{color:#5a6965;font-weight:500}
+@media print{#month-grid{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style><style>
+#month-grid time .public-rank{display:block;color:#243c50;font:800 clamp(14px,2vw,18px)/1.45 system-ui,sans-serif;margin:1px auto;white-space:nowrap}
+#month-grid time .public-rank.transition{color:#552588;font-size:clamp(10px,2.55vw,17px);letter-spacing:-.04em}
+@media(max-width:380px){#month-grid time .public-rank.transition{font-size:9px}}
+</style><style>
+#cloudPanel{margin:12px 0;padding:12px 16px}
+#cloudPanel summary{cursor:pointer;margin:8px 0}
+#cloudPanel input{max-width:100%}
+#syncLabel{color:#245749;overflow-wrap:anywhere}
+#cloudPanel label{max-width:100%}
+</style></head>
+  <body>
+    <main>
+      <header class="mast"><div><h1>IRIAM イベント手帳</h1><small>Event Collector · v0.6　管理用</small></div><button id="top-import">S1〜S3のイベントを取り込む</button></header>
+<section id="cloudPanel">
+ <div class="flex"><strong>端末間の同期</strong><span id="syncLabel" role="status">端末保存</span><button id="signOut06" hidden>ログアウト</button></div>
+ <details id="cloudDetails" open>
+  <summary>ログイン・データ移行</summary>
+  <form id="cloudLogin" class="flex">
+   <label>ボーダー管理のメールアドレス<input id="mail06" autocomplete="username" type="email" required></label>
+   <label>パスワード<input id="password06" type="password" autocomplete="current-password" required></label>
+   <button id="connect06">ログインして同期</button>
+  </form>
+  <p id="cloudNote">初回は同じアカウントでログインし、移行用JSONを読み込んでください。同期対象はランク計画・実績・備考・公式イベント・参加予定です。OCR作業は端末ごとに保存します。</p>
+  <div class="flex"><button hidden class="danger" id="clearEvents06">同期したイベント・参加予定を削除</button><button id="saveCopy06" class="secondary">バックアップを保存</button>
+   <label id="importLabel06">移行用JSONを選択<input type="file" accept=".json" id="loadCopy06"></label>
+   <button id="startLocal06" hidden>この端末のデータで同期開始</button></div>
+  <details><summary>旧版で編集した内容を移すには</summary>
+   <p>次のリンクをブックマークバーにドラッグし、編集に使った旧版を開いて実行します。取得したJSONは個人用です。</p>
+   <a id="backupLink06" class="bookmark" draggable="true">旧版の手帳を保存</a>
+  </details>
+ </details>
+</section>
+      <nav id="views" aria-label="表示切替"><button data-view="calendar">月間カレンダー</button><button data-view="import">取り込み</button><button data-view="tools">OCR・編集</button></nav><details><summary>データ管理</summary><p>このブラウザの全月・全ランクの公式イベント、OCR編集データ、照合リスト、自分の予定を削除します。</p><button type="button" id="reset-data">イベントと参加予定を削除</button></details>
+      <p id="receipt" role="status">S1〜S3のイベントを取り込むと、ここに受信結果が表示されます。</p>
+      <section id="intake"><h2>S1〜S3のイベントを取り込む</h2></section>
+      <section><details class="step" open><summary>1. 画像を取り込む</summary>
+        <div class="flex">
+          <label>対象月<input id="month" type="month" value="2026-12" /></label
+          ><label
+            >カレンダー区分<select id="group">
+              <option>S1～S3</option>
+              <option>A1～A3</option>
+              <option>B1～B3</option>
+              <option>C4～C5</option>
+              <option>D～C3</option>
+            </select></label
+          ><label
+            >画像ファイル<input id="file" type="file" accept="image/*,.jxl"
+          /></label>
+        </div>
+        <p>
+          <a
+            href="https://www.iriam.app/eventportal/events/browse"
+            target="_blank"
+            rel="noopener noreferrer"
+            >公式イベントカレンダーを開く</a
+          >
+        </p>
+        <p>
+          公式ページで対象月と各ランクを選び、保存した画像を対応する区分に登録してください。
+        </p>
+        <p id="image-count" role="status"></p>
+        <ul id="collection" aria-label="ランク区分別の登録画像"></ul>
+        <div class="flex">
+          <button id="portal-open" type="button">
+            公式ポータルを開く（カレンダー用）
+          </button>
+          <button id="batch-run" type="button">取得してOCR</button>
+        </div>
+        <label
+          >取得データを貼り付け
+          <textarea
+            id="portal-data"
+            rows="2"
+            placeholder="公式ポータルでコピーしたデータ"
+          ></textarea>
+        </label>
+        <p>
+          <button id="portal-import" type="button">反映してOCRを開始</button>
+        </p>
+        <p>Collectorで公式ポータルを開く → 公式タブで「IRIAM カレンダー収集」 → Collectorで「取得してOCR」。初回・旧版からの更新時は下の初回設定でブックマークを登録してください。</p>
+        <details id="batch-panel">
+          <summary>初回設定・画像URL（カレンダー用）</summary>
+          <p>
+            PCのブラウザで、下のリンクをブックマークバーにドラッグします。「公式ポータルを開く（カレンダー用）」でページを開き、登録したブックマークを押すと、対象月のランクを順に選択してURLを集めます。
+          </p>
+          <p>
+            <a id="portal-bookmark" draggable="true">IRIAM カレンダー収集</a>
+          </p>
+          <div id="batch-fields"></div>
+        </details>
+        <p id="portal-status" role="status"></p>
+        <ul id="batch-results" aria-live="polite"></ul>
+        <p id="image-storage" role="status"></p>
+        <p>
+          <small
+            >PNG・JPEG・WebP推奨。JPEG
+            XLにも対応しています。画像はOCRサービスへ送信せず、端末内で処理します。初回はライブラリ・辞書の取得にネット接続が必要です。</small
+          >
+        </p>
+        <div class="flex">
+          <button id="run" disabled>文字認識を開始</button
+          ><button id="demo" class="secondary">サンプルで試す</button>
+        </div>
+        <p id="status" role="status">画像を選択してください。</p>
+        <progress id="progress" max="1" value="0"></progress>
+      </details></section>
+      <div class="layout">
+        <section><details class="step"><summary>2. 元画像</summary>
+          <p>
+            <a id="full-image" target="_blank" rel="noopener" hidden
+              >元画像を拡大表示</a
+            >
+          </p>
+          <img id="preview" alt="選択画像のプレビュー" />
+        </details></section>
+        <section><details class="step"><summary>3. OCR結果（修正可能）</summary>
+          <textarea
+            id="raw"
+            placeholder="認識結果がここに表示されます。手入力も可能です。"
+          ></textarea>
+          <div class="flex"><button id="parse">イベント表に変換</button></div>
+          <p>
+            <small
+              >カレンダーからのOCRは、ランク｜形式｜イベント名｜開始日～終了日｜再OCRの名前候補の順に表示します。未読の項目は空欄で残します。</small
+            >
+          </p>
+          <details>
+            <summary id="reject-count">表に取り込めなかった行（0件）</summary>
+            <p>イベント行がある場合は「表に追加」で手入力用の行を作れます。</p>
+            <ul id="unparsed"></ul>
+          </details>
+        </details></section>
+      </div>
+      <section><details class="step"><summary>4. イベント一覧</summary><div id="official-work">
+<p>公式タブで一覧を表示し、ブックマークバーの「予定を手帳に送る」を押してください。</p>
+<button id="official-open">S1〜S3の公式一覧を開く</button>
+<details open><summary>初回設定・旧版からの更新</summary>
+<p>① このリンクをブックマークバーへドラッグし、古いブックマークを置き換えます。</p>
+<a class="bookmark" id="official-bookmark" draggable="true">予定を手帳に送る</a>
+<p>② PC版Chromeで直接受信できない場合は、専用フォルダー（例：IRIAM受信）を作り、Chromeのダウンロード保存先と、下の自動受信フォルダーの両方に指定してください。公式タブとの接続が切れても、そのフォルダーの受信ファイルを自動で取り込みます。ブラウザで保存先を尋ねられたら同じフォルダーを選びます。</p>
+<button id="folder-start" type="button">自動受信フォルダーを選択</button><p id="folder-state" role="status"></p>
+</details>
+<p id="official-status" role="status"></p>
+<details><summary>受信ファイル・コピー済みデータから取り込む</summary><label>受信用JSONファイル<input id="receive-json" type="file" accept=".json,application/json"></label><textarea id="official-input" aria-label="公式イベントデータ"></textarea><button id="official-import">公式情報を取り込む</button></details></div>
+        <details>
+          <summary>補助辞書を手入力する（任意）</summary>
+          <p>
+            S1〜S3のイベントを取り込むと名前の照合が自動で始まります。個別に候補を追加するときだけ、1行に「イベント名・開始日（YYYY-MM-DD）・対象ランク」の順でタブ区切りで貼り付けてください。JSON配列（name,
+            startDate, rank）も使えます。
+          </p>
+          <textarea
+            id="catalog-input"
+            aria-label="公式イベント名の照合用リスト"
+          ></textarea>
+          <button id="catalog-apply">リストを登録して照合</button>
+          <p id="catalog-status" role="status"></p>
+        </details>
+        <p id="summary" role="status"></p>
+        <p id="draft-status" role="status">
+          編集中の表とOCRテキストをこのブラウザに自動保存します。
+        </p>
+        <div class="flex">
+          <button id="add" class="secondary">＋ 行を追加</button
+          ><button id="csv">CSV出力</button><button id="json">JSON出力</button>
+          <button id="import-json" class="secondary">JSONを読み込む</button>
+          <input
+            id="json-file"
+            type="file"
+            accept=".json,application/json"
+            hidden
+          />
+          <label for="filter"
+            >表示
+            <select id="filter">
+              <option value="all">すべて</option>
+              <option value="review">要確認のみ</option>
+              <option value="names">名前の候補あり（未確認）</option>
+              <option value="fix">要修正のみ</option>
+            </select>
+          </label>
+        </div>
+        <p class="warn">
+          日数は開始日と終了日を含む暦日数です。終了日や開催時刻が読み取れない場合は未確認です。出力前に元画像と照合してください。
+        </p>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>イベント名</th>
+                <th>対象ランク</th>
+                <th>形式</th>
+                <th>開始日</th>
+                <th>終了日</th>
+                <th>日数</th>
+                <th>確認・修正箇所</th>
+                <th>削除</th>
+              </tr>
+            </thead>
+            <tbody id="rows"></tbody>
+          </table>
+        </div>
+      </details></section>
+      <section id="schedule"><details class="step"><summary>参加スケジュール</summary>
+<div id="planner">
+ <div class="schedule-actions">
+  <button data-mode="calendar">管理用</button><button data-mode="public">公開用</button><button data-mode="table">計画一覧</button><button data-mode="list">参加イベントを選ぶ</button>
+ </div>
+ <div class="flex period"><button id="beforeMonth" aria-label="前月">‹</button><input type="month" id="view-month" aria-label="表示月" min="2000-01" max="2100-12"><button id="afterMonth" aria-label="翌月">›</button><button id="shareMonth" hidden>公開用HTMLを保存</button></div>
+ <div id="manager">
+  <div id="rankStats"></div>
+  <details id="rankConfig"><summary>初期設定・ボーダー履歴</summary>
+   <form class="flex" id="initial"><label>起点日<input type="date" id="baseDate" required min="2000-01-01" max="2100-12-31"></label><label>ランク<select id="baseRank"></select></label><label>前日までの合計<input type="number" id="baseScore" min="0" max="36" required></label><label>残り日数<input type="number" id="baseLeft" min="0" max="6" required></label><label>スキパ残数<input type="number" id="basePass" min="0" max="10" required></label><button>起点を保存</button></form>
+   <p>起点日のスキパ残数は月曜配布を含む使用前の枚数です。翌日から毎週月曜に1枚追加します。起点より前の記録は計算対象外です。</p>
+   <div class="flex"><button id="updateHistory">今すぐ更新</button><span id="historyStatus" role="status"></span></div>
+   <p>+2・+4・+6の予測は同ランクの直近14件と同曜日の直近8件の中央値を平均します。同曜日が3件未満なら全曜日の直近28件を代用します。対象日より前の記録が3件未満なら予測を保留します。起動時・画面復帰時・表示中5分ごとに自動取得します。</p>
+   <p>ログイン中の計画と備考は本人専用です。共有には公開用HTMLをご利用ください。</p>
+  </details>
+  <div id="warning" role="status"></div>
+ </div>
+ <div id="planTable" hidden></div>
+</div>
+<dialog id="editor">
+ <form id="editDay">
+  <div class="flex"><h2 id="dateTitle"></h2><button type="button" id="closeEdit" aria-label="閉じる">×</button></div>
+  <p id="todayState"></p>
+  <div class="pair"><label>計画<select id="planned"></select></label><label>実績（優先）<select id="actual"></select></label></div>
+  <p id="projection" role="status"></p>
+  <div class="pair"><label>スキパ特別配布<input type="number" min="0" max="99" id="bonus" required></label><label>使用前の残数を補正<input id="override" type="number" min="0" max="10" placeholder="自動"></label></div>
+  <label>備考（管理用のみ）<textarea rows="3" id="privateMemo"></textarea></label>
+  <label>公開用のひとこと<input id="announcement" placeholder="公開したい内容だけ入力"></label>
+  <h3 id="forecastTitle">ボーダー</h3><small id="borderInfo"></small><div class="flex"><a href="https://kumatto2062-dev.github.io/BorderManagement/" target="_blank" rel="noopener">ボーダー管理を開く ↗</a><button type="button" id="dayRefresh">最新に更新</button></div><div id="forecast"></div>
+  <p id="dayError" role="alert"></p>
+  <button id="saveDay">保存して再計算</button>
+ </form>
+</dialog>
+        <div class="flex"><strong>S1〜S3対象</strong>
+        <label hidden>表示<select id="schedule-mode"><option value="table">計画一覧</option><option value="public">公開用</option><option value="calendar" selected>月間カレンダー</option><option value="list">週ごとにイベントを選ぶ</option></select></label>
+        <label id="week-label">開催週<select id="schedule-week"></select></label></div>
+        <p id="plan-help" role="status"></p><div id="month-board"><h3 id="month-heading"></h3><div id="month-grid"></div>
+        <button type="button" id="undated" class="secondary">日付の要確認</button></div>
+        <p id="weekly-status" role="status"></p><p id="schedule-count" role="status"></p><div id="schedule-results"></div></details></section>
+    </main>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      let rows = [],
+        url = "",
+        busy = false,
+        source = "manual";
+      const ranks = [
+        "D",
+        "C1",
+        "C2",
+        "C3",
+        "C4",
+        "C5",
+        "B1",
+        "B2",
+        "B3",
+        "A1",
+        "A2",
+        "A3",
+        "S1",
+        "S2",
+        "S3",
+      ];
+      function iso(y, m, d) {
+        const x = new Date(Date.UTC(y, m - 1, d));
+        return x.getUTCFullYear() === y &&
+          x.getUTCMonth() === m - 1 &&
+          x.getUTCDate() === d
+          ? `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`
+          : "";
+      }
+      const rankPattern = "D|C[1-5]|[BAS][1-3]";
+      const rankRange = new RegExp(
+        "^(" + rankPattern + ")(?:[~〜～ー–—-](" + rankPattern + "))?$",
+        "i",
+      );
+      const dateToken = String.raw`(\d{1,2})\s*\/\s*(\d{1,2})(?:\s*[（(][^()（）\d]*[)）])?`;
+      const datePair = new RegExp(
+        dateToken + "\\s*[~〜～ー–—-]\\s*" + dateToken + "$",
+      );
+      function parseDateField(value, month) {
+        const [year, calendarMonth] = month.split("-").map(Number);
+        const [start = "", end = ""] = value
+          .normalize("NFKC")
+          .trim()
+          .split(/[~〜～ー–—-]|(?<=\))(?=\s*\d)/);
+        const weekdays = "日月火水木金土";
+        function read(text, precedingDate = "") {
+          const token = text.trim();
+          const exact = token.match(new RegExp("^" + dateToken + "$"));
+          // A slash can be read as 7. Accept that correction only with an exact weekday check.
+          const repaired = exact
+            ? null
+            : token.match(
+                /^(1[0-2]|[1-9])7\/?(\d{1,2})\(([日月火水木金土])\)$/,
+              );
+          const match = exact || repaired;
+          if (!match) return "";
+          const m = +match[1],
+            d = +match[2];
+          const weekday = token.match(/\(([日月火水木金土])\)$/)?.[1];
+          let resolvedYear =
+            year +
+            (calendarMonth === 1 && m === 12
+              ? -1
+              : calendarMonth === 12 && m === 1
+                ? 1
+                : 0);
+          if (precedingDate.slice(5, 7) === "12" && m === 1)
+            resolvedYear = +precedingDate.slice(0, 4) + 1;
+          const result = iso(resolvedYear, m, d);
+          if (!result || result < precedingDate) return "";
+          if (weekday && weekdays[new Date(result).getUTCDay()] !== weekday)
+            return "";
+          return result;
+        }
+        const startDate = read(start);
+        return { startDate, endDate: read(end, startDate) };
+      }
+      function extract(text, month, origin) {
+        const out = [],
+          rejected = [];
+        for (const original of text.split(/\r?\n/)) {
+          const line = original.trim();
+          if (!line) continue;
+          let rank, type, name, dates;
+          const columns = line.split("｜");
+          if (columns.length === 4 || columns.length === 5) {
+            [rank, type, name, dates] = columns.map((column) => column.trim());
+          } else {
+            const normalized = line.normalize("NFKC");
+            const match = normalized.match(datePair);
+            if (!match) {
+              rejected.push(original);
+              continue;
+            }
+            name = line.slice(0, match.index).trim();
+            if (!name) continue;
+            const prefix = name.match(
+              new RegExp(
+                "^[【\\[(]?(" +
+                  rankPattern +
+                  "(?:[~〜～ー–—-](?:" +
+                  rankPattern +
+                  "))?)(?:[】\\])]\\s*|\\s+)",
+                "i",
+              ),
+            );
+            if (prefix) {
+              rank = prefix[1];
+              name = name.slice(prefix[0].length);
+            }
+            const format = name.match(
+              /^[（(]?(達成[・+&]?ラ(?:ンキング)?|達[&＆]ラ|達成|ランキング|達|ラ)(?:[）)]\s*|\s+)/,
+            );
+            if (format) {
+              type =
+                format[1].includes("達") && format[1].includes("ラ")
+                  ? "複合"
+                  : format[1].startsWith("達")
+                    ? "達成"
+                    : "ランキング";
+              name = name.slice(format[0].length);
+            }
+            dates = match[0];
+          }
+          const r = (rank || "")
+            .normalize("NFKC")
+            .replace(/\s/g, "")
+            .match(rankRange);
+          out.push({
+            name,
+            rank: r
+              ? r[1].toUpperCase() + (r[2] ? "～" + r[2].toUpperCase() : "")
+              : "",
+            type: ["達成", "ランキング", "複合"].includes(type)
+              ? type
+              : "未確認",
+            ...parseDateField(dates, month),
+            confirmed: false,
+            alternate: columns.length === 5 ? columns[4].trim() : "",
+            source: origin,
+            original,
+          });
+        }
+        return { out, rejected };
+      }
+      function days(r) {
+        let n =
+          (Date.parse(r.endDate) - Date.parse(r.startDate)) / 86400000 + 1;
+        return Number.isFinite(n) && n > 0 ? n : "";
+      }
+      const editableFields = ["name", "rank", "type", "startDate", "endDate"];
+      const draftKey = "iriam-event-collector:draft:v0.2";
+      let unparsed = [];
+      let draftTimer;
+      const sessionDrafts = new Map();
+      let activeMonth = $("month").value;
+      let activeGroup = $("group").value;
+      const scope = (month, group) => month + "/" + group;
+      const currentScope = () => scope(activeMonth, activeGroup);
+
+      const catalogKey = "iriam-official-name-list-v1";
+      let catalog = [];
+      const nameKey = (value) =>
+        value.normalize("NFKC").toLowerCase().replace(/\s/g, "");
+      function rankBounds(value) {
+        const m = value
+          .normalize("NFKC")
+          .replace(/\s/g, "")
+          .toUpperCase()
+          .match(rankRange);
+        return m ? [ranks.indexOf(m[1]), ranks.indexOf(m[2] || m[1])] : null;
+      }
+      const portalRanks={min:"S1",max:"S3"};
+      function targetsS(rank) {
+        const bounds = rankBounds(rank || "");
+        return bounds && bounds[0] <= ranks.indexOf(portalRanks.max) && bounds[1] >= ranks.indexOf(portalRanks.min);
+      }
+      function distance(a, b) {
+        let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+        for (let i = 1; i <= a.length; i++) {
+          const next = [i];
+          for (let j = 1; j <= b.length; j++)
+            next.push(
+              Math.min(
+                prev[j] + 1,
+                next[j - 1] + 1,
+                prev[j - 1] + Number(a[i - 1] !== b[j - 1]),
+              ),
+            );
+          prev = next;
+        }
+        return prev[b.length];
+      }
+      function nameCandidates(row) {
+        const choices = new Map();
+        for(const {event} of officialMatches(row).slice(0,3))
+          if(event.name!==row.name)choices.set(event.name,"取込済み公式名");
+        const key = nameKey(row.name);
+        const bounds = rankBounds(row.rank);
+        if (key && bounds && row.startDate) {
+          const matches = catalog
+            .filter(
+              (item) =>
+                item.startDate === row.startDate &&
+                item.bounds[0] <= bounds[1] &&
+                bounds[0] <= item.bounds[1],
+            )
+            .map((item) => ({
+              item,
+              score:
+                distance(key, nameKey(item.name)) /
+                Math.max(key.length, nameKey(item.name).length),
+            }))
+            .filter((match) => match.score <= 0.3)
+            .sort((a, b) => a.score - b.score);
+          for (const { item } of matches.slice(0, 3))
+            if (item.name !== row.name) choices.set(item.name, "公式候補");
+        }
+        if (
+          row.alternate &&
+          nameKey(row.alternate) !== key &&
+          !choices.has(row.alternate)
+        )
+          choices.set(row.alternate, "1行再OCR");
+        return [...choices].map(([value, label]) => [label, value]);
+      }
+      function initializeCatalog() {
+        function parseList(text) {
+          const data = text.startsWith("[")
+            ? JSON.parse(text)
+            : text
+                .split(/\r?\n/)
+                .filter((x) => x.trim())
+                .map((line) => {
+                  const [name, startDate, rank] = line
+                    .split("\t")
+                    .map((v) => v.trim());
+                  return { name, startDate, rank };
+                });
+          return data.map((item, i) => {
+            const bounds = rankBounds(String(item.rank || ""));
+            if (
+              typeof item.name !== "string" ||
+              !item.name.trim() ||
+              !/^\d{4}-\d{2}-\d{2}$/.test(item.startDate) ||
+              !bounds ||
+              bounds[1] < bounds[0]
+            )
+              throw Error(
+                i + 1 + "行目の名前・開始日・対象ランクを確認してください。",
+              );
+            return {
+              name: item.name.trim(),
+              startDate: item.startDate,
+              bounds,
+            };
+          });
+        }
+        try {
+          const saved = localStorage.getItem(catalogKey) || "";
+          catalog = parseList(saved);
+          $("catalog-input").value = saved;
+        } catch {}
+        $("catalog-status").textContent = catalog.length + "件登録済み";
+        $("catalog-apply").onclick = () => {
+          try {
+            const input = $("catalog-input").value.trim();
+            catalog = parseList(input);
+            render();
+            $("catalog-status").textContent =
+              catalog.length + "件を照合しました。";
+            try {
+              localStorage.setItem(catalogKey, input);
+            } catch {
+              $("catalog-status").textContent +=
+                "保存できないため、このタブ内で使用します。";
+            }
+          } catch (error) {
+            $("catalog-status").textContent = error.message;
+          }
+        };
+      }
+      function reviewIssues(row) {
+        const issues = {};
+        const rank = row.rank
+          .normalize("NFKC")
+          .replace(/\s/g, "")
+          .match(rankRange);
+        if (!row.name.trim()) issues.name = "イベント名が未入力";
+        if (!row.rank.trim()) issues.rank = "対象ランクが未入力";
+        else if (
+          !rank ||
+          (rank[2] &&
+            ranks.indexOf(rank[1].toUpperCase()) >
+              ranks.indexOf(rank[2].toUpperCase()))
+        )
+          issues.rank = "対象ランクの表記・範囲を確認";
+        if (!["達成", "ランキング", "複合"].includes(row.type))
+          issues.type = "形式が未確認";
+        for (const [key, label] of [
+          ["startDate", "開始日"],
+          ["endDate", "終了日"],
+        ]) {
+          if (!row[key]) issues[key] = label + "が未入力";
+        }
+        if (row.startDate && row.endDate && !days(row))
+          issues.endDate = "終了日が開始日より前";
+        return issues;
+      }
+      function valid(row) {
+        return Object.keys(reviewIssues(row)).length === 0;
+      }
+      function summary() {
+        const fixes = rows.filter((row) => !valid(row)).length;
+        const checked = rows.filter(
+          (row) => row.confirmed && valid(row),
+        ).length;
+        $("summary").textContent =
+          `全 ${rows.length}件 ／ 要修正 ${fixes}件 ／ 照合待ち ${rows.length - fixes - checked}件 ／ 確認済み ${checked}件 ／ 表に取り込めなかった行 ${unparsed.length}件`;
+      }
+      function saveDraft() {
+        clearTimeout(draftTimer);
+        draftTimer = undefined;
+        const draft = JSON.stringify({
+          rows,
+          unparsed,
+          source,
+          ocrText,
+          raw: $("raw").value,
+          month: activeMonth,
+          group: activeGroup,
+          filter: $("filter").value,
+        });
+        sessionDrafts.set(currentScope(), draft);
+        refreshMonthView();
+        try {
+          localStorage.setItem(draftKey + "/" + currentScope(), draft);
+          localStorage.setItem(draftKey + "/active", currentScope());
+          $("draft-status").textContent =
+            "編集中の表とOCRテキストをこのブラウザに保存済み";
+        } catch {
+          $("draft-status").textContent =
+            "ブラウザに保存できません。作業を再開するにはJSONを出力してください。";
+        }
+      }
+      function scheduleSave() {
+        clearTimeout(draftTimer);
+        draftTimer = setTimeout(saveDraft, 250);
+      }
+      function restoreDraft(initial = false) {
+        try {
+          let saved = sessionDrafts.get(currentScope());
+          if (initial) {
+            const last = localStorage.getItem(draftKey + "/active");
+            const legacy = last
+              ? null
+              : JSON.parse(localStorage.getItem(draftKey));
+            if (last || legacy) {
+              [activeMonth, activeGroup] = last
+                ? last.split("/")
+                : [legacy.month, legacy.group];
+              $("month").value = activeMonth;
+              $("group").value = activeGroup;
+              if (legacy) saved = JSON.stringify(legacy);
+            }
+          }
+          const draft = JSON.parse(
+            saved || localStorage.getItem(draftKey + "/" + currentScope()),
+          );
+          if (!draft) return;
+          rows = normalizeRows(draft.rows);
+          unparsed = draft.unparsed.filter((line) => typeof line === "string");
+          source = draft.source;
+          ocrText = draft.ocrText;
+          $("raw").value = draft.raw;
+          $("filter").value = draft.filter;
+          $("draft-status").textContent = "この月・区分の編集を復元しました。";
+        } catch {
+          $("draft-status").textContent = "編集内容を復元できませんでした。";
+        }
+      }
+      function changeScope() {
+        if (busy || !$("month").value) {
+          $("month").value = activeMonth;
+          $("group").value = activeGroup;
+          return;
+        }
+        if (
+          $("month").value === activeMonth &&
+          $("group").value === activeGroup
+        )
+          return;
+        saveDraft();
+        activeMonth = $("month").value;
+        activeGroup = $("group").value;
+        rows = [];
+        unparsed = [];
+        source = "manual";
+        ocrText = "";
+        $("raw").value = "";
+        $("filter").value = "all";
+        $("draft-status").textContent =
+          "この月・区分の編集をブラウザに自動保存します。";
+        restoreDraft();
+        render();
+        refreshCollection(true);
+        renderBatchFields();
+        saveDraft();
+      }
+      function normalizeRows(data) {
+        if (
+          !Array.isArray(data) ||
+          data.some((row) => !row || typeof row.name !== "string")
+        )
+          throw Error("イベント配列が見つかりません。");
+        return data.map((row) => {
+          const event = {};
+          for (const key of editableFields)
+            event[key] = typeof row[key] === "string" ? row[key] : "";
+          for (const key of ["startDate", "endDate"]) {
+            const date = event[key].match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            event[key] =
+              date && iso(...date.slice(1).map(Number)) === event[key]
+                ? event[key]
+                : "";
+          }
+          if (!["達成", "ランキング", "複合"].includes(event.type))
+            event.type = "未確認";
+          event.confirmed = row.confirmed === true && valid(event);
+          event.alternate =
+            typeof row.alternate === "string" ? row.alternate : "";
+          if(row.official){try{event.official=officialRecord(row.official);event.eventId=event.official?.eventId;}catch{}}
+          event.source = typeof row.source === "string" ? row.source : "manual";
+          event.original = typeof row.original === "string" ? row.original : "";
+          event.skipAuto = row.skipAuto === true;
+        return event;
+        });
+      }
+      function manualRow(original = "") {
+        return {
+          name: "",
+          rank: "",
+          type: "未確認",
+          startDate: "",
+          endDate: "",
+          confirmed: false,
+          source: "manual",
+          original,
+        };
+      }
+      function updateUnparsed() {
+        $("reject-count").textContent =
+          `表に取り込めなかった行（${unparsed.length}件）`;
+        $("unparsed").replaceChildren();
+        unparsed.forEach((line, index) => {
+          const item = document.createElement("li");
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "secondary";
+          button.textContent = "表に追加";
+          button.onclick = () => {
+            rows.push(manualRow(line));
+            unparsed.splice(index, 1);
+            render();
+            saveDraft();
+            $("rows").lastElementChild?.querySelector("input")?.focus();
+          };
+          item.append(line, button);
+          $("unparsed").append(item);
+        });
+      }
+      function render() {
+        $("rows").replaceChildren();
+        const labels = [
+          "イベント名",
+          "対象ランク",
+          "形式",
+          "開始日",
+          "終了日",
+          "日数",
+          "確認・修正箇所",
+          "",
+        ];
+        rows.forEach((r, i) => {
+          let tr = document.createElement("tr");
+          function cell(el) {
+            let td = document.createElement("td");
+            td.dataset.label = labels[tr.children.length];
+            if (el.matches("input,select,button"))
+              el.setAttribute(
+                "aria-label",
+                labels[tr.children.length] || "削除",
+              );
+            td.append(el);
+            tr.append(td);
+            return td;
+          }
+          let cb = document.createElement("input");
+          cb.type = "checkbox";
+          let d = document.createElement("span");
+          const reason = document.createElement("span");
+          reason.className = "review-reason";
+          reason.id = "review-reason-" + i;
+          cb.setAttribute("aria-label", "この行を確認済みにする");
+          cb.setAttribute("aria-describedby", reason.id);
+          const fields = {};
+          const choices = document.createElement("div");
+          function updateReview() {
+            choices.replaceChildren();
+            const candidates = nameCandidates(r);
+            for (const [label, value] of candidates) {
+              const pick = document.createElement("button");
+              pick.className = "secondary";
+              pick.textContent = label + "：" + value;
+              pick.onclick = () => {
+                fields.name.value = value;
+                fields.name.dispatchEvent(new Event("input"));
+                saveDraft();
+              };
+              choices.append(pick);
+            }
+            const issues = reviewIssues(r);
+            for (const key of editableFields) {
+              fields[key].setAttribute(
+                "aria-invalid",
+                String(Boolean(issues[key])),
+              );
+            }
+            const messages = Object.values(issues);
+            reason.textContent = messages.length
+              ? messages.join(" ／ ")
+              : r.confirmed
+                ? "確認済み"
+                : candidates.length
+                  ? "名前の候補あり・元画像と照合"
+                  : "照合待ち（元画像と照合してください）";
+            tr.classList.toggle("needs-review", !r.confirmed);
+            cb.disabled = messages.length > 0;
+            const filter = $("filter").value;
+            return (
+              (filter === "review" && r.confirmed) ||
+              (filter === "names" && (r.confirmed || !candidates.length)) ||
+              (filter === "fix" && !messages.length)
+            );
+          }
+          for (const k of editableFields) {
+            let el = document.createElement(k === "type" ? "select" : "input");
+            if (k === "type") {
+              for (let t of ["未確認", "達成", "ランキング", "複合"])
+                el.add(new Option(t==="複合"?"達成＆ランキング":t, t));
+            } else el.type = k.endsWith("Date") ? "date" : "text";
+            el.value = r[k];
+            fields[k] = el;
+            el.oninput = () => {
+              r[k] = el.value;
+              r.confirmed = false;
+              cb.checked = false;
+              d.textContent = days(r) || "未確認";
+              updateReview();
+              summary();
+              scheduleSave();
+            };
+            cell(el);
+          }
+          d.textContent = days(r) || "未確認";
+          cell(d);
+          cb.checked = r.confirmed;
+          cb.onchange = () => {
+            r.confirmed = cb.checked && valid(r);
+            tr.hidden = updateReview();
+            summary();
+            saveDraft();
+          };
+          const reviewCell = cell(cb);
+          cb.setAttribute("aria-label", "この行を確認済みにする");
+          reviewCell.append(reason, choices, officialControls(r));
+          if (r.original) {
+            const detail = document.createElement("details");
+            const heading = document.createElement("summary");
+            heading.textContent = "OCR・入力の元の行";
+            const original = document.createElement("small");
+            original.textContent = r.original;
+            detail.append(heading, original);
+            reviewCell.append(detail);
+          }
+          tr.hidden = updateReview();
+          let b = document.createElement("button");
+          b.textContent = "削除";
+          b.className = "danger";
+          b.onclick = () => {
+            rows.splice(i, 1);
+            render();
+            saveDraft();
+          };
+          cell(b);
+          $("rows").append(tr);
+        });
+        updateUnparsed();
+        summary();
+      }
+      let ocrText = "";
+      let imageRevision = 0;
+
+      async function loadImage(file) {
+        try {
+          const image = new Image();
+          const objectURL = URL.createObjectURL(file);
+          try {
+            image.src = objectURL;
+            await image.decode();
+            return image;
+          } finally {
+            URL.revokeObjectURL(objectURL);
+          }
+        } catch (error) {
+          if (!/\.jxl$/i.test(file.name) && file.type !== "image/jxl")
+            throw error;
+          const { default: decode } = await import(
+            "https://cdn.jsdelivr.net/npm/@jsquash/jxl@1.3.0/decode.js"
+          );
+          const pixels = await decode(await file.arrayBuffer());
+          const canvas = document.createElement("canvas");
+          canvas.width = pixels.width;
+          canvas.height = pixels.height;
+          canvas.getContext("2d").putImageData(pixels, 0, 0);
+          return canvas;
+        }
+      }
+      const imageGroups = Array.from(
+        $("group").options,
+        (option) => option.value,
+      );
+      const sessionImages = new Map();
+      let dbPromise,
+        collectionRevision = 0;
+      function imageDB() {
+        if (!dbPromise)
+          dbPromise = new Promise((resolve, reject) => {
+            const request = indexedDB.open("iriam-calendar-images", 1);
+            request.onupgradeneeded = () =>
+              request.result.createObjectStore("images");
+            request.onsuccess = () => resolve(request.result);
+            request.onerror = () => reject(request.error);
+          });
+        return dbPromise;
+      }
+      async function imageStore(key, method, value) {
+        const db = await imageDB();
+        return new Promise((resolve, reject) => {
+          const tx = db.transaction(
+            "images",
+            method === "get" ? "readonly" : "readwrite",
+          );
+          const store = tx.objectStore("images");
+          const request =
+            method === "put" ? store.put(value, key) : store[method](key);
+          tx.oncomplete = () => resolve(request.result);
+          tx.onabort = () => reject(tx.error);
+        });
+      }
+      async function refreshCollection(updatePreview = false) {
+        const revision = ++collectionRevision;
+        const month = activeMonth;
+        if (updatePreview) previewImage(null);
+        const records = await Promise.all(
+          imageGroups.map(async (group) => {
+            const key = scope(month, group);
+            if (sessionImages.has(key)) return sessionImages.get(key);
+            try {
+              return await imageStore(key, "get");
+            } catch {
+              return undefined;
+            }
+          }),
+        );
+        if (revision !== collectionRevision) return;
+        $("image-count").textContent =
+          `${month} の登録済み画像 ${records.filter(Boolean).length} / 5 区分`;
+        $("collection").replaceChildren();
+        imageGroups.forEach((group, i) => {
+          const item = document.createElement("li");
+          item.dataset.active = String(group === activeGroup);
+          const name = document.createElement("strong");
+          name.textContent = group;
+          const info = document.createElement("small");
+          info.textContent = records[i]?.name || "未登録";
+          const select = document.createElement("button");
+          select.type = "button";
+          select.className = "secondary";
+          select.textContent = group === activeGroup ? "表示中" : "表示・OCR";
+          select.disabled = group === activeGroup;
+          select.setAttribute("aria-label", group + " " + select.textContent);
+          select.onclick = () => {
+            $("group").value = group;
+            changeScope();
+          };
+          const input = document.createElement("input");
+          input.type = "file";
+          input.accept = "image/*,.jxl";
+          input.hidden = true;
+          input.onchange = () => {
+            const file = input.files[0];
+            if (file && !busy && activeMonth === month)
+              registerImage(file, month, group);
+          };
+          const add = document.createElement("button");
+          add.type = "button";
+          add.textContent = records[i] ? "差し替え" : "画像を登録";
+          add.setAttribute("aria-label", group + " " + add.textContent);
+          add.onclick = () => input.click();
+          item.append(name, info, select, add, input);
+          $("collection").append(item);
+        });
+        if (updatePreview)
+          previewImage(records[imageGroups.indexOf(activeGroup)]);
+      }
+      async function registerImage(file, month, group) {
+        const key = scope(month, group);
+        try {
+          await loadImage(file);
+        } catch {
+          $("image-storage").textContent =
+            "画像を開けませんでした。ファイル形式を確認してください。";
+          return;
+        }
+        sessionImages.set(key, file);
+        try {
+          await imageStore(key, "put", file);
+          $("image-storage").textContent =
+            `${month} ${group} の画像を保存しました。`;
+        } catch {
+          $("image-storage").textContent =
+            "画像をブラウザに保存できませんでした。このページを開いている間は使用できます。";
+        }
+        await refreshCollection(!busy);
+      }
+      $("file").onchange = () => {
+        const file = $("file").files[0];
+        if (file) registerImage(file, activeMonth, activeGroup);
+        $("file").value = "";
+      };
+      async function previewImage(file) {
+        const revision = ++imageRevision;
+        if (url) URL.revokeObjectURL(url);
+        url = "";
+        $("preview").removeAttribute("src");
+        $("full-image").hidden = true;
+        $("full-image").removeAttribute("href");
+        $("run").disabled = true;
+        $("progress").value = 0;
+        $("status").textContent = file
+          ? "画像を読み込み中…"
+          : "画像を選択してください。";
+        if (!file) return;
+        try {
+          const image = await loadImage(file);
+          if (revision !== imageRevision) return;
+          const previewBlob =
+            image instanceof HTMLCanvasElement
+              ? await new Promise((resolve) =>
+                  image.toBlob(resolve, "image/png"),
+                )
+              : file;
+          if (revision !== imageRevision) return;
+          url = URL.createObjectURL(previewBlob);
+          $("preview").src = url;
+          await $("preview").decode();
+          if (revision !== imageRevision) return;
+          $("run").disabled = false;
+          $("full-image").href = url;
+          $("full-image").hidden = false;
+          $("status").textContent =
+            `画像を読み込みました（${$("preview").naturalWidth} × ${$("preview").naturalHeight}）。画像の対象月と区分を確認してください。`;
+        } catch (error) {
+          if (revision !== imageRevision) return;
+          $("status").textContent =
+            "画像を開けませんでした。JPEG XLの場合はネット接続を確認するか、PNGに変換して選んでください。";
+        }
+      }
+
+      function makeCanvas(width, height) {
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        ctx.fillStyle = "#fff";
+        ctx.fillRect(0, 0, width, height);
+        return { canvas, ctx };
+      }
+
+      function findCalendarRows(canvas, pixels) {
+        const { width, height } = canvas;
+        const bands = [];
+        let top = -1;
+        for (let y = 0; y <= height; y++) {
+          let colored = 0;
+          if (y < height) {
+            for (let x = 0; x < width; x += 4) {
+              const i = (y * width + x) * 4;
+              if (
+                pixels[i] > 160 &&
+                pixels[i] - pixels[i + 1] > 65 &&
+                pixels[i + 1] < 165
+              )
+                colored++;
+            }
+          }
+          if (colored > (width / 4) * 0.65) {
+            if (top < 0) top = y;
+          } else if (top >= 0) {
+            if (y - top >= width * 0.018) bands.push({ top, bottom: y });
+            top = -1;
+          }
+        }
+        if (bands.length < 2) return [];
+        const heights = bands
+          .map((band) => band.bottom - band.top)
+          .sort((a, b) => a - b);
+        const pitch = heights[Math.floor(heights.length / 2)];
+        return bands.flatMap((band, i) => {
+          const end = bands[i + 1]?.top ?? height;
+          const count = Math.round((end - band.bottom) / pitch);
+          if (!count) return [];
+          const step = (end - band.bottom) / count;
+          return Array.from({ length: count }, (_, row) => ({
+            top: Math.round(band.bottom + step * row),
+            bottom: Math.round(band.bottom + step * (row + 1)),
+          }));
+        });
+      }
+
+      function readFormat(canvas, pixels, row) {
+        const counts = { 達成: 0, ランキング: 0, 複合: 0 };
+        for (let y = row.top; y < row.bottom; y++) {
+          for (
+            let x = Math.round(canvas.width * 0.084);
+            x < Math.round(canvas.width * 0.136);
+            x++
+          ) {
+            const i = (y * canvas.width + x) * 4;
+            const [r, g, b] = [pixels[i], pixels[i + 1], pixels[i + 2]];
+            if (b - r > 45 && g - r > 25) counts["達成"]++;
+            if (r - g > 65 && b - g > 40 && r - b > 35) counts["ランキング"]++;
+            if (b - g > 35 && b - r > 10 && r - g > 15) counts["複合"]++;
+          }
+        }
+        const [first, second] = Object.entries(counts).sort(
+          (a, b) => b[1] - a[1],
+        );
+        return first[1] > (row.bottom - row.top) * canvas.width * 0.001 &&
+          first[1] > second[1] * 1.5
+          ? first[0]
+          : "";
+      }
+
+      async function readColumn(
+        worker,
+        image,
+        rows,
+        left,
+        right,
+        scale,
+        contrast,
+      ) {
+        const x = Math.round(image.width * left);
+        const width = Math.round(image.width * right) - x;
+        const slot =
+          Math.ceil(
+            Math.max(...rows.map((row) => row.bottom - row.top)) * scale,
+          ) + 12;
+        const { canvas, ctx } = makeCanvas(
+          Math.ceil(width * scale) + 20,
+          rows.length * slot,
+        );
+        rows.forEach((row, i) => {
+          const height = row.bottom - row.top;
+          ctx.drawImage(
+            image,
+            x,
+            row.top,
+            width,
+            height,
+            10,
+            i * slot + 6,
+            width * scale,
+            height * scale,
+          );
+        });
+        if (contrast) {
+          const img = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          for (let i = 0; i < img.data.length; i += 4) {
+            const lightest = Math.max(
+              img.data[i],
+              img.data[i + 1],
+              img.data[i + 2],
+            );
+            const darkest = Math.min(
+              img.data[i],
+              img.data[i + 1],
+              img.data[i + 2],
+            );
+            const value =
+              255 -
+              Math.min(
+                255,
+                Math.max(
+                  (lightest - darkest - 10) * 2.5,
+                  contrast === "text" ? (255 - lightest) * 1.6 : 0,
+                ),
+              );
+            img.data[i] = img.data[i + 1] = img.data[i + 2] = value;
+          }
+          ctx.putImageData(img, 0, 0);
+        }
+        const { data } = await worker.recognize(
+          canvas,
+          {},
+          { text: true, tsv: true },
+        );
+        const words = rows.map(() => []);
+        for (const line of data.tsv.split("\n")) {
+          const fields = line.split("\t");
+          const word = fields[11]?.trim();
+          if (fields[0] !== "5" || !word) continue;
+          const index = Math.floor(
+            (Number(fields[7]) + Number(fields[9]) / 2) / slot,
+          );
+          if (words[index]) words[index].push({ x: Number(fields[6]), word });
+        }
+        return words.map((line) =>
+          line
+            .sort((a, b) => a.x - b.x)
+            .map((entry) => entry.word)
+            .join(" "),
+        );
+      }
+
+      function cleanName(text) {
+        return text
+          .replace(
+            /([\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー]) +(?=[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}ー])/gu,
+            "$1",
+          )
+          .replace(/[|｜]/g, "￨");
+      }
+
+      function cleanDates(text) {
+        return text
+          .normalize("NFKC")
+          .replace(/\s/g, "")
+          .replace(/∕/g, "/")
+          .replace(/∼/g, "~");
+      }
+
+      function lockProcessing(locked) {
+        busy = locked;
+        for (const id of [
+          "file",
+          "demo",
+          "parse",
+          "month",
+          "group",
+          "import-json",
+          "batch-run",
+          "portal-open",
+          "portal-import",
+          "portal-data",
+        ])
+          $(id).disabled = locked;
+        $("run").disabled = locked || !$("preview").naturalWidth;
+        $("collection").inert = locked;
+        $("batch-panel").inert = locked;
+        for (const section of document.querySelectorAll(
+          "main section:not(:first-of-type), .layout",
+        ))
+          section.inert = locked;
+      }
+
+      async function recognizeImage(image) {
+        let worker;
+        try {
+          if (!window.Tesseract)
+            throw Error(
+              "OCRライブラリを読み込めません。ネット接続を確認してください。",
+            );
+
+          const scale = Math.min(
+            1,
+            1800 / (image.naturalWidth || image.width),
+            5000 / (image.naturalHeight || image.height),
+          );
+          const { canvas, ctx } = makeCanvas(
+            Math.round((image.naturalWidth || image.width) * scale),
+            Math.round((image.naturalHeight || image.height) * scale),
+          );
+          ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+          const pixels = ctx.getImageData(
+            0,
+            0,
+            canvas.width,
+            canvas.height,
+          ).data;
+          const slots = findCalendarRows(canvas, pixels);
+          let progressStart = 0,
+            progressSpan = 0.2,
+            stage = "OCRを準備中";
+          $("status").textContent = stage;
+          worker = await Tesseract.createWorker(["jpn", "eng"], 1, {
+            logger: (message) => {
+              const p = message.progress || 0;
+              $("status").textContent = `${stage}（${Math.round(p * 100)}%）`;
+              $("progress").value = Math.max(
+                $("progress").value,
+                progressStart + p * progressSpan,
+              );
+            },
+          });
+          await worker.setParameters({
+            tessedit_pageseg_mode: "6",
+            preserve_interword_spaces: "0",
+          });
+          let text;
+          if (slots.length) {
+            const read = async (label, start, span, ...options) => {
+              stage = label;
+              progressStart = start;
+              progressSpan = span;
+              return readColumn(worker, canvas, slots, ...options);
+            };
+            const names = await read(
+              "イベント名を認識中",
+              0.2,
+              0.4,
+              0.138,
+              0.783,
+              1.25,
+              "text",
+            );
+            await worker.setParameters({
+              tessedit_char_whitelist: "0123456789/()~火水木金土日月ー",
+            });
+            const dates = await read(
+              "日付を認識中",
+              0.6,
+              0.24,
+              0.785,
+              1,
+              1,
+              "color",
+            );
+            await worker.setParameters({
+              tessedit_char_whitelist: "DCSAB12345-~",
+            });
+            const ranks = await read(
+              "ランクを認識中",
+              0.84,
+              0.15,
+              0.011,
+              0.072,
+              2,
+              "color",
+            );
+            const alternatives = [];
+            await worker.setParameters({
+              tessedit_pageseg_mode: "7",
+              tessedit_char_whitelist: "",
+            });
+            for (const [index, row] of slots.entries()) {
+              stage = `名前を1行ずつ照合中 ${index + 1}/${slots.length}`;
+              const left = Math.floor(canvas.width * 0.138);
+              const width = Math.ceil(canvas.width * 0.783) - left;
+              const height = row.bottom - row.top;
+              const crop = makeCanvas(width * 2 + 24, height * 2 + 24);
+              crop.ctx.drawImage(
+                canvas,
+                left,
+                row.top,
+                width,
+                height,
+                12,
+                12,
+                width * 2,
+                height * 2,
+              );
+              const { data } = await worker.recognize(crop.canvas);
+              const name = cleanName(data.text.trim().replace(/\s+/g, " "));
+              alternatives.push(
+                nameKey(name) !== nameKey(names[index]) ? name : "",
+              );
+            }
+            text = slots
+              .map((row, i) => [
+                ranks[i].replace(/\s/g, "").replace(/[-~]{2,}/g, "~"),
+                readFormat(canvas, pixels, row),
+                cleanName(names[i]),
+                cleanDates(dates[i]),
+                alternatives[i],
+              ])
+              .filter((fields) => fields.some(Boolean))
+              .map((fields) => fields.join("｜"))
+              .join("\n");
+            $("status").textContent =
+              `認識完了（${text ? text.split("\n").length : 0}行）。「イベント表に変換」で一覧を確認できます。`;
+          } else {
+            stage = "画像全体を認識中";
+            progressStart = 0.2;
+            progressSpan = 0.79;
+            const { data } = await worker.recognize(canvas);
+            text = data.text;
+            $("status").textContent =
+              "週見出しを検出できなかったため画像全体を読み取りました。結果を修正してから表に変換してください。";
+          }
+          $("progress").value = 1;
+          return text;
+        } finally {
+          if (worker) await worker.terminate().catch(() => {});
+        }
+      }
+      $("run").onclick = async () => {
+        if (busy) return;
+        lockProcessing(true);
+        try {
+          const text = await recognizeImage($("preview"));
+          $("raw").value = ocrText = text;
+          source = "ocr";
+          saveDraft();
+        } catch (error) {
+          $("status").textContent =
+            "OCRを実行できませんでした。" + error.message;
+        } finally {
+          lockProcessing(false);
+        }
+      };
+      async function collectPortalCalendars() {
+        if (
+          location.origin !== "https://www.iriam.app" ||
+          location.pathname.replace(/\/$/, "") !== "/eventportal/events/browse"
+        ) {
+          alert("IRIAMイベポータルの「探す」ページで実行してください。");
+          return;
+        }
+        const flag = "iriam-calendar-collector-running";
+        if (document.documentElement.hasAttribute(flag)) return;
+        document.documentElement.setAttribute(flag, "");
+        const pause = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+        async function waitFor(find, timeout = 3500) {
+          const deadline = Date.now() + timeout;
+          do {
+            const result = find();
+            if (result) return result;
+            await pause(100);
+          } while (Date.now() < deadline);
+          return null;
+        }
+        const text = (node) =>
+          (node?.textContent || "").normalize("NFKC").replace(/\s+/g, "");
+        const normalizeRank = (value) => value.replace(/[~〜～ー–—−-]/g, "");
+        const control = (kind) =>
+          document.querySelector(
+            '[data-track-id="select-trigger-' + kind + '"]',
+          );
+        const options = (kind) =>
+          [
+            ...document.querySelectorAll(
+              '[data-track-id^="select-option-' + kind + '-"]',
+            ),
+          ].filter(
+            (node) =>
+              node.getClientRects().length && !node.closest("[hidden],[inert]"),
+          );
+        async function choose(kind, label, normalize = (value) => value) {
+          const trigger = control(kind);
+          if (!trigger) return false;
+          if (normalize(text(trigger)) === normalize(label)) return true;
+          if (!options(kind).length) trigger.click();
+          const item = await waitFor(() =>
+            options(kind).find(
+              (node) => normalize(text(node)) === normalize(label),
+            ),
+          );
+          if (!item) {
+            if (options(kind).length && trigger.isConnected) trigger.click();
+            return false;
+          }
+          item.click();
+          return Boolean(
+            await waitFor(
+              () => normalize(text(control(kind))) === normalize(label),
+            ),
+          );
+        }
+        function displayedURL(month) {
+          const image = document.querySelector(
+            '[data-testid="eventportal-browse-calendar-image"]',
+          );
+          const value = image?.getAttribute("src");
+          if (!value) return "";
+          const url = new URL(value, location.href);
+          const path =
+            "/images/liveevent/calendar/" + month.replace("-", "") + "/";
+          return url.origin === "https://resource.iriam.app" &&
+            url.pathname.startsWith(path)
+            ? url.href
+            : "";
+        }
+
+        const params = new URLSearchParams(location.hash.slice(1));
+        const requested = params.get("iriamCollectorMonth");
+        let month, output;
+        try {
+          if (
+            !(await waitFor(() => control("rank") && control("month"), 12000))
+          )
+            throw Error(
+              "イベントカレンダーを検出できません。公式ページの表示完了後に再実行してください。",
+            );
+          const selected = text(control("month")).match(
+            /^(\d{4})年(\d{1,2})月$/,
+          );
+          month = /^\d{4}-\d{2}$/.test(requested || "")
+            ? requested
+            : selected
+              ? selected[1] + "-" + selected[2].padStart(2, "0")
+              : "";
+          if (!month) throw Error("対象月を判定できません。");
+          const [year, part] = month.split("-");
+          if (
+            !(await choose("month", year + "年" + part + "月", (value) =>
+              value.replace(/年0/, "年"),
+            ))
+          )
+            throw Error(month + " は公式ページで選択できませんでした。");
+          const urls = {};
+          const used = new Set();
+          for (const group of [
+            "S1～S3",
+            "A1～A3",
+            "B1～B3",
+            "C4～C5",
+            "D～C3",
+          ]) {
+            const previous = displayedURL(month);
+            const alreadySelected =
+              normalizeRank(text(control("rank"))) ===
+              normalizeRank(text({ textContent: group }));
+            if (
+              !(await choose(
+                "rank",
+                text({ textContent: group }),
+                normalizeRank,
+              ))
+            )
+              continue;
+            const url = await waitFor(() => {
+              const candidate = displayedURL(month);
+              return candidate &&
+                (alreadySelected || candidate !== previous) &&
+                !used.has(candidate)
+                ? candidate
+                : "";
+            });
+            if (url) {
+              urls[group] = url;
+              used.add(url);
+            }
+          }
+          if (!used.size) throw Error("画像URLを取得できませんでした。");
+          output = {
+            type: "iriam-calendar-urls",
+            month,
+            urls,
+            token: params.get("iriamCollectorToken"),
+          };
+        } catch (error) {
+          alert("カレンダー取得： " + error.message);
+          return;
+        } finally {
+          document.documentElement.removeAttribute(flag);
+        }
+        if(await deliver("calendar",output)){alert("CollectorにカレンダーURLを反映しました。「取得してOCR」を押してください。");return;}
+        const target = params.get("iriamCollectorOrigin");
+        if (
+          window.opener &&
+          output.token &&
+          target &&
+          /^https?:\/\//.test(target)
+        ) {
+          try {
+            window.opener.postMessage(output, new URL(target).origin);
+          } catch {}
+        }
+        const serialized = JSON.stringify(output);
+        try {
+          await navigator.clipboard.writeText(serialized);
+          alert(
+            Object.keys(output.urls).length +
+              "区分のURLを取得しました。Collectorに戻ってください。自動反映されない場合は、取得データの欄へ貼り付けられます。",
+          );
+        } catch {
+          prompt(
+            "取得データをすべてコピーし、Collectorの取得データ欄に貼り付けてください。",
+            serialized,
+          );
+        }
+      }
+      function goStep(index){
+        const step=document.querySelectorAll("details.step")[index];
+        setView(index===4?"calendar":"tools");
+        step.open=true;
+        step.scrollIntoView({block:"start"});
+      }
+      const peers={},receive={};
+      function bookmarkCode(fn){
+        return encodeURIComponent("(async()=>{"+deliver.toString()+";await ("+fn.toString()+")()})()");
+      }
+      async function deliver(kind,payload){
+        const parent=window.opener;
+        if(!parent || parent.closed)return false;
+        const nonce=crypto.randomUUID();
+        return new Promise(resolve=>{
+          const finish=ok=>{clearTimeout(timer);window.removeEventListener("message",listen);resolve(ok);};
+          const listen=e=>{
+            if(e.source!==parent || e.data?.nonce!==nonce)return;
+            if(e.data.phase==="ready")parent.postMessage({phase:"data",kind,nonce,payload},e.origin==="null"?"*":e.origin);
+            else if(e.data.phase==="saved")finish(true);
+          };
+          const timer=setTimeout(()=>finish(false),2500);
+          window.addEventListener("message",listen);
+          parent.postMessage({phase:"hello",kind,nonce},"*");
+        });
+      }
+      window.addEventListener("message",async e=>{
+        const {kind,nonce,phase,payload}=e.data||{};
+        if(e.origin!=="https://www.iriam.app" || !["official","calendar"].includes(kind) || !e.source || e.source!==peers[kind] || typeof nonce!=="string")return;
+        if(phase==="hello")e.source.postMessage({phase:"ready",nonce},e.origin);
+        if(phase==="data"){
+          try{await receive[kind](payload);goStep(kind==="official"?4:0);e.source.postMessage({phase:"saved",nonce},e.origin);}
+          catch(error){$(kind==="official"?"official-status":"portal-status").textContent="受信できませんでした。"+error.message;}
+        }
+      });
+      function setupPortalCollection() {
+        const portalOrigin = "https://www.iriam.app";
+        let portalWindow, portalToken;
+        const bookmark = $("portal-bookmark");
+        bookmark.href =
+          "javascript:" +
+          bookmarkCode(collectPortalCalendars);
+        bookmark.onclick = (event) => {
+          event.preventDefault();
+          $("portal-status").textContent =
+            "このリンクをブックマークバーへドラッグし、公式ポータルのタブで実行してください。";
+        };
+        function importPortalData(data) {
+          if (busy) return;
+          if (
+            data?.type !== "iriam-calendar-urls" ||
+            !/^\d{4}-(0[1-9]|1[0-2])$/.test(data.month) ||
+            !data.urls ||
+            typeof data.urls !== "object"
+          )
+            throw Error("取得データの形式または対象月が一致しません。");
+          const valid = imageGroups.flatMap((group, i) => {
+            const value = data.urls[group];
+            if (typeof value !== "string") return [];
+            return [{ i, value: validateCalendarURL(value, data.month).href }];
+          });
+          if (!valid.length) throw Error("対象月の公式画像URLがありません。");
+          if (data.month !== activeMonth) {
+            $("month").value = data.month;
+            changeScope();
+          }
+          const fields = $("batch-fields").querySelectorAll("input");
+          for (const { i, value } of valid) {
+            fields[i].value = value;
+            fields[i].dispatchEvent(new Event("input"));
+          }
+          $("portal-data").value = "";
+          const missing = imageGroups.filter(
+            (_, i) => !valid.some((entry) => entry.i === i),
+          );
+          $("portal-status").textContent =
+            `${activeMonth} のURLを ${valid.length} / 5 区分に振り分けました。` +
+            (missing.length
+              ? " 今回取得できなかった区分：" + missing.join("、") + "。"
+              : "") +
+            "「取得してOCR」で画像を取り込みます。";
+        }
+        $("portal-open").onclick = () => {
+          $("batch-panel").open = true;
+          if (!activeMonth) return;
+          portalToken = [...crypto.getRandomValues(new Uint32Array(4))].join(
+            "-",
+          );
+          const page = new URL("/eventportal/events/browse", portalOrigin);
+          const values = {
+            iriamCollectorMonth: activeMonth,
+            iriamCollectorToken: portalToken,
+          };
+          if (location.origin !== "null")
+            values.iriamCollectorOrigin = location.origin;
+          page.hash = new URLSearchParams(values);
+          portalWindow = window.open(page.href, "_blank");
+          peers.calendar=portalWindow;
+          $("portal-status").textContent = portalWindow
+            ? "公式ポータルの表示後、登録した「IRIAM カレンダー収集」ブックマークを押してください。"
+            : "公式ポータルを開けませんでした。ブラウザのポップアップ設定を確認してください。";
+        };
+        receive.calendar=data=>{
+          if(busy || data.token!==portalToken)throw Error("対象月の取得をやり直してください。");
+          importPortalData(data);
+        };
+        function applyClipboardText() {
+          try {
+            importPortalData(JSON.parse($("portal-data").value.trim()));
+            return true;
+          } catch (error) {
+            $("portal-status").textContent =
+              "貼り付け内容を反映できません。取得データを全文コピーしてください。 " +
+              error.message;
+            return false;
+          }
+        }
+        $("portal-data").oninput = () => {
+          if ($("portal-data").value.trim()) applyClipboardText();
+        };
+        $("portal-import").onclick = () => $("batch-run").click();
+        $("batch-run").addEventListener(
+          "click",
+          (event) => {
+            if ($("portal-data").value.trim() && !applyClipboardText())
+              event.stopImmediatePropagation();
+          },
+          true,
+        );
+        window.addEventListener("message", (event) => {
+          if (
+            event.origin !== portalOrigin ||
+            event.source !== portalWindow ||
+            !portalToken ||
+            event.data?.token !== portalToken
+          )
+            return;
+          try {
+            importPortalData(event.data);
+          } catch (error) {
+            $("portal-status").textContent =
+              "反映できませんでした。 " + error.message;
+          }
+        });
+      }
+      const urlMemory = new Map();
+      const urlKey = (month, group) =>
+        "iriam-calendar-url/" + scope(month, group);
+      function renderBatchFields() {
+        const month = activeMonth;
+        $("batch-fields").replaceChildren();
+        $("batch-results").replaceChildren();
+        for (const group of imageGroups) {
+          const label = document.createElement("label");
+          const input = document.createElement("input");
+          input.type = "url";
+          input.placeholder = "公式画像URL";
+          const key = urlKey(month, group);
+          try {
+            input.value = urlMemory.get(key) ?? localStorage.getItem(key) ?? "";
+          } catch {
+            input.value = urlMemory.get(key) ?? "";
+          }
+          input.oninput = () => {
+            urlMemory.set(key, input.value);
+            try {
+              localStorage.setItem(key, input.value);
+            } catch {
+              /* The URLs remain usable in this tab. */
+            }
+          };
+          label.append(group, input);
+          $("batch-fields").append(label);
+        }
+      }
+
+      function validateCalendarURL(value, month) {
+        let address;
+        try {
+          address = new URL(value);
+        } catch {
+          throw Error("URLの形式を確認してください。");
+        }
+        const expected =
+          "/images/liveevent/calendar/" + month.replace("-", "") + "/";
+        if (
+          address.origin !== "https://resource.iriam.app" ||
+          address.username ||
+          address.password ||
+          !address.pathname.startsWith(expected) ||
+          !/^[\w-]+\.(png|jpe?g|webp|jxl)$/i.test(
+            address.pathname.slice(expected.length),
+          )
+        )
+          throw Error("対象月の公式カレンダー画像URLを指定してください。");
+        return address;
+      }
+
+      async function fetchCalendarImage(value, month) {
+        const address = validateCalendarURL(value, month);
+        let response;
+        try {
+          response = await fetch(address.href, {
+            credentials: "omit",
+            mode: "cors",
+            redirect: "error",
+            signal: AbortSignal.timeout(30000),
+          });
+        } catch (error) {
+          throw Error(
+            error.name === "TimeoutError"
+              ? "画像取得がタイムアウトしました。"
+              : "画像を取得できません（通信・アクセス制限・CORSの可能性）。画像ファイルを手動で登録できます。",
+          );
+        }
+        if (!response.ok)
+          throw Error(
+            "画像取得に失敗しました（HTTP " + response.status + "）。",
+          );
+        const blob = await response.blob();
+        const ext = blob.type === "image/jxl" ? ".jxl" : "";
+        return new File([blob], address.pathname.split("/").pop() + ext, {
+          type: blob.type,
+        });
+      }
+
+      function storedBatchDraft(key) {
+        const session = sessionDrafts.get(key);
+        if (session) return JSON.parse(session);
+        try {
+          return JSON.parse(localStorage.getItem(draftKey + "/" + key));
+        } catch {
+          return null;
+        }
+      }
+
+      $("batch-run").onclick = async () => {
+        if (busy) return;
+        const month = activeMonth;
+        const fields = [...$("batch-fields").querySelectorAll("input")];
+        const jobs = imageGroups
+          .map((group, i) => ({ group, url: fields[i].value.trim() }))
+          .filter((job) => job.url);
+        $("batch-results").replaceChildren();
+        if (!jobs.length) {
+          $("batch-results").append("公式画像URLを1件以上入力してください。");
+          return;
+        }
+        saveDraft();
+        lockProcessing(true);
+        try {
+          for (const job of jobs) {
+            const { group, url } = job;
+            const key = scope(month, group);
+            const line = document.createElement("li");
+            $("batch-results").append(line);
+            const old = storedBatchDraft(key);
+            if (
+              (old?.rows?.length || old?.raw || old?.unparsed?.length) &&
+              !confirm(
+                `${month} ${group} の既存の表・OCRテキストを、新しいOCRが成功した場合に置き換えますか？`,
+              )
+            ) {
+              line.textContent = group + " ／ スキップ（既存の編集を保持）";
+              continue;
+            }
+            line.textContent = group + " ／ 画像取得中…";
+            try {
+              const file = await fetchCalendarImage(url, month);
+              const image = await loadImage(file);
+              line.textContent = group + " ／ OCR中…";
+              $("progress").value = 0;
+              const raw = await recognizeImage(image);
+              if (!raw.trim()) throw Error("文字を読み取れませんでした。");
+              const result = extract(raw, month, "ocr");
+              if (old?.rows?.length && !result.out.length)
+                throw Error(
+                  "イベントを抽出できなかったため既存の表を保持しました。",
+                );
+              const draft = JSON.stringify({
+                rows: result.out,
+                unparsed: result.rejected,
+                source: "ocr",
+                ocrText: raw,
+                raw,
+                month,
+                group,
+                filter: "all",
+              });
+              sessionImages.set(key, file);
+              sessionDrafts.set(key, draft);
+              if (key === currentScope()) {
+                restoreDraft();
+                render();
+              }
+              const saved = await Promise.allSettled([
+                imageStore(key, "put", file),
+                Promise.resolve().then(() =>
+                  localStorage.setItem(draftKey + "/" + key, draft),
+                ),
+              ]);
+              const note = saved.some((item) => item.status === "rejected")
+                ? " ／ 保存できなかったデータはこのタブ内で利用できます"
+                : "";
+              line.textContent = `${group} ／ OCR完了・表に ${result.out.length}件 ／ 取り込めなかった行 ${result.rejected.length}件${note}`;
+            } catch (error) {
+              line.textContent = `${group} ／ 失敗：${error.message}`;
+            }
+          }
+        } finally {
+          lockProcessing(false);
+          await refreshCollection(true);
+          refreshMonthView();
+        }
+      };
+      $("demo").onclick = () => {
+        if (!confirm("2026年12月のS1～S3の表をサンプルで置き換えますか？"))
+          return;
+        $("month").value = "2026-12";
+        $("group").value = "S1～S3";
+        changeScope();
+        rows = [];
+        unparsed = [];
+        $("raw").value =
+          "12/1(火)～12/7(月)\nS1～S3 達 ミニホシーカぬいを手に入れよう！ 12/1(火)～12/7(月)\nS1～S3 ラ 背景フェスタ 12/1(火)～12/4(金)\n12/29(火)～1/4(月)\nD～S3 達 テストイベント 12/29(火)～1/4(月)";
+        source = "demo";
+        ocrText = "";
+        $("status").textContent =
+          "サンプル（検証用の仮データ）を読み込みました。";
+        $("parse").click();
+      };
+      $("parse").onclick = () => {
+        if (busy) return;
+        if (!$("month").value) {
+          alert("対象月を選択してください");
+          return;
+        }
+        if (
+          (rows.length || unparsed.length) &&
+          !confirm("現在の表を置き換えますか？")
+        )
+          return;
+        const raw = $("raw").value;
+        const result = extract(
+          raw,
+          $("month").value,
+          raw === ocrText ? "ocr" : source === "demo" ? "demo" : "manual",
+        );
+        rows = result.out;
+        unparsed = result.rejected;
+        render();
+        saveDraft();
+      };
+      $("add").onclick = () => {
+        rows.push(manualRow());
+        render();
+        saveDraft();
+        $("rows").lastElementChild?.querySelector("input")?.focus();
+      };
+      $("filter").onchange = () => {
+        render();
+        saveDraft();
+      };
+      $("import-json").onclick = () => $("json-file").click();
+      $("json-file").onchange = async () => {
+        const input = $("json-file");
+        const file = input.files[0];
+        if (!file) return;
+        try {
+          const data = JSON.parse(await file.text());
+          const imported = normalizeRows(data);
+          if (!imported.length) throw Error("イベントが入っていません。");
+          if (!confirm("編集中の表とOCRテキストを置き換えますか？")) return;
+          if (/^\d{4}-\d{2}$/.test(data[0].calendarMonth || ""))
+            $("month").value = data[0].calendarMonth;
+          if (
+            Array.from($("group").options).some(
+              (option) => option.value === data[0].calendarGroup,
+            )
+          )
+            $("group").value = data[0].calendarGroup;
+          changeScope();
+          rows = imported;
+          unparsed = [];
+          source = "manual";
+          ocrText = "";
+          $("raw").value = "";
+          $("filter").value = "all";
+          render();
+          saveDraft();
+          $("status").textContent =
+            `JSONから ${rows.length} 件を読み込みました。`;
+        } catch (error) {
+          alert("JSONを読み込めませんでした。 " + error.message);
+        } finally {
+          input.value = "";
+        }
+      };
+      function download(ext) {
+        if (!rows.length) return alert("データがありません");
+        if (
+          rows.some((r) => !r.confirmed || !valid(r)) &&
+          !confirm("未確認データを含めて出力しますか？")
+        )
+          return;
+        let data = rows.map((r) => ({
+          name: r.name,
+          rank: r.rank || null,
+          type: r.type === "未確認" ? null : r.type,
+          startDate: r.startDate || null,
+          endDate: r.endDate || null,
+          confirmed: r.confirmed && valid(r),
+          source: r.source,
+          calendarMonth: $("month").value,
+          calendarGroup: $("group").value,
+          eventId:officialInfo(r)?.eventId || null,
+          startTime:officialInfo(r)?.startTime || null,
+          endTime:officialInfo(r)?.endTime || null,
+          difficulty:officialInfo(r)?.difficulty ?? null,
+          officialUrl:officialInfo(r)?.url || null,
+          ...(ext==="json"?{official:officialInfo(r)}:{}),
+          days: days(r) || null,
+          reviewStatus: !valid(r)
+            ? "要修正"
+            : r.confirmed
+              ? "確認済み"
+              : "照合待ち",
+          reviewIssues: Object.values(reviewIssues(r)).join(" ／ "),
+          ...(ext === "json"
+            ? { original: r.original || null, alternate: r.alternate || "" }
+            : {}),
+        }));
+        let cols = Object.keys(data[0]);
+        let esc = (v) =>
+          '"' +
+          String(v ?? "")
+            .replace(/^[=+@\-\t\r]/, "'$&")
+            .replaceAll('"', '""') +
+          '"';
+        let body =
+          ext === "json"
+            ? JSON.stringify(data, null, 2)
+            : "\ufeff" +
+              [
+                cols.map(esc).join(","),
+                ...data.map((r) => cols.map((k) => esc(r[k])).join(",")),
+              ].join("\r\n");
+        let u = URL.createObjectURL(
+          new Blob([body], {
+            type:
+              ext === "json" ? "application/json" : "text/csv;charset=utf-8",
+          }),
+        );
+        let a = document.createElement("a");
+        a.href = u;
+        a.download =
+          "iriam-events-" + activeMonth + "-" + activeGroup + "." + ext;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(u), 2000);
+      }
+      $("csv").onclick = () => download("csv");
+      $("json").onclick = () => download("json");
+      $("raw").addEventListener("input", scheduleSave);
+      for (const id of ["month", "group"])
+        $(id).addEventListener("change", changeScope);
+      window.addEventListener("pagehide", () => {
+        if (draftTimer) saveDraft();
+      });
+      async function captureOfficialEvents() {
+        if(location.origin!=="https://www.iriam.app") return alert("公式イベントページで実行してください。");
+        const path=/^\/eventportal\/events\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})(?:\/lite)?\/?$/i;
+        function read(node,url,title) {
+          const body=node.innerText.normalize("NFKC");
+          const date="(20\\d{2})[年/.\\-]\\s*(\\d{1,2})[月/.\\-]\\s*(\\d{1,2})日?(?:\\s*[（(][日月火水木金土](?:曜日)?[)）])?\\s+(\\d{1,2}):(\\d{2})(?::(\\d{2}))?";
+          const span=body.match(new RegExp("(?:イベント開催期間|イベント期間|開催期間|開催日時)\\s*[:：]?\\s*"+date+"\\s*[~〜～–—−-]\\s*"+date));
+          const labeled=label=>body.match(new RegExp(label+"\\s*[:：]?\\s*"+date));
+          const stamp=m=>m ? m[0]+"-"+m[1].padStart(2,"0")+"-"+m[2].padStart(2,"0")+"T"+m[3].padStart(2,"0")+":"+m[4]+(m[5]?":"+m[5]:"")+"+09:00" : null;
+          const level=body.match(/(?:入賞難易度|難易度)\s*[:：]?\s*(?:Lv\.?\s*)?(10|[1-9])(?!\d|\s*[~〜～–-])/i);
+          const dateMatch=body.match(/(?:開催開始日|開始日|開催日)\s*[:：]?\s*(20\d{2})[年/.\-](\d{1,2})[月/.\-](\d{1,2})/);
+          const listCard = node.matches('[data-testid="eventportal-event-item"]') || node.tagName === "A";
+          const periodArea=node.querySelector('[data-testid="eventportal-event-item-remaining"]')?.parentElement;
+          const timeNodes=[...(periodArea || node).querySelectorAll("time[datetime]")].filter(t=>
+            !t.closest(".swiper") && (listCard || periodArea || /開催期間|イベント期間/.test(t.parentElement.parentElement.innerText)));
+          function jst(el) {
+            const value=el?.getAttribute("datetime") || "";
+            if(!/(?:Z|[+-]\d{2}:\d{2})$/i.test(value))return null;
+            const millis=Date.parse(value);
+            return Number.isFinite(millis)?new Date(millis+9*3600000).toISOString().slice(0,19)+"+09:00":null;
+          }
+          const pair=timeNodes.length===2 && timeNodes[0].parentElement===timeNodes[1].parentElement &&
+            /[〜~～]/.test(timeNodes[0].parentElement.textContent);
+          const start=jst(pair || (timeNodes.length===1 && !/^\s*[〜~～]/.test(timeNodes[0].parentElement.textContent)) ? timeNodes[0] : null);
+          const end=jst(pair ? timeNodes[1] : null);
+          const rank=body.match(/(?:対象ランク\s*[:：]?\s*)?((?:D|[SABC][1-5])\s*[〜~～–-]\s*(?:D|[SABC][1-5]))/i)?.[1] || "";
+          const standalone=listCard && body.match(/(?:^|\n)\s*(20\d{2})[年/.\-](\d{1,2})[月/.\-](\d{1,2})日?(?:\s*[(][日月火水木金土][)])?\s*(?:開始|開催開始|スタート)/);
+          const firstDate=dateMatch || standalone;
+          const scope=node.matches('[data-testid="eventportal-event-item"]')?node:node.querySelector('[data-testid="eventportal-event-item"]');
+          const labels=scope?[...scope.querySelectorAll(".rounded-full,span:not([data-testid])")].filter(el=>!el.closest('a,h1,h2,h3,[data-testid="eventportal-event-item-title"]')).map(el=>el.textContent):[];
+          const labeledType=body.match(/(?:イベント形式|開催形式|形式)\s*[:：]?\s*(達成\s*[&＆・]\s*ランキング|ランキング\s*[&＆・]\s*達成|ランキング|達成)(?=\s|$)/);
+          if(labeledType)labels.push(labeledType[1]);
+          const types=labels.map(t=>t.normalize("NFKC").replace(/\s+/g,"")).filter(t=>["達成","ランキング","達成&ランキング","ランキング&達成","達成・ランキング","ランキング・達成"].includes(t));
+          const both=types.some(t=>t.includes("達成")) && types.some(t=>t.includes("ランキング"));
+          const type=both?"複合":types[0]||"";
+          return {url,name:title.trim(),rank,type,startDate:firstDate?firstDate[1]+"-"+firstDate[2].padStart(2,"0")+"-"+firstDate[3].padStart(2,"0"):"",startTime:start || stamp(span?.slice(1,7) || labeled("開始日時")?.slice(1)),endTime:end || stamp(span?.slice(7,13) || labeled("終了日時")?.slice(1)),difficulty:level?+level[1]:null};
+        }
+        const detail=path.test(location.pathname);
+        const records=detail?[read(document.body,location.href,document.querySelector("main h1,main h2,h1")?.innerText || document.title.split("|")[0])]:[];
+        if(!detail) for(const a of document.querySelectorAll("a[href]")) {
+          const u=new URL(a.href);
+          if(u.origin!==location.origin||!path.test(u.pathname)) continue;
+          const card=a.closest('[data-testid="eventportal-event-item"]') || a;
+          const title=card.querySelector('[data-testid="eventportal-event-item-title"]')?.innerText || a.querySelector("h2,h3,h4")?.innerText || a.innerText.trim().split("\n")[0] || a.querySelector("img[alt]")?.alt;
+          if(title && !/^イベントサムネイル(?:画像)?$/.test(title.trim()))records.push(read(card,a.href,title));
+        }
+        if(!records.length)return alert("公式のイベント詳細ページ、またはイベントが表示された一覧で実行してください。");
+        const unique=new Map();
+        for(const item of records){
+          const id=new URL(item.url).pathname.match(path)[1];
+          if(!unique.has(id) || item.startTime && !unique.get(id).startTime)unique.set(id,item);
+        }
+        records.splice(0,records.length,...unique.values());
+        const missing=detail?[]:records.filter(item=>!item.startTime || !item.endTime);
+        if(missing.length){
+          const notice=document.createElement("output");
+          notice.style.cssText="position:fixed;bottom:1em;left:1em;background:#163644;color:white;padding:1em;z-index:2147483647";
+          document.body.append(notice);
+          async function readDetail(item){
+            const frame=document.createElement("iframe");
+            frame.style.cssText="position:fixed;left:-10000px;width:900px;height:700px";
+            frame.title="開催期間の確認";
+            frame.src=item.url;
+            document.body.append(frame);
+            try{
+              const until=Date.now()+8000;
+              while(Date.now()<until){
+                await new Promise(resolve=>setTimeout(resolve,250));
+                const doc=frame.contentDocument;
+                if(!doc?.body || doc.location.pathname.replace(/\/lite\/?$/,"").replace(/\/$/,"")!==new URL(item.url).pathname.replace(/\/lite\/?$/,"").replace(/\/$/,""))continue;
+                const main=doc.querySelector("main") || doc.body;
+                const card=main.querySelector('[data-testid="eventportal-event-item-remaining"]')?.closest('[data-testid="eventportal-event-item"]');
+                const extra=read(card || main,item.url,item.name);
+                for(const field of ["startTime","endTime","startDate","type"])if(extra[field])item[field]=extra[field];
+                if(item.startTime && item.endTime)break;
+              }
+            }catch{}finally{frame.remove();}
+          }
+          let index=0,done=0;
+          async function worker(){
+            while(index<missing.length){
+              const item=missing[index++];
+              notice.textContent="公式詳細で開催日を確認中 "+done+" / "+missing.length+" 件";
+              await readDetail(item);done++;
+            }
+          }
+          try{await Promise.all([worker(),worker()]);}finally{notice.remove();}
+        }
+        if(await deliver("official",records).catch(()=>false)){alert("月間予定に反映しました。Collectorで確認できます。");return;}
+        const data=JSON.stringify({type:"iriam-weekly-inbox",records});
+        const anchor=document.createElement("a"),blobURL=URL.createObjectURL(new Blob([data],{type:"application/json"}));
+        anchor.href=blobURL;anchor.download="iriam-inbox-"+Date.now()+"-"+crypto.randomUUID()+".json";
+        document.body.append(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(blobURL),60000);
+        alert("直接送信できなかったため、受信用JSONをダウンロードしました。手帳で指定したフォルダーに保存すると自動反映されます。");
+
+      }
+      const officialKey="iriam-official-events-v1";
+      let officialList={};
+      function officialRecord(input) {
+        if (/^イベントサムネイル(?:画像)?$/.test(String(input.name).trim())) return null;
+        const url=new URL(input.url);
+        const match=url.pathname.match(/^\/eventportal\/events\/([a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12})(?:\/lite)?\/?$/i);
+        if(url.origin!=="https://www.iriam.app"||!match||typeof input.name!=="string"||!input.name.trim()) throw Error("公式詳細URLまたはイベント名を確認してください。");
+        function time(v) {
+          if(!v)return null;
+          const m=String(v).match(/^(\d{4})-(\d\d)-(\d\d)T([01]\d|2[0-3]):([0-5]\d)(?::[0-5]\d)?\+09:00$/);
+          if(!m||!iso(+m[1],+m[2],+m[3])) throw Error("日時は日本時間（例 2026-12-01T19:00+09:00）で入力してください。");
+          return v;
+        }
+        const startTime=time(input.startTime),endTime=time(input.endTime);
+        if(startTime&&endTime&&Date.parse(endTime)<Date.parse(startTime))throw Error("終了日時が開始日時より前です。");
+        const difficulty=input.difficulty==null?null:Number(input.difficulty);
+        if(difficulty!==null&&(!Number.isInteger(difficulty)||difficulty<1||difficulty>10))throw Error("難易度は1～10です。");
+        const prefix=input.name.normalize("NFKC").match(/^[【〔\[]\s*((?:D|[ABCS][1-5])(?:\s*[~〜～–-]\s*(?:D|[ABCS][1-5]))?)\s*[】〕\]]\s*/i);
+        const name=prefix?input.name.normalize("NFKC").slice(prefix[0].length).trim():input.name.trim();
+        const rank=prefix?.[1]||input.rank||"";
+        const date=input.startDate||"";
+        const startDate=startTime?.slice(0,10)||(/^\d{4}-\d{2}-\d{2}$/.test(date)?date:"");
+        return {eventId:match[1].toLowerCase(),url:url.origin+url.pathname,name,startTime,endTime,difficulty,rank,startDate,type:["ランキング","達成","複合"].includes(input.type)?input.type:""};
+      }
+      let matchCache = new Map();
+      function officialMatches(row){
+        const key=nameKey(row.name), cacheKey=JSON.stringify([key,row.startDate,row.rank]);
+        if(matchCache.has(cacheKey))return matchCache.get(cacheKey);
+        const bounds=rankBounds(row.rank||"");
+        const result=[];
+        for(const event of Object.values(officialList)){
+          if(!key || (row.startDate && event.startDate && row.startDate!==event.startDate))continue;
+          const other=rankBounds(event.rank||"");
+          if(bounds&&other&&(bounds[0]>other[1]||other[0]>bounds[1]))continue;
+          const title=nameKey(event.name),length=Math.max(key.length,title.length);
+          if(Math.abs(key.length-title.length)>length*0.25)continue;
+          const score=key===title?0:distance(key,title)/length;
+          if(score<=0.25)result.push({event,score});
+        }
+        result.sort((a,b)=>a.score-b.score);
+        if(matchCache.size>2000)matchCache.clear();
+        matchCache.set(cacheKey,result);
+        return result;
+      }
+      function officialInfo(row){
+        if(row.eventId || row.official)return officialList[row.eventId] || row.official || null;
+        if(row.skipAuto)return null;
+        const exact=officialMatches(row).filter(x=>x.score===0);
+        return exact.length===1 && row.startDate && exact[0].event.startDate===row.startDate ? exact[0].event : null;
+      }
+      function officialCaption(o){return o.name+" ／ "+(o.startTime||"開始未確認")+" ～ "+(o.endTime||"終了未確認")+" ／ 難易度 "+(o.difficulty??"未確認");}
+      function officialControls(row){
+        const box=document.createElement("details"), heading=document.createElement("summary");
+        const current=officialInfo(row);
+        heading.textContent=current?(row.eventId?"公式情報・照合済み":"公式情報・自動照合"):officialMatches(row).length?"公式情報の候補を確認":"公式情報を照合";
+        box.append(heading);
+        if(current){const link=document.createElement("a");link.href=current.url;link.target="_blank";link.rel="noopener";link.textContent=officialCaption(current)+" ／ ID "+current.eventId;box.append(link);}
+        const query=document.createElement("input");query.placeholder="公式名の一部・イベントID";query.setAttribute("aria-label","公式イベント検索");
+        const list=document.createElement("div");box.append(query,list);
+        function show(){
+          list.replaceChildren();
+          const key=nameKey(query.value || row.name);
+          const matches=!query.value ? officialMatches(row).map(x=>x.event) : Object.values(officialList).filter(o=>key&&(nameKey(o.name).includes(key)||o.eventId===key));
+          for(const o of matches.slice(0,25)){
+            const b=document.createElement("button");b.textContent="照合："+officialCaption(o);
+            b.onclick=()=>{row.eventId=o.eventId;row.official=o;saveDraft();render();};list.append(b);
+          }
+          if(!matches.length)list.textContent="候補なし。公式データを取り込むか、名前の一部で検索してください。";
+          if(current){const b=document.createElement("button");b.textContent="照合を解除";b.onclick=()=>{delete row.eventId;delete row.official;row.skipAuto=true;saveDraft();render();};list.append(b);}
+        }
+        box.ontoggle=()=>{if(box.open)show();};query.oninput=show;return box;
+      }
+      function initializeOfficial(){
+        try{for(const value of Object.values(JSON.parse(localStorage.getItem(officialKey)||"{}"))){const o=officialRecord(value);if(o)officialList[o.eventId]=o;}}catch{}
+        $("official-bookmark").href="javascript:"+bookmarkCode(captureOfficialEvents);
+        $("official-bookmark").onclick=e=>{e.preventDefault();$("official-status").textContent="リンクをブックマークバーへドラッグし、公式ページで押してください。";};
+        $("official-status").textContent=Object.keys(officialList).length+"件登録済み";
+        $("official-open").onclick=()=>{
+          peers.official=window.open(`https://www.iriam.app/eventportal/events?type=rank&min=${ranks.indexOf(portalRanks.min)+1}&max=${ranks.indexOf(portalRanks.max)+1}&period=3`,"_blank");
+          $("official-status").textContent=peers.official?"受信待ち：開いたタブでイベントを選び「予定を手帳に送る」を押してください。":"ポップアップを許可してもう一度開いてください。";
+        };
+        receive.official=async data=>{
+            requireReady();
+            const original=officialList;
+            const next={...officialList};
+            const received=new Set();
+            const beforeIds=new Set(Object.keys(officialList));
+            for(const item of Array.isArray(data)?data:[data]){
+              const o=officialRecord(item);if(!o)continue;const old=next[o.eventId];
+              if(rankBounds(o.rank || old?.rank || "") && !targetsS(o.rank || old?.rank))continue;
+              received.add(o.eventId);
+              o.type ||= old?.type||"";o.rank ||= old?.rank||"";o.startDate ||= old?.startDate||"";
+              for(const k of ["startTime","endTime","difficulty"]){
+                if(k==="startTime" && old?.startTime && o.startDate!==old.startTime.slice(0,10)) continue;
+                o[k]??=old?.[k]??null;
+              }
+              next[o.eventId]=officialRecord(o);
+            }
+            if(!received.size)throw Error("S1〜S3対象のイベントが見つかりませんでした。");
+            if(cloud){
+              await commitCloud(current=>{
+                for(const id of received){
+                  if(!sameValue(original[id],current.events[id]) && !sameValue(next[id],current.events[id]))return;
+                  current.events[id]=next[id];
+                }
+                return current;
+              });
+            }else{
+              officialList=next;matchCache.clear();
+            }
+            const records=[...received].map(id=>next[id]);
+            const eligible=records.filter(o=>targetsS(o.rank));
+            const inMonth=eligible.find(o=>o.startDate && o.startDate.slice(0,7)<=activeMonth && (o.endTime?.slice(0,7)||o.startDate.slice(0,7))>=activeMonth);
+            const focus=inMonth || eligible.find(o=>o.startDate);
+            if(focus && !inMonth){$("month").value=focus.startDate.slice(0,7);changeScope();}
+            $("schedule-mode").value="calendar";$("schedule-week").value="";
+            boardMonth=activeMonth;
+            selectedDay=focus?"":"unknown";
+            render();refreshMonthView();goStep(4);
+            $("weekly-status").textContent=received.size+"件受信・新規 "+[...received].filter(id=>!beforeIds.has(id)).length+"件 ／ 既存 "+[...received].filter(id=>beforeIds.has(id)).length+"件。月間予定に反映しました。";
+            const complete=records.filter(o=>o.startDate && o.endTime).length;
+            const startOnly=records.filter(o=>o.startDate && !o.endTime).length;
+            $("weekly-status").textContent+=" 開始・終了日確認 "+complete+"件 ／ 開始日のみ "+startOnly+"件 ／ 開始日未確認 "+(records.length-complete-startOnly)+"件";
+            if(eligible.length<records.length)$("weekly-status").textContent+=" ／ ランク未確認で非表示 "+(records.length-eligible.length)+"件";
+            $("receipt").textContent=new Date().toLocaleTimeString("ja-JP")+"  "+$("weekly-status").textContent;
+            $("official-status").textContent=Object.keys(next).length+"件登録済み。名前の照合に反映しました。";
+            if(!cloud)try{localStorage.setItem(officialKey,JSON.stringify(next));}catch{$("official-status").textContent+=" このタブ内のみ保存。";}
+        };
+        $("official-input").addEventListener("paste",async event=>{
+          const text=event.clipboardData?.getData("text/plain");
+          if(!text)return;
+          try{const data=JSON.parse(text);event.preventDefault();await receive.official(data.type==="iriam-weekly-inbox"?data.records:data);$("official-input").value="";}
+          catch(error){$("official-status").textContent="取り込み失敗："+error.message;}
+        });
+        $("official-import").onclick=async()=>{
+          try{await receive.official(JSON.parse($("official-input").value));}catch(e){$("official-status").textContent="取り込み失敗："+e.message;}
+        };
+      }
+
+      function collectMonthEvents() {
+        const groupsByKey = new Map();
+        for (const group of imageGroups) {
+          const list = group === activeGroup ? rows : storedBatchDraft(scope(activeMonth, group))?.rows || [];
+          list.forEach((row, index) => {
+            const bounds = rankBounds(row.rank || "");
+            const complete = bounds && valid(row);
+            const linked=officialInfo(row);
+            const key = linked ? "id/"+linked.eventId : complete
+              ? JSON.stringify([row.name.normalize("NFKC").trim().replace(/\s+/g," "), row.startDate, row.endDate, bounds, row.type])
+              : JSON.stringify([group,index]);
+            if (!groupsByKey.has(key)) groupsByKey.set(key, []);
+            groupsByKey.get(key).push({row, group, index});
+          });
+        }
+        const events = [];
+        for (const sources of groupsByKey.values()) {
+          const ambiguous = new Set(sources.map(s => s.group)).size < sources.length;
+          for (const parts of ambiguous ? sources.map(s => [s]) : [sources])
+            events.push({row:parts[0].row, sources:parts, ambiguous});
+        }
+        // Project official records directly into the schedule, even without any OCR rows.
+        for(const o of Object.values(officialList)){
+          const key="id/"+o.eventId;
+          const linked=groupsByKey.get(key)||[];
+          const old=linked[0]?.row;
+          const row={...old, name:o.name, rank:o.rank || old?.rank || "",
+            type:o.type || old?.type || "形式未確認", startDate:o.startDate || old?.startDate || "",
+            endDate:o.endTime?.slice(0,10) || old?.endDate || "", eventId:o.eventId};
+          if(linked.length){
+            for(let i=events.length-1;i>=0;i--)if(linked.includes(events[i].sources[0]))events.splice(i,1);
+          }
+          const from=(row.startDate || row.endDate).slice(0,7);
+          const to=(row.endDate || row.startDate).slice(0,7);
+          if(!from || (from<=activeMonth && to>=activeMonth))
+            events.push({row,sources:linked,ambiguous:false});
+        }
+        const named = new Map();
+        for (const event of events) {
+          const key = nameKey(event.row.name);
+          if (!key) continue;
+          const related = named.get(key) || [];
+          for (const other of related) {
+            const a = event.row, b = other.row;
+            if (!a.startDate || !b.startDate || a.startDate === b.startDate ||
+                (a.endDate && b.endDate && a.startDate <= b.endDate && b.startDate <= a.endDate))
+              event.ambiguous = other.ambiguous = true;
+          }
+          related.push(event);
+          named.set(key, related);
+        }
+        return events.sort((a,b)=>(a.row.startDate || "9999").localeCompare(b.row.startDate || "9999") || a.row.name.localeCompare(b.row.name,"ja"));
+      }
+      function shiftDate(date, days) {
+        const value = new Date(date + "T00:00:00Z");
+        value.setUTCDate(value.getUTCDate() + days);
+        return value.toISOString().slice(0,10);
+      }
+      function weekStart(date) {
+        return shiftDate(date, -((new Date(date+"T00:00:00Z").getUTCDay()+5)%7));
+      }
+      let selectedDay="", boardMonth="";
+      function onDate(row, date) {
+        return days(row) ? row.startDate<=date && date<=row.endDate :
+          row.startDate===date || row.endDate===date;
+      }
+      const planKey="iriam-week-plans-v1", resetKey="iriam-calendar-cleared-at";
+      const dayPlanKey="iriam-day-plans-v1", bookingKey="iriam-whole-event-plans-v1";
+      function bookings(){
+        return cloudState?.bookings ?? JSON.parse(localStorage.getItem(bookingKey)||"[]");
+      }
+      function eventKey(row){
+        return row.eventId || JSON.stringify([row.name,row.startDate,row.endDate,row.rank,row.type]);
+      }
+      function conflict(row,list){
+        return list.find(other=>row.startDate===other.startDate && row.endDate===other.endDate);
+      }
+      async function changeBooking(row,remove){
+        try{
+          requireReady();
+          const list=bookings(),key=eventKey(row);
+          if(remove && !confirm(row.name+" の参加予定を全期間取り消しますか？"))return;
+          if(!remove && (!days(row)||list.some(b=>b.key===key)||conflict(row,list))){
+            alert("開催期間が未確認、または同じイベント・同一期間の予定が登録済みです。");refreshMonthView();return;
+          }
+          const next=remove?list.filter(b=>b.key!==key):[...list,{key,name:row.name,startDate:row.startDate,endDate:row.endDate}];
+          if(cloud){
+            await commitCloud(current=>{
+              const previous=current.bookings.find(b=>b.key===key);
+              if(remove){
+                if(!sameValue(previous,list.find(b=>b.key===key)))return;
+                current.bookings=current.bookings.filter(b=>b.key!==key);
+              }else{
+                if(previous||conflict(row,current.bookings))return;
+                current.bookings.push(next.at(-1));
+              }
+              return current;
+            });
+          }else{
+            localStorage.setItem(bookingKey,JSON.stringify(next));refreshMonthView();
+          }
+        }catch(error){alert(report06(error));}
+      }
+      const rankKey="iriam-rank-planner-v1", historyKey="iriam-border-history-v1";
+      const availableRanks=ranks.slice(ranks.indexOf("A1"));
+      const weekdays="日月火水木金土";
+      const weekDay=date=>new Date(date+"T00:00:00Z").getUTCDay();
+      const todayJST=()=>new Date(Date.now()+32400000).toISOString().slice(0,10);
+      const seed={base:{date:new Date(Date.now()+32400000).toISOString().slice(0,10),rank:"S2",sum:0,left:6,pass:0},entries:{}};
+      const historySeed=[{"date":"2026-07-07","rank":"S2","p2":133312,"p4":191367,"p6":297677},{"date":"2026-07-07","rank":"S3","p2":182152,"p4":283045,"p6":414114},{"date":"2026-07-08","rank":"S2","p2":124660,"p4":190101,"p6":315692},{"date":"2026-07-08","rank":"S3","p2":169915,"p4":290349,"p6":388712},{"date":"2026-07-09","rank":"S2","p2":102076,"p4":190636,"p6":290494},{"date":"2026-07-09","rank":"S3","p2":172393,"p4":271260,"p6":352118},{"date":"2026-07-10","rank":"S2","p2":107814,"p4":199313,"p6":370723},{"date":"2026-07-10","rank":"S3","p2":178102,"p4":338639,"p6":422152},{"date":"2026-07-11","rank":"S2","p2":111056,"p4":207361,"p6":394920},{"date":"2026-07-11","rank":"S3","p2":184493,"p4":355402,"p6":562167},{"date":"2026-07-12","rank":"S2","p2":100271,"p4":182017,"p6":329921},{"date":"2026-07-12","rank":"S3","p2":160378,"p4":319202,"p6":459259},{"date":"2026-07-13","rank":"S2","p2":98458,"p4":180576,"p6":448541},{"date":"2026-07-13","rank":"S3","p2":null,"p4":null,"p6":null},{"date":"2026-07-14","rank":"S2","p2":93185,"p4":192542,"p6":352741},{"date":"2026-07-14","rank":"S3","p2":166177,"p4":320584,"p6":413991},{"date":"2026-07-15","rank":"S2","p2":104848,"p4":184294,"p6":327351},{"date":"2026-07-15","rank":"S3","p2":163942,"p4":289478,"p6":374884},{"date":"2026-07-16","rank":"S2","p2":141786,"p4":220144,"p6":369492},{"date":"2026-07-16","rank":"S3","p2":null,"p4":null,"p6":null},{"date":"2026-07-17","rank":"S2","p2":122164,"p4":219024,"p6":415968},{"date":"2026-07-17","rank":"S3","p2":191856,"p4":371826,"p6":528038},{"date":"2026-07-18","rank":"S3","p2":184308,"p4":332256,"p6":395353},{"date":"2026-07-19","rank":"S2","p2":130638,"p4":224589,"p6":395621},{"date":"2026-07-20","rank":"S2","p2":154535,"p4":293040,"p6":699256},{"date":"2026-07-22","rank":"S2","p2":103704,"p4":209051,"p6":410849},{"date":"2026-07-23","rank":"S2","p2":103904,"p4":206221,"p6":345305},{"date":"2026-07-24","rank":"S2","p2":122995,"p4":220288,"p6":360867},{"date":"2026-07-25","rank":"S2","p2":131333,"p4":239943,"p6":446140},{"date":"2026-07-26","rank":"S2","p2":133249,"p4":228447,"p6":397945},{"date":"2026-07-28","rank":"S2","p2":91778,"p4":180591,"p6":345992},{"date":"2026-07-29","rank":"S2","p2":114583,"p4":224655,"p6":423146},{"date":"2026-07-31","rank":"S2","p2":99392,"p4":177062,"p6":365745},{"date":"2026-08-04","rank":"S2","p2":125264,"p4":212650,"p6":368483},{"date":"2026-08-05","rank":"S2","p2":135686,"p4":224768,"p6":419180},{"date":"2026-08-06","rank":"S2","p2":152446,"p4":247127,"p6":389587},{"date":"2026-08-07","rank":"S2","p2":122667,"p4":212718,"p6":359599},{"date":"2026-08-08","rank":"S2","p2":115732,"p4":189196,"p6":378269},{"date":"2026-08-09","rank":"S2","p2":101085,"p4":180575,"p6":394380},{"date":"2026-08-10","rank":"S2","p2":106737,"p4":243356,"p6":511327},{"date":"2026-08-11","rank":"S2","p2":139594,"p4":218504,"p6":365571},{"date":"2026-08-12","rank":"S2","p2":156763,"p4":233304,"p6":377674},{"date":"2026-08-13","rank":"S2","p2":131249,"p4":220476,"p6":351339},{"date":"2026-08-14","rank":"S2","p2":129259,"p4":205128,"p6":378195},{"date":"2026-08-15","rank":"S2","p2":133220,"p4":220643,"p6":353578},{"date":"2026-08-16","rank":"S2","p2":145645,"p4":224213,"p6":384164},{"date":"2026-08-17","rank":"S2","p2":116854,"p4":223267,"p6":521247},{"date":"2026-08-18","rank":"S2","p2":160000,"p4":253972,"p6":448087},{"date":"2026-08-19","rank":"S2","p2":null,"p4":263392,"p6":461526},{"date":"2026-08-20","rank":"S2","p2":148502,"p4":259467,"p6":416506},{"date":"2026-08-21","rank":"S2","p2":149729,"p4":236692,"p6":385005},{"date":"2026-08-22","rank":"S2","p2":140740,"p4":242444,"p6":429372},{"date":"2026-08-23","rank":"S2","p2":141895,"p4":232584,"p6":435677},{"date":"2026-08-24","rank":"S2","p2":136159,"p4":334834,"p6":934456},{"date":"2026-08-25","rank":"S2","p2":152656,"p4":244722,"p6":453933},{"date":"2026-08-26","rank":"S2","p2":149324,"p4":237700,"p6":420017},{"date":"2026-08-27","rank":"S2","p2":151956,"p4":248401,"p6":424365},{"date":"2026-08-28","rank":"S2","p2":153813,"p4":241893,"p6":372283},{"date":"2026-08-29","rank":"S2","p2":117422,"p4":190252,"p6":352833},{"date":"2026-08-30","rank":"S2","p2":null,"p4":null,"p6":null},{"date":"2026-08-31","rank":"S2","p2":171762,"p4":280107,"p6":807038},{"date":"2026-09-01","rank":"S2","p2":112173,"p4":161240,"p6":289743},{"date":"2026-09-02","rank":"S2","p2":112216,"p4":176054,"p6":343682},{"date":"2026-09-03","rank":"S2","p2":139265,"p4":205104,"p6":315573},{"date":"2026-09-04","rank":"S2","p2":115725,"p4":206703,"p6":373579},{"date":"2026-09-05","rank":"S2","p2":96266,"p4":169577,"p6":494586},{"date":"2026-09-06","rank":"S2","p2":98171,"p4":192985,"p6":305954},{"date":"2026-09-07","rank":"S2","p2":72042,"p4":152534,"p6":531396},{"date":"2026-09-08","rank":"S2","p2":121340,"p4":189191,"p6":302387},{"date":"2026-09-09","rank":"S2","p2":108959,"p4":198664,"p6":345085},{"date":"2026-09-10","rank":"S2","p2":111196,"p4":215240,"p6":395619},{"date":"2026-09-15","rank":"S2","p2":null,"p4":null,"p6":null},{"date":"2026-09-16","rank":"S1","p2":77132,"p4":150161,"p6":301446},{"date":"2026-09-17","rank":"S1","p2":88067,"p4":171934,"p6":307770},{"date":"2026-09-18","rank":"S2","p2":108565,"p4":222671,"p6":431895},{"date":"2026-09-19","rank":"S2","p2":123534,"p4":212568,"p6":372363},{"date":"2026-09-24","rank":"S2","p2":75631,"p4":168338,"p6":337749},{"date":"2026-10-01","rank":"S2","p2":120149,"p4":172636,"p6":261796},{"date":"2026-10-02","rank":"S2","p2":95308,"p4":175021,"p6":306739},{"date":"2026-10-03","rank":"S2","p2":121648,"p4":198160,"p6":337365},{"date":"2026-10-04","rank":"S2","p2":96186,"p4":188572,"p6":307353},{"date":"2026-10-05","rank":"S2","p2":70953,"p4":146045,"p6":340553},{"date":"2026-10-06","rank":"S2","p2":119399,"p4":217020,"p6":404875},{"date":"2026-10-07","rank":"S2","p2":135178,"p4":236515,"p6":368147},{"date":"2026-10-08","rank":"S2","p2":104921,"p4":195153,"p6":331909},{"date":"2026-10-09","rank":"S2","p2":98217,"p4":185127,"p6":335417},{"date":"2026-10-10","rank":"S2","p2":120539,"p4":210052,"p6":410248},{"date":"2026-10-11","rank":"S2","p2":132630,"p4":211134,"p6":392458},{"date":"2026-10-12","rank":"S2","p2":91093,"p4":184899,"p6":477547},{"date":"2026-10-13","rank":"S2","p2":140914,"p4":274353,"p6":507941},{"date":"2026-10-14","rank":"S2","p2":146393,"p4":261203,"p6":435729},{"date":"2026-10-15","rank":"S2","p2":144168,"p4":242832,"p6":419327},{"date":"2026-10-16","rank":"S2","p2":133196,"p4":226183,"p6":413506},{"date":"2026-10-17","rank":"S2","p2":138272,"p4":240756,"p6":428337},{"date":"2026-10-18","rank":"S2","p2":137340,"p4":241857,"p6":455802},{"date":"2026-10-19","rank":"S2","p2":161798,"p4":418431,"p6":859008},{"date":"2026-10-20","rank":"S2","p2":145854,"p4":248238,"p6":516675},{"date":"2026-10-21","rank":"S2","p2":123149,"p4":226433,"p6":375868},{"date":"2026-10-22","rank":"S2","p2":125002,"p4":208502,"p6":365425},{"date":"2026-10-23","rank":"S2","p2":136809,"p4":221603,"p6":331507},{"date":"2026-10-24","rank":"S2","p2":123418,"p4":238112,"p6":423364},{"date":"2026-10-25","rank":"S2","p2":139031,"p4":240541,"p6":443793},{"date":"2026-11-01","rank":"S2","p2":181807,"p4":260236,"p6":443090},{"date":"2026-11-02","rank":"S2","p2":142587,"p4":256417,"p6":517835},{"date":"2026-11-03","rank":"S2","p2":134951,"p4":221865,"p6":370560},{"date":"2026-11-04","rank":"S2","p2":129191,"p4":216966,"p6":359765},{"date":"2026-11-05","rank":"S2","p2":122750,"p4":215903,"p6":382842},{"date":"2026-11-06","rank":"S2","p2":85399,"p4":180057,"p6":344257},{"date":"2026-11-07","rank":"S2","p2":90659,"p4":165232,"p6":279674},{"date":"2026-11-08","rank":"S2","p2":89365,"p4":159181,"p6":278336},{"date":"2026-11-09","rank":"S3","p2":127886,"p4":381601,"p6":668478},{"date":"2026-11-10","rank":"S3","p2":192053,"p4":309343,"p6":384252},{"date":"2026-11-11","rank":"S3","p2":177188,"p4":301772,"p6":372151},{"date":"2026-11-12","rank":"S3","p2":203245,"p4":387275,"p6":491285},{"date":"2026-11-13","rank":"S3","p2":160443,"p4":330060,"p6":391585},{"date":"2026-11-14","rank":"S3","p2":166846,"p4":323823,"p6":401706},{"date":"2026-11-15","rank":"S2","p2":91503,"p4":169934,"p6":319302},{"date":"2026-11-15","rank":"S3","p2":154068,"p4":300940,"p6":371326},{"date":"2026-11-16","rank":"S2","p2":88509,"p4":196553,"p6":458086},{"date":"2026-11-16","rank":"S3","p2":157646,"p4":420841,"p6":592576},{"date":"2026-11-17","rank":"S2","p2":80717,"p4":162919,"p6":326774},{"date":"2026-11-17","rank":"S3","p2":146171,"p4":253790,"p6":432964},{"date":"2026-11-18","rank":"S2","p2":81639,"p4":160563,"p6":327734},{"date":"2026-11-18","rank":"S3","p2":140994,"p4":301113,"p6":389960},{"date":"2026-11-19","rank":"S2","p2":77698,"p4":164244,"p6":307858},{"date":"2026-11-19","rank":"S3","p2":138339,"p4":296417,"p6":402610},{"date":"2026-11-20","rank":"S3","p2":191850,"p4":346556,"p6":435408},{"date":"2026-11-21","rank":"S3","p2":176571,"p4":312621,"p6":359627},{"date":"2026-11-22","rank":"S3","p2":158728,"p4":310770,"p6":416731},{"date":"2026-11-24","rank":"S2","p2":65779,"p4":137665,"p6":249301},{"date":"2026-11-25","rank":"S2","p2":91420,"p4":183544,"p6":344435},{"date":"2026-11-26","rank":"S2","p2":104891,"p4":189080,"p6":385549}];
+      function loadPlanner(key,fallback){
+        try{return JSON.parse(localStorage.getItem(key)) || fallback;}
+        catch{return fallback;}
+      }
+      let planner=loadPlanner(rankKey,seed), historyRows=loadPlanner(historyKey,historySeed);
+      let timeline=new Map(),editingDate="";
+      const displayScore=value=>value==="スキパ"?value:"+"+value;
+      function nextDay(date,state,entry={}){
+        const plan=entry.plan??1, score=entry.actual??plan;
+        const monday=date!==planner.base.date && weekDay(date)===1;
+        const stock=entry.override??(state.pass+Number(monday)+(entry.bonus||0));
+        const skip=score==="スキパ";
+        const shortage=skip && stock===0;
+        const sum=state.sum+(skip?0:score);
+        const pass=Math.min(10,stock-Number(skip&&!shortage));
+        const up=!skip && sum>=18 && state.rank!=="S3";
+        const settle=!skip && (up || state.left===0);
+        let result="",rank=state.rank;
+        if(settle){
+          const change=up?1:sum<12?-1:0;
+          const index=availableRanks.indexOf(rank)+change;
+          rank=availableRanks[Math.max(0,index)];
+          result=index<0?"A1下限":up?"アップ":change<0?"ダウン":"キープ";
+        }
+        return {date,plan,score,entry,stock,shortage,sum,pass,result,before:state,
+          next:{rank,pass,sum:settle?0:sum,left:settle?6:state.left-Number(!skip)}};
+      }
+      function calculate(end){
+        timeline=new Map();
+        let state=planner.base;
+        const through=[end,...Object.keys(planner.entries)].sort().at(-1);
+        for(let date=state.date;date<=through;date=shiftDate(date,1)){
+          const day=nextDay(date,state,planner.entries[date]);
+          timeline.set(date,day);
+          if(day.shortage)break;
+          state=day.next;
+        }
+      }
+      async function storePlan(next,date){
+        try{
+          requireReady();
+          if(cloud){
+            const original=date?editOriginal:baseOriginal;
+            await commitCloud(current=>{
+              const target=current.planner;
+              if(JSON.stringify(date?target.entries[date]:target.base)!==original)return;
+              if(date)target.entries[date]=next.entries[date];
+              else target.base=next.base;
+              return current;
+            });
+          }else{
+            localStorage.setItem(rankKey,JSON.stringify(next));
+            planner=next;refreshMonthView();
+          }
+          if(!date)resetBaseFields();
+          return true;
+        }catch(error){
+          if(date)$("dayError").textContent=error.message;
+          else{alert(report06(error));resetBaseFields();}
+          return false;
+        }
+      }
+      function textNode(tag,text,cls=""){
+        const el=document.createElement(tag);el.textContent=text;el.className=cls;return el;
+      }
+      const borderURL="https://bordermanagement-ecc46-default-rtdb.firebaseio.com/borderNote/records.json";
+      const syncKey=historyKey+"-checked";
+      let syncState="",lastAttempt=0;
+      function median(values){
+        const sorted=[...values].sort((a,b)=>a-b);
+        const middle=Math.floor(sorted.length/2);
+        return (sorted[middle]+sorted[Math.floor((sorted.length-1)/2)])/2;
+      }
+      function estimate(past,date,field){
+        const same=past.filter(r=>weekDay(r.date)===weekDay(date));
+        const reference=same.length>=3?same.slice(-8):past.slice(-28);
+        const baseline=median(reference.map(r=>r[field]));
+        const recent=median(past.slice(-14).map(r=>r[field]));
+        return Math.round((baseline+recent)/2);
+      }
+      function prediction(date,rank,score,detail=false){
+        const field="p"+score;
+        const data=historyRows.filter(r=>rank===r.rank && Number.isFinite(r[field]) && r.date<=date);
+        const points=n=>n.toLocaleString("ja-JP")+" pt";
+        if(data.at(-1)?.date===date)return "実測 "+points(data.at(-1)[field]);
+        if(data.length<3)return "履歴不足（"+data.length+"件）";
+        const forecast=estimate(data,date,field);
+        if(!detail)return "予測 "+points(forecast);
+        const same=data.filter(r=>weekDay(r.date)===weekDay(date)).length;
+        const basis=same>=3?"同曜日"+Math.min(8,same)+"件":"全曜日"+Math.min(28,data.length)+"件";
+        const errors=[];
+        for(let i=Math.max(3,data.length-28);i<data.length;i++){
+          errors.push(Math.abs(estimate(data.slice(0,i),data[i].date,field)-data[i][field]));
+        }
+        const error=errors.length>=5?"過去"+errors.length+"回の平均誤差 "+points(Math.round(errors.reduce((a,b)=>a+b,0)/errors.length)):"誤差の検証データが不足しています";
+        return "予測 "+points(forecast)+"\n"+basis+" ＋ 直近"+Math.min(14,data.length)+"件 ／ 最終 "+data.at(-1).date+"\n"+error;
+      }
+      function historyLabel(){
+        const time=localStorage.getItem(syncKey);
+        const label=syncState || (time?"取得 "+new Date(Number(time)).toLocaleString("ja-JP"):"同梱データ");
+        const status=label+" ／ "+historyRows.length+"件 ／ 最終記録 "+(historyRows.at(-1)?.date||"なし");
+        $("historyStatus").textContent=status;
+        $("borderInfo").textContent=status;
+      }
+      function renderForecast(){
+        const day=timeline.get(editingDate);
+        if(!day)return;
+        $("forecast").replaceChildren(...[2,4,6].map(n=>textNode("div","+"+n+"　"+prediction(editingDate,day.before.rank,n,true))));
+        $("forecastTitle").textContent=day.before.rank+" ボーダー";
+      }
+      async function syncBorders(force=false){
+        if($("updateHistory").disabled || (!force && Date.now()-lastAttempt<60000))return;
+        lastAttempt=Date.now();
+        $("updateHistory").disabled=true;
+        syncState="履歴を取得中";historyLabel();
+        try{
+          const response=await fetch(borderURL,{credentials:"omit",cache:"no-store",signal:AbortSignal.timeout(15000)});
+          if(!response.ok)throw Error();
+          const raw=await response.json();
+          const updated=Object.entries(raw||{}).map(([id,r])=>{
+            const {rank,date}=r;
+            if(!availableRanks.includes(rank)||id!==rank+"_"+date||!/^\d{4}-\d\d-\d\d$/.test(date)||shiftDate(date,0)!==date)throw Error();
+            const row={rank,date};
+            for(const key of ["p2","p4","p6"]){
+              const value=r[key];
+              if(value!=null && (!Number.isSafeInteger(value)||value<0))throw Error();
+              row[key]=value??null;
+            }
+            return row;
+          }).sort((a,b)=>a.date.localeCompare(b.date));
+          if(!updated.length)throw Error();
+          historyRows=updated;syncState="";
+          try{
+            localStorage.setItem(historyKey,JSON.stringify(updated));
+            localStorage.setItem(syncKey,String(Date.now()));
+          }catch{syncState="取得済み・このタブのみ";}
+        }catch{syncState="取得失敗・保存済み履歴を表示中";}
+        finally{
+          $("updateHistory").disabled=false;historyLabel();
+          if($("editor").open)renderForecast();
+          if($("schedule-mode").value==="table")refreshMonthView();
+        }
+      }
+      $("updateHistory").onclick=()=>syncBorders(true);
+      $("dayRefresh").onclick=()=>syncBorders(true);
+      function checkBorders(){
+        if(!document.hidden && $("schedule-mode").value!=="public")syncBorders();
+      }
+      window.addEventListener("focus",checkBorders);
+      document.addEventListener("visibilitychange",checkBorders);
+      setInterval(checkBorders,300000);
+      function initPlan(){
+        const base=planner.base;
+        for(const rank of availableRanks)$("baseRank").add(new Option(rank,rank));
+        $("baseDate").value=base.date;$("baseRank").value=base.rank;$("baseScore").value=base.sum;
+        $("baseLeft").value=base.left;$("basePass").value=base.pass;
+        for(const id of ["planned","actual"]){
+          $(id).add(new Option(id==="actual"?"未入力":"自動（+1）",""));
+          for(const score of [0,1,2,4,6,"スキパ"])$(id).add(new Option(displayScore(score),score));
+        }
+      }
+      $("initial").onsubmit=async e=>{
+        e.preventDefault();
+        const base={date:$("baseDate").value,rank:$("baseRank").value,sum:+$("baseScore").value,left:+$("baseLeft").value,pass:+$("basePass").value};
+        if(await storePlan({...planner,base}))showMonth(base.date.slice(0,7));
+      };
+      function showMonth(month){
+        if(!month || busy || month<"2000-01" || month>"2100-12")return;
+        $("month").value=month;changeScope();refreshMonthView();
+      }
+      $("beforeMonth").onclick=()=>showMonth(shiftDate(activeMonth+"-01",-1).slice(0,7));
+      $("afterMonth").onclick=()=>showMonth(shiftDate(activeMonth+"-01",31).slice(0,7));
+      function editEntry(){
+        const score=v=>v==="スキパ"?v:Number(v);
+        return {plan:$("planned").value?score($("planned").value):null,actual:$("actual").value?score($("actual").value):null,
+          bonus:+$("bonus").value,override:$("override").value===""?null:+$("override").value,
+          note:$("privateMemo").value,publicNote:$("announcement").value};
+      }
+      function preview(){
+        if(!timeline.has(editingDate))return;
+        const day=nextDay(editingDate,timeline.get(editingDate).before,editEntry());
+        $("dayError").textContent=day.shortage?"スキパ不足です。配布・残数を確認してください。":"";
+        $("saveDay").disabled=day.shortage;
+        $("projection").textContent="合計 "+day.sum+" ／ キープまで "+Math.max(0,12-day.sum)+" ／ "+(day.before.rank==="S3"?"最上位":"アップまで "+Math.max(0,18-day.sum))+" ／ スキパ残 "+day.pass+"枚 "+day.result;
+      }
+      function editRank(date){
+        const day=timeline.get(date);
+        if(!day)return;
+        editingDate=date;editOriginal=JSON.stringify(planner.entries[date]);
+        $("dateTitle").textContent=date+"（"+weekdays[weekDay(date)]+"）";
+        $("todayState").textContent=day.before.rank+"　前日まで "+day.before.sum+" ／ 残り "+day.before.left+"日";
+        $("planned").value=day.entry.plan??"";$("actual").value=day.entry.actual??"";
+        $("bonus").value=day.entry.bonus||0;$("override").value=day.entry.override??"";
+        $("privateMemo").value=day.entry.note||"";$("announcement").value=day.entry.publicNote||"";
+        renderForecast();historyLabel();
+        preview();$("editor").showModal();
+      }
+      $("editDay").oninput=preview;
+      $("editor").oncancel=e=>{if(saving)e.preventDefault();};
+      $("closeEdit").onclick=()=>{if(!saving)$("editor").close();};
+      $("editDay").onsubmit=async e=>{
+        e.preventDefault();
+        const entry=editEntry();
+        if(!timeline.has(editingDate)){$("dayError").textContent="計算の起点かスキパ残数が変更されました。開き直してください。";return;}
+        if(nextDay(editingDate,timeline.get(editingDate).before,entry).shortage)return;
+        $("saveDay").disabled=true;
+        const saved=await storePlan({...planner,entries:{...planner.entries,[editingDate]:entry}},editingDate);
+        $("saveDay").disabled=false;
+        if(saved)$("editor").close();
+      };
+      function rankButton(date,time){
+        const button=document.createElement("button"),day=timeline.get(date);
+        button.className="rankCell"+(date===todayJST()?" current":"");
+        button.style.gridColumn=time.style.gridColumn;
+        button.append(time);
+        button.disabled=!day;
+        if(!day)return button;
+        const {entry,before,score}=day;
+        button.append(textNode("span",before.rank+" 残"+before.left),textNode("span",displayScore(score),"score"+(entry.actual!=null?" done":"")),
+          textNode("span","計"+day.sum+" P"+day.pass));
+        if(day.result||day.shortage)button.append(textNode("span",day.shortage?"不足":day.result,"result"));
+        if(entry.note)button.append(textNode("span",entry.note,"memo"));
+        button.title=date+"　計画 "+displayScore(day.plan)+"　実績 "+(entry.actual==null?"未入力":displayScore(entry.actual))+"　"+(entry.note||"");
+        button.onclick=()=>editRank(date);return button;
+      }
+      function drawManagement(mode,first,last){
+        const manage=mode==="calendar"||mode==="table";
+        $("manager").hidden=!manage;$("planTable").hidden=mode!=="table";$("shareMonth").hidden=mode!=="public";
+        $("planTable").replaceChildren();$("rankStats").replaceChildren();$("warning").replaceChildren();
+        if(manage || mode==="public")calculate(shiftDate(last,6));
+        if(!manage)return;
+        historyLabel();
+        const dates=[...timeline.values()].filter(d=>d.date>=first&&d.date<=last);
+        const focus=timeline.get(todayJST().slice(0,7)===activeMonth?todayJST():first)||dates[0];
+        if(focus){
+          for(const [label,value] of [[focus.date.slice(5)+" のランク",focus.before.rank],["合計スコア",focus.sum],["キープまで",Math.max(0,12-focus.sum)],["スキパ残数",focus.pass+"枚"]]){
+            const box=textNode("div",label);box.append(textNode("b",value));$("rankStats").append(box);
+          }
+        }
+        const final=[...timeline.values()].at(-1);
+        if(final?.shortage){
+          const fix=textNode("button",final.date+" を修正");
+          fix.onclick=()=>editRank(final.date);
+          $("warning").append("スキパ不足のため以降の計算を保留中です。 ",fix);
+        }else if(last<planner.base.date)$("warning").textContent="計算開始日 "+planner.base.date+" より前です。";
+        if(mode!=="table")return;
+        const table=document.createElement("table"),head=table.createTHead().insertRow();
+        for(const h of ["日付","ランク","計画","実績","合計","残日","維持まで","昇格まで","判定","スキパ残","ボーダー","備考"])head.append(textNode("th",h));
+        const body=table.createTBody();
+        for(const d of dates){
+          const row=body.insertRow(),edit=textNode("button",d.date.slice(5)+" "+weekdays[weekDay(d.date)]);
+          edit.onclick=()=>editRank(d.date);row.insertCell().append(edit);
+          const rank=d.before.rank;
+          for(const val of [rank,displayScore(d.plan),d.entry.actual==null?"—":displayScore(d.entry.actual),d.sum,d.before.left,Math.max(0,12-d.sum),rank==="S3"?"—":Math.max(0,18-d.sum),d.shortage?"不足":d.result+" "+(d.next.rank!==rank?d.next.rank:""),d.pass,[2,4,6].includes(d.score)?prediction(d.date,rank,d.score):"—",d.entry.note||""])row.insertCell().textContent=val;
+        }
+        $("planTable").append(table);
+      }
+      $("shareMonth").onclick=()=>{
+        const grid=$("month-grid").cloneNode(true);
+        const style=[...document.querySelectorAll("style")].map(el=>el.textContent).join("\n");
+        const html='<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+activeMonth+' 参加予定</title><style>'+style+'</style><main><h1>'+activeMonth+' 参加予定</h1>'+grid.outerHTML+'</main></html>';
+        const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([html],{type:"text/html"}));a.download=activeMonth+"-schedule.html";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+      };
+
+      function drawWeek(grid,firstDay,list){
+        const dates=Array.from({length:7},(_,i)=>shiftDate(firstDay,i));
+        const items=list.filter(b=>b.startDate<=dates[6] && b.endDate>=firstDay).sort((a,b)=>a.startDate.localeCompare(b.startDate));
+        const week=document.createElement("div");
+        week.className="calendar-week";
+        const shared=$("schedule-mode").value==="public";
+        const heights=dates.map(date=>{
+          const day=timeline.get(date);
+          if(shared)return 152+Math.ceil((planner.entries[date]?.publicNote||"").length/3)*20;
+          return 128+(day?.result||day?.shortage?22:0)+(day?.entry.note?22:0);
+        });
+        week.style.gridTemplateRows=Math.max(...heights)+"px"+(items.length?" repeat("+items.length+",auto)":"");
+        dates.forEach((date,i)=>{
+          const cell=document.createElement("time");
+          cell.dateTime=date;
+          cell.className=date.slice(0,7)!==activeMonth?"adjacent":i===4?"sat":i===5?"sun":"";
+          cell.textContent=cell.className==="adjacent"?Number(date.slice(5,7))+"/"+Number(date.slice(8)):String(+date.slice(8));
+          cell.style.gridColumn=String(i+1);
+          if(shared){
+            const day=timeline.get(date);
+            if(day){
+              const changed=day.before.rank!==day.next.rank;
+              const label=changed?day.before.rank+"→"+day.next.rank:day.before.rank;
+              const rankLabel=textNode("span",label,"public-rank");
+              rankLabel.title=changed?"当日ランク → 翌日ランク":"当日ランク";
+              if(changed)rankLabel.classList.add("transition");
+              cell.append(rankLabel);
+            }
+            if(day && !day.shortage){
+              if([2,4,6].includes(day.score))cell.dataset.support=day.score;
+              cell.append(textNode("span",displayScore(day.score),"public-score"));
+              const badge={"キープ":"public-keep","アップ":"public-up","ダウン":"public-down"}[day.result];
+              if(badge)cell.append(textNode("span",day.result,badge));
+            }
+            const note=planner.entries[date]?.publicNote;
+            if(note)cell.append(textNode("small",note));
+          }
+          week.append(shared?cell:rankButton(date,cell));
+        });
+        items.forEach((item,i)=>{
+          const button=document.createElement("button");
+          button.className="booking-band";button.type="button";
+          button.style.gridColumn=(dates.indexOf(item.startDate<firstDay?firstDay:item.startDate)+1)+" / "+(dates.indexOf(item.endDate>dates[6]?dates[6]:item.endDate)+2);
+          button.style.gridRow=String(i+2);
+          button.textContent=item.name;
+          button.title=item.name+"　"+item.startDate+" ～ "+item.endDate+"（参加予定を取り消す）";
+          button.setAttribute("aria-label",button.title);
+          button.onclick=()=>changeBooking({...item,eventId:item.key},true);
+          if(shared){
+            const band=textNode("div",item.name,"booking-band");
+            band.style.cssText=button.style.cssText;
+            band.title=item.startDate+" ～ "+item.endDate;
+            week.append(band);
+          }else week.append(button);
+        });
+        grid.append(week);
+      }
+      window.addEventListener("storage",e=>{if(e.key===bookingKey)refreshMonthView();});
+      $("reset-data").onclick=()=>{
+        if(cloud||connecting)return alert("端末データの削除はログアウト後に行えます。");
+        if(busy)return alert("処理が完了してから削除してください。");
+        if(!confirm("全月のイベントと自分の予定を削除します。元に戻せません。削除しますか？"))return;
+        try{
+          localStorage.setItem(resetKey,String(Date.now()));
+          for(const key of Object.keys(localStorage)){
+            if([officialKey,catalogKey,planKey,dayPlanKey,bookingKey,draftKey].includes(key)||key.startsWith(draftKey+"/"))localStorage.removeItem(key);
+          }
+          clearTimeout(draftTimer); draftTimer=undefined;
+          location.reload();
+        }catch{alert("保存データを削除できませんでした。ブラウザの保存設定を確認してください。");}
+      };
+      function drawCalendar(first,last,events,list) {
+        if(boardMonth!==activeMonth){selectedDay="";boardMonth=activeMonth;}
+        const grid=$("month-grid");
+        grid.replaceChildren();
+        $("month-heading").textContent=activeMonth.replace("-","年")+"月";
+        for(const weekday of "火水木金土日月"){
+          const header=document.createElement("span"); header.className=weekday==="土"?"sat":weekday==="日"?"sun":""; header.textContent=weekday;grid.append(header);
+        }
+        for(let w=weekStart(first);w<=last;w=shiftDate(w,7))drawWeek(grid,w,list);
+        $("undated").textContent="日付の要確認（"+events.filter(({row})=>!days(row)).length+"件）";
+      }
+      function refreshMonthView() {
+        const events = collectMonthEvents().filter(({row})=>targetsS(row.rank));
+        const first = activeMonth + "-01";
+        const last = new Date(Date.UTC(+first.slice(0,4),+first.slice(5,7),0)).toISOString().slice(0,10);
+        const weeks = new Set();
+        for(let w=weekStart(first);w<=last;w=shiftDate(w,7)) weeks.add(w);
+        for(const {row} of events) {
+          if(row.startDate) weeks.add(weekStart(row.startDate));
+          if(row.endDate) weeks.add(weekStart(row.endDate));
+          if(days(row)) {
+            for(let w=weekStart(row.startDate);w<=row.endDate;w=shiftDate(w,7)) weeks.add(w);
+          }
+        }
+        const picker = $("schedule-week"), previous=picker.value;
+        picker.replaceChildren(new Option("全期間",""),new Option("日付の要確認","unknown"));
+        for(const w of [...weeks].sort()) picker.add(new Option(w+" ～ "+shiftDate(w,6),w));
+        if([...picker.options].some(o=>o.value===previous)) picker.value=previous;
+        const week=picker.value;
+        const mode=$("schedule-mode").value, calendar=mode==="calendar"||mode==="public";
+        drawManagement(mode,first,last);
+        $("week-label").parentElement.hidden=mode!=="list";
+        $("weekly-status").hidden=mode==="public";
+        $("undated").hidden=mode==="public";
+        $("receipt").hidden=mode==="public";
+        $("cloudPanel").hidden=mode==="public";
+        if(mode!=="calendar")selectedDay="";
+        $("view-month").value=activeMonth;
+
+        document.querySelectorAll("[data-mode]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.mode===mode)));
+        const list=bookings();
+        $("plan-help").textContent=mode==="calendar"?"日付を押して編集。緑は計画、青は実績、Pはスキパ残数です。":mode==="table"?"日付を押して計画・実績・備考を編集できます。":calendar?"日別ランク・スコア（実績優先）、キープ・アップ・ダウン、参加イベント、公開用のひとことを掲載します。共有には「公開用HTMLを保存」を使ってください。":"開始日と終了日が両方同じイベントは、いずれか1件を選んでください。";
+        $("month-board").hidden=!calendar;$("week-label").hidden=calendar;
+        if(calendar)drawCalendar(first,last,events,list);
+        if(mode==="table" || mode==="public"){
+          $("schedule-count").textContent="";$("schedule-results").replaceChildren();return;
+        }
+        const shown=events.filter(({row})=>{
+          if(calendar)return selectedDay==="unknown" && !days(row);
+          if(!week) return true;
+          if(week==="unknown") return !days(row);
+          if(!days(row)) return [row.startDate,row.endDate].some(d=>d && weekStart(d)===week);
+          return row.startDate<=shiftDate(week,6) && row.endDate>=week;
+        });
+        const total=events.reduce((sum,e)=>sum+e.sources.length,0);
+        $("schedule-count").textContent=activeMonth+" ／ 元の掲載 "+total+"件 → 重複整理後 "+events.length+"件 ／ 表示 "+shown.length+"件";
+        if(calendar)$("schedule-count").textContent=selectedDay?(selectedDay==="unknown"?"日付の要確認":selectedDay)+" ／ "+shown.length+"件":"";
+        const container=$("schedule-results");
+        container.replaceChildren();
+        if(!shown.length && !(calendar&&!selectedDay&&events.length)) container.textContent=events.length?"条件に一致するイベントがありません。":"公式イベント一覧を送信するか、画像をOCRするとここに表示されます。";
+        for(const {row,sources,ambiguous} of shown) {
+          const card=document.createElement("article");
+          const title=document.createElement("strong");
+          title.textContent=row.name || "イベント名未確認";
+          const info=document.createElement("p");
+          info.textContent=(row.startDate || "開始日未確認")+" ～ "+(row.endDate || "終了日未確認")+" ／ "+(row.rank || "ランク未確認")+" ／ "+(row.type==="複合"?"達成＆ランキング":row.type);
+          card.append(title,info);
+          const registered=list.find(item=>item.key===eventKey(row));
+          const overlaps=conflict(row,list);
+          const button=document.createElement("button");
+          button.type="button";
+          button.disabled=!registered && (!days(row)||Boolean(overlaps));
+          button.textContent=registered?"参加予定を取り消す":!days(row)?"開催期間未確認":overlaps?"同一期間で登録済み："+overlaps.name:"イベントに参加";
+          button.onclick=()=>changeBooking(row,Boolean(registered));card.append(button);
+          const official=officialInfo(row);
+          if(official){const link=document.createElement("a");link.href=official.url;link.target="_blank";link.rel="noopener";link.textContent=title.textContent;title.replaceChildren(link);}
+          if(ambiguous) {
+            const alert=document.createElement("small");
+            alert.textContent="同名の掲載あり・元の行で確認";
+            card.append(alert);
+          }
+          const src=document.createElement("div");
+          src.append(sources.length?"掲載元 ":"掲載元：公式イベントポータル");
+          for(const {group,index} of sources) {
+            const button=document.createElement("button");
+            button.className="secondary";
+            button.textContent=group+"・"+(index+1)+"行目";
+            button.onclick=()=>{
+              if(busy)return;
+              $("group").value=group;
+              changeScope();
+              $("filter").value="all";
+              render();
+              const input=$("rows").children[index]?.querySelector("input");
+              goStep(3);
+              input?.focus();
+              input?.scrollIntoView({block:"center"});
+            };
+            src.append(button);
+          }
+          card.append(src);
+          container.append(card);
+        }
+      }
+
+      $("schedule-week").onchange=refreshMonthView;
+      $("schedule-mode").onchange=()=>{
+        selectedDay="";
+        refreshMonthView();
+      };
+      document.querySelectorAll("[data-mode]").forEach(button=>{
+        button.onclick=()=>{
+          $("schedule-mode").value=button.dataset.mode;
+          $("schedule-mode").onchange();
+        };
+      });
+      $("view-month").onchange=()=>{
+        if(busy || !$("view-month").value || !$("view-month").validity.valid){$("view-month").value=activeMonth;return;}
+        $("month").value=$("view-month").value;changeScope();refreshMonthView();
+      };
+      $("undated").onclick=()=>{selectedDay="unknown";refreshMonthView();};
+      function setView(view){
+        const steps=[...document.querySelectorAll("details.step")];
+        steps.forEach((step,i)=>step.parentElement.hidden=view!==(i===4?"calendar":"tools"));
+        document.querySelector(".layout").hidden=view!=="tools";
+        $("intake").hidden=view!=="import";
+        if(view==="calendar")steps[4].open=true;
+        document.querySelectorAll("#views button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===view)));
+      }
+      function initInbox(){
+        let folder,scanning=false;
+        const seen=new Set();
+        const key="iriam-weekly-consumed-v1";
+        try{JSON.parse(localStorage.getItem(key)||"[]").forEach(x=>seen.add(x));}catch{}
+        async function scan(){
+          if(!folder||scanning||busy||connecting||saving||(cloud&&!cloudState))return;
+          scanning=true;
+          try{
+            const pending=[];
+            for await(const [name,handle] of folder.entries()){
+              if(handle.kind==="file" && /^iriam-inbox-\d+-[\da-f-]+(?: \(\d+\))?\.json$/i.test(name)&&Number(name.split("-")[2])>Number(localStorage.getItem(resetKey)||0)&&!seen.has(name))pending.push([name,handle]);
+            }
+            for(const [name,handle] of pending.sort(([a],[b])=>a.localeCompare(b))){
+              try{
+                const data=JSON.parse(await (await handle.getFile()).text());
+                if(data.type!=="iriam-weekly-inbox"||!Array.isArray(data.records))throw Error("受信形式が異なります");
+                await receive.official(data.records);
+                seen.add(name);
+                try{localStorage.setItem(key,JSON.stringify([...seen]));}catch{}
+                $("folder-state").textContent=folder.name+" から受信しました。";
+              }catch(error){$("folder-state").textContent=name+" を取り込めません："+error.message;}
+            }
+          }catch(error){$("folder-state").textContent="フォルダーを読み取れません。再選択してください。";}
+          finally{scanning=false;}
+        }
+        const storeHandle=async(method,value)=>{
+          const db=await new Promise((ok,fail)=>{const req=indexedDB.open("iriam-inbox-config",1);req.onupgradeneeded=()=>req.result.createObjectStore("config");req.onsuccess=()=>ok(req.result);req.onerror=()=>fail(req.error);});
+          try{return await new Promise((ok,fail)=>{const tx=db.transaction("config",method==="get"?"readonly":"readwrite"),store=tx.objectStore("config");const q=method==="get"?store.get("folder"):store.put(value,"folder");tx.oncomplete=()=>ok(q.result);tx.onabort=()=>fail(tx.error);});}finally{db.close();}
+        };
+        $("folder-start").onclick=async()=>{
+          try{folder=await window.showDirectoryPicker({mode:"read",id:"iriam-inbox"});$("folder-state").textContent=folder.name+" を監視中";await storeHandle("put",folder).catch(()=>{});await scan();}
+          catch(error){if(error.name!=="AbortError")$("folder-state").textContent="フォルダーを選択できません："+error.message;}
+        };
+        $("receive-json").onchange=async e=>{
+          try{const file=e.target.files[0];if(!file)return;const data=JSON.parse(await file.text());await receive.official(data.type==="iriam-weekly-inbox"?data.records:data);}
+          catch(error){$("official-status").textContent="受信ファイルを読み込めません："+error.message;}
+          finally{e.target.value="";}
+        };
+        if(!window.showDirectoryPicker){$("folder-start").disabled=true;$("folder-state").textContent="このブラウザではフォルダー監視を利用できません。";return;}
+        storeHandle("get").then(async h=>{if(!folder&&h&&await h.queryPermission({mode:"read"})==="granted"){folder=h;$("folder-state").textContent=h.name+" を監視中";await scan();}}).catch(()=>{});
+        window.addEventListener("focus",scan);setInterval(scan,2500);
+      }
+      const cloudConfig={"apiKey": "AIzaSyB6SdGnGZHAdEFYkjqJgJyqNWKW6tX0UuU", "authDomain": "bordermanagement-ecc46.firebaseapp.com", "databaseURL": "https://bordermanagement-ecc46-default-rtdb.firebaseio.com/", "projectId": "bordermanagement-ecc46", "storageBucket": "bordermanagement-ecc46.firebasestorage.app", "messagingSenderId": "1008015540514", "appId": "1:1008015540514:web:6bb448f77a9b9b541e257b", "measurementId": "G-MGJ2717PMP"};
+      let cloud=null,cloudState=null,connecting=false,saving=false;
+      let editOriginal="",baseOriginal="",baseDirty=false;
+      const status06=message=>$("syncLabel").textContent=message;
+      const sameValue=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+      function deviceData(){
+        return {planner:loadPlanner(rankKey,seed),bookings:loadPlanner(bookingKey,[]),events:loadPlanner(officialKey,{})};
+      }
+      function validateState(data){
+        const validDate=d=>typeof d==="string" && /^20\d\d-\d\d-\d\d$|^2100-\d\d-\d\d$/.test(d) && shiftDate(d,0)===d;
+        const within=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max;
+        const invalid=()=>{throw Error("手帳のデータ形式を確認してください。");};
+        const {base,entries}=data.planner;
+        if(!validDate(base.date)||!availableRanks.includes(base.rank)||!within(base.sum,36)||!within(base.pass,10)||!within(base.left,6))invalid();
+        for(const [date,entry] of Object.entries(entries)){
+          if(!validDate(date)||!entry)invalid();
+          for(const n of [entry.plan,entry.actual])if(n!=null && ![0,1,2,4,6,"スキパ"].includes(n))invalid();
+          if(!within(entry.bonus??0,99)||!within(entry.override??0,10))invalid();
+          for(const note of [entry.note,entry.publicNote])if(note!=null && typeof note!=="string")invalid();
+        }
+        if(!Array.isArray(data.bookings)||Array.isArray(entries)||Array.isArray(data.events))invalid();
+        for(const item of data.bookings){
+          if(!validDate(item.startDate)||!validDate(item.endDate)||item.startDate>item.endDate||typeof item.key!=="string"||typeof item.name!=="string")invalid();
+        }
+        for(const [id,event] of Object.entries(data.events)){
+          if(officialRecord(event)?.eventId!==id)invalid();
+        }
+        return data;
+      }
+      function saveBackup(data){
+        const link=document.createElement("a");
+        link.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:"application/json"}));
+        link.download="iriam-planner-"+new Date().toISOString().slice(0,10)+".json";
+        link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+      }
+      function oldBackup(){
+        if(!document.title.includes("IRIAM Event Collector")||typeof planner==="undefined")return alert("旧版の手帳を開いてください。");
+        saveBackup({planner,bookings:bookings(),events:officialList});
+      }
+      $("backupLink06").href="javascript:"+encodeURIComponent("(()=>{"+saveBackup.toString()+";("+oldBackup.toString()+")()})()");
+      $("backupLink06").onclick=e=>{e.preventDefault();alert("ブックマークバーへドラッグし、旧版で実行してください。");};
+      $("saveCopy06").onclick=()=>saveBackup(cloudState||deviceData());
+      function resetBaseFields(){
+        const base=planner.base;
+        $("baseDate").value=base.date;$("baseRank").value=base.rank;$("baseScore").value=base.sum;
+        $("baseLeft").value=base.left;$("basePass").value=base.pass;
+        baseOriginal=JSON.stringify(base);baseDirty=false;
+      }
+      $("initial").oninput=()=>{baseDirty=true;};
+      function applyState(state){
+        if(cloud)cloudState=state;
+        planner=state.planner;officialList=state.events;matchCache.clear();
+        if(!baseDirty)resetBaseFields();
+        $("official-status").textContent=Object.keys(officialList).length+"件登録済み";
+        render();refreshMonthView();
+      }
+      function cloudStatus(){
+        if(!cloud)return;
+        const state=!cloud.ready?"接続確認中":!cloud.connected?"オフライン・保存待機":saving?"保存中…":cloudState?"同期中":"初回データを選択してください";
+        status06(cloud.mail+" ／ "+state);
+      }
+      function report06(error){
+        const code=String(error.code||"").toLowerCase();
+        const msg=code.includes("permission")?"Firebaseのアクセス権がありません。付属のルールを確認してください。":
+          code.startsWith("auth/")?"ログインできませんでした。メール・パスワードと接続を確認してください。":
+          error.message||"同期できませんでした。";
+        status06(msg);$("cloudDetails").open=true;return msg;
+      }
+      function requireReady(){
+        if(connecting || saving || (cloud && (!cloud.ready || !cloud.connected)))throw Error("接続と保存の完了後に再度お試しください。");
+        if(cloud && !cloudState)throw Error("初回データを選択して同期を開始してください。");
+      }
+      async function commitCloud(update,first=false){
+        if(!first)requireReady();
+        const session=cloud;
+        if(!session?.ready||!session.connected||saving)throw Error("接続後にもう一度お試しください。");
+        saving=true;cloudStatus();
+        try{
+          const result=await session.db.runTransaction(session.ref,raw=>{
+            if(session!==cloud||first!==(raw===null))return;
+            const previous=raw===null?null:validateState(JSON.parse(raw));
+            const changed=update(previous);
+            if(!changed)return;
+            return JSON.stringify(validateState(changed));
+          },{applyLocally:false});
+          if(!result.committed)throw Error("別の端末で同じ項目が更新されました。最新の内容を確認して再編集してください。");
+        }finally{saving=false;cloudStatus();}
+      }
+      function acceptSnapshot(raw){
+        if(raw===null && cloudState)throw Error("同期データが削除されました。再ログインしてください。");
+        if(raw!==null)applyState(validateState(JSON.parse(raw)));
+        cloud.ready=true;
+        $("clearEvents06").hidden=!cloudState;
+        $("startLocal06").hidden=!!cloudState;
+        $("importLabel06").hidden=!!cloudState;
+        $("cloudNote").textContent=cloudState?"同じアカウントの端末で自動同期します。OCRの下書きはこの端末に保存されます。":"初回のみ移行用JSONを選ぶか、端末の内容で開始します。";
+        if(cloudState && !cloud.started){$("cloudDetails").open=false;cloud.started=true;}
+        cloudStatus();
+      }
+      let auth06,authAPI;
+      async function connect06(email,password){
+        if(connecting||cloud||saving||busy)return;
+        connecting=true;$("connect06").disabled=true;status06("ログインを確認中…");
+        try{
+          const cdn="https://www.gstatic.com/firebasejs/13.1.0/";
+          const [app,auth,db]=await Promise.all(["app","auth","database"].map(name=>import(cdn+"firebase-"+name+".js")));
+          const instance=app.getApps()[0]||app.initializeApp(cloudConfig);
+          authAPI=auth;auth06=auth.getAuth(instance);
+          await auth06.authStateReady();
+          const user=email?(await auth.signInWithEmailAndPassword(auth06,email,password)).user:auth06.currentUser;
+          if(!user){status06("端末保存");return;}
+          const database=db.getDatabase(instance);
+          const session={db,mail:user.email,ref:db.ref(database,"eventPlannerV06/"+user.uid),connected:false,ready:false};
+          cloud=session;
+          $("cloudLogin").hidden=true;$("signOut06").hidden=false;
+          $("reset-data").disabled=true;$("importLabel06").hidden=true;
+          $("reset-data").closest("details").hidden=true;
+          session.stopAuth=auth.onAuthStateChanged(auth06,current=>{
+            if(cloud===session && current?.uid!==user.uid)location.reload();
+          });
+          session.stopConnection=db.onValue(db.ref(database,".info/connected"),snap=>{
+            session.connected=snap.val()===true;
+            if(cloud===session && !session.error)cloudStatus();
+          });
+          session.stopData=db.onValue(session.ref,snap=>{
+            if(session!==cloud)return;
+            try{acceptSnapshot(snap.val());}
+            catch(error){session.ready=false;session.error=true;report06(error);}
+          },error=>{session.ready=false;session.error=true;report06(error);});
+        }catch(error){
+          if(email)report06(error);else status06("端末保存 ／ Firebaseに接続できません");
+        }finally{connecting=false;$("connect06").disabled=false;$("password06").value="";}
+      }
+      $("cloudLogin").onsubmit=e=>{
+        e.preventDefault();connect06($("mail06").value.trim(),$("password06").value);
+      };
+      $("signOut06").onclick=async()=>{
+        if(saving)return alert("保存が終わるまでお待ちください。");
+        try{await authAPI.signOut(auth06);location.reload();}catch(error){report06(error);}
+      };
+      async function migrate(data){
+        validateState(data);
+        const count=Object.keys(data.planner.entries).length;
+        if(!cloud)throw Error("先にログインしてから、移行用JSONを選択してください。");
+        if(!confirm(cloud.mail+" に計画 "+count+"日分・参加予定 "+data.bookings.length+"件・公式イベント "+Object.keys(data.events).length+"件を保存しますか？"))return;
+        await commitCloud(()=>data,true);
+        showMonth(data.planner.entries[todayJST()]?todayJST().slice(0,7):data.planner.base.date.slice(0,7));
+      }
+      $("startLocal06").onclick=()=>migrate(deviceData()).catch(error=>alert(report06(error)));
+      $("loadCopy06").onchange=async e=>{
+        try{const file=e.target.files[0];if(file)await migrate(JSON.parse(await file.text()));}
+        catch(error){alert(report06(error));}finally{e.target.value="";}
+      };
+      $("importLabel06").hidden=true;
+      $("clearEvents06").onclick=async()=>{
+        if(!cloudState || !confirm("全端末の公式イベントと参加予定を削除します。ランク計画と備考は残ります。削除しますか？"))return;
+        const previous=cloudState;
+        try{
+          await commitCloud(current=>{
+            if(!sameValue(current.events,previous.events)||!sameValue(current.bookings,previous.bookings))return;
+            current.events={};current.bookings=[];
+            return current;
+          });
+          localStorage.setItem(resetKey,String(Date.now()));
+          $("receipt").textContent="公式イベントと参加予定を削除しました。";
+        }catch(error){alert(report06(error));}
+      };
+      window.addEventListener("beforeunload",e=>{if(saving){e.preventDefault();e.returnValue="";}});
+      initPlan();
+      resetBaseFields();
+      initializeOfficial();
+      initializeCatalog();
+      setupPortalCollection();
+      restoreDraft(true);
+      if(!localStorage.getItem(draftKey+"/active"))$("month").value=activeMonth=todayJST().slice(0,7);
+      refreshMonthView();
+      renderBatchFields();
+      render();
+      refreshCollection(true);
+      $("intake").append($("official-work"));
+      
+      document.querySelectorAll("#views button").forEach(b=>b.onclick=()=>setView(b.dataset.view));
+      $("top-import").onclick=()=>setView("import");
+      setView("calendar");
+      connect06();
+      initInbox();
+      checkBorders();
+    </script>
+  </body>
+</html>
