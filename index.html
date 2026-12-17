@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>IRIAM Event Collector v0.6.1</title>
+    <title>IRIAM Event Collector v0.7</title>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js"></script>
     <style>
       * {
@@ -345,10 +345,16 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
 #cloudPanel input{max-width:100%}
 #syncLabel{color:#245749;overflow-wrap:anywhere}
 #cloudPanel label{max-width:100%}
+</style><style>
+#weekCheck{padding:12px;background:#f1f6f3;border-radius:10px;margin:10px 0}
+#weekCheck .flex{align-items:center}#weekCheck p{margin:6px 0;font-size:14px}
+#weekFlag{color:#155740}#weekFlag.due{color:#904117}
+#weekItems{max-height:200px;overflow:auto;line-height:1.9;overflow-wrap:anywhere}
+#revisedPlans>div{background:#fff4da;padding:10px;margin-top:8px;border-radius:6px}
 </style></head>
   <body>
     <main>
-      <header class="mast"><div><h1>IRIAM イベント手帳</h1><small>Event Collector · v0.6.1　管理用</small></div><button id="top-import">S1〜S3のイベントを取り込む</button></header>
+      <header class="mast"><div><h1>IRIAM イベント手帳</h1><small>Event Collector · v0.7　管理用</small></div><button id="top-import">S1〜S3のイベントを取り込む</button></header>
 <section id="cloudPanel">
  <div class="flex"><strong>端末間の同期</strong><span id="syncLabel" role="status">端末保存</span><button id="signOut06" hidden>ログアウト</button></div>
  <div class="flex"><span id="ruleResult" role="status">未ログイン ／ 端末に保存</span><button id="checkRules" class="secondary" title="保存済みデータがある場合は、同じ内容を再保存して権限を確認します">ルールを確認</button></div>
@@ -473,7 +479,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
         </details></section>
       </div>
       <section><details class="step"><summary>4. イベント一覧</summary><div id="official-work">
-<p>公式タブで一覧を表示し、ブックマークバーの「予定を手帳に送る」を押してください。</p>
+<p>手元の受信JSONを選択できます。ブックマークは表示中のページだけを読み取ります。日時が不足する場合は該当の詳細ページを開いてください。</p>
 <button id="official-open">S1〜S3の公式一覧を開く</button>
 <details open><summary>初回設定・旧版からの更新</summary>
 <p>① このリンクをブックマークバーへドラッグし、古いブックマークを置き換えます。</p>
@@ -542,6 +548,11 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
         </div>
       </details></section>
       <section id="schedule"><details class="step"><summary>参加スケジュール</summary>
+<div id="weekCheck">
+ <div class="flex"><b id="weekFlag"></b><span id="weekDate"></span><button id="openIntake">一覧を更新する</button></div>
+ <p id="weekSummary"></p><details><summary>新規・変更・未確認のイベント</summary><ul id="weekItems"></ul></details>
+ <div id="revisedPlans" role="status"></div>
+</div>
 <div id="planner">
  <div class="schedule-actions">
   <button data-mode="calendar">管理用</button><button data-mode="public">公開用</button><button data-mode="table">計画一覧</button><button data-mode="list">参加イベントを選ぶ</button>
@@ -2413,41 +2424,6 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
           if(!unique.has(id) || item.startTime && !unique.get(id).startTime)unique.set(id,item);
         }
         records.splice(0,records.length,...unique.values());
-        const missing=detail?[]:records.filter(item=>!item.startTime || !item.endTime);
-        if(missing.length){
-          const notice=document.createElement("output");
-          notice.style.cssText="position:fixed;bottom:1em;left:1em;background:#163644;color:white;padding:1em;z-index:2147483647";
-          document.body.append(notice);
-          async function readDetail(item){
-            const frame=document.createElement("iframe");
-            frame.style.cssText="position:fixed;left:-10000px;width:900px;height:700px";
-            frame.title="開催期間の確認";
-            frame.src=item.url;
-            document.body.append(frame);
-            try{
-              const until=Date.now()+8000;
-              while(Date.now()<until){
-                await new Promise(resolve=>setTimeout(resolve,250));
-                const doc=frame.contentDocument;
-                if(!doc?.body || doc.location.pathname.replace(/\/lite\/?$/,"").replace(/\/$/,"")!==new URL(item.url).pathname.replace(/\/lite\/?$/,"").replace(/\/$/,""))continue;
-                const main=doc.querySelector("main") || doc.body;
-                const card=main.querySelector('[data-testid="eventportal-event-item-remaining"]')?.closest('[data-testid="eventportal-event-item"]');
-                const extra=read(card || main,item.url,item.name);
-                for(const field of ["startTime","endTime","startDate","type"])if(extra[field])item[field]=extra[field];
-                if(item.startTime && item.endTime)break;
-              }
-            }catch{}finally{frame.remove();}
-          }
-          let index=0,done=0;
-          async function worker(){
-            while(index<missing.length){
-              const item=missing[index++];
-              notice.textContent="公式詳細で開催日を確認中 "+done+" / "+missing.length+" 件";
-              await readDetail(item);done++;
-            }
-          }
-          try{await Promise.all([worker(),worker()]);}finally{notice.remove();}
-        }
         if(await deliver("official",records).catch(()=>false)){alert("手帳で受信しました。「参加イベントを選ぶ」で確認できます。");return;}
         const data=JSON.stringify({type:"iriam-weekly-inbox",records});
         const anchor=document.createElement("a"),blobURL=URL.createObjectURL(new Blob([data],{type:"application/json"}));
@@ -2478,7 +2454,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
         const rank=prefix?.[1]||input.rank||"";
         const date=input.startDate||"";
         const startDate=startTime?.slice(0,10)||(/^\d{4}-\d{2}-\d{2}$/.test(date)?date:"");
-        return {eventId:match[1].toLowerCase(),url:url.origin+url.pathname,name,startTime,endTime,difficulty,rank,startDate,type:["ランキング","達成","複合"].includes(input.type)?input.type:""};
+        return {receivedAt:Number.isSafeInteger(input.receivedAt)&&input.receivedAt>0&&input.receivedAt<=Date.now()+300000?input.receivedAt:0,change:typeof input.change==="string"?input.change:"",eventId:match[1].toLowerCase(),url:url.origin+url.pathname,name,startTime,endTime,difficulty,rank,startDate,type:["ランキング","達成","複合"].includes(input.type)?input.type:""};
       }
       let matchCache = new Map();
       function officialMatches(row){
@@ -2538,6 +2514,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
           $("official-status").textContent=peers.official?"受信待ち：開いたタブでイベントを選び「予定を手帳に送る」を押してください。":"ポップアップを許可してもう一度開いてください。";
         };
         receive.official=async data=>{
+            const stamp=Date.now();
             if(connecting && !cloud){
               const until=Date.now()+5000;
               while(connecting && !cloud && Date.now()<until)await new Promise(resolve=>setTimeout(resolve,100));
@@ -2554,7 +2531,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
               if(!o)continue;
               const old=next[o.eventId];
               if(rankBounds(o.rank || old?.rank || "") && !targetsS(o.rank || old?.rank))continue;
-              try{next[o.eventId]=mergeEvent(old,o);}catch{rejected++;continue;}
+              try{next[o.eventId]=updatedEvent(officialList[o.eventId],mergeEvent(old,o),stamp);}catch{rejected++;continue;}
               received.add(o.eventId);
             }
             if(!received.size)throw Error(rejected?"イベント名・公式URL・日時の形式を確認してください。":"S1〜S3対象のイベントが見つかりませんでした。");
@@ -3053,7 +3030,78 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
         for(let w=weekStart(first);w<=last;w=shiftDate(w,7))drawWeek(grid,w,list);
         $("undated").textContent="日付の要確認（"+events.filter(({row})=>!days(row)).length+"件）";
       }
+      const compareFields={name:"名称",startDate:"開始日",startTime:"開始時刻",endTime:"終了日時",rank:"ランク",type:"形式",difficulty:"難易度"};
+      function updatedEvent(previous,record,stamp){
+        if(previous?.receivedAt>stamp)return previous;
+        const next=mergeEvent(previous,record);
+        const changes=previous?Object.keys(compareFields).filter(k=>previous[k]!==next[k]):[];
+        return {...next,receivedAt:stamp,change:previous?changes.map(k=>compareFields[k]).join("・"):"新規"};
+      }
+      function scheduledVersion(booking,events){
+        const event=events[booking.key];
+        if(!event?.startDate||!event.endTime)return null;
+        const next={key:booking.key,name:event.name,startDate:event.startDate,endDate:event.endTime.slice(0,10)};
+        if(!days(next)||!targetsS(event.rank))return null;
+        return ["startDate","endDate","name"].some(k=>next[k]!==booking[k])?next:null;
+      }
+      async function replaceScheduled(old,next){
+        const revise=(items,events)=>{
+          const current=items.find(b=>b.key===old.key);
+          if(!sameValue(current,old)||!sameValue(scheduledVersion(old,events),next))return;
+          if(conflict(next,items.filter(b=>b.key!==old.key)))throw Error("変更後の期間と一致する別の参加予定があります。先に参加予定を確認してください。");
+          return items.map(b=>b.key===old.key?next:b);
+        };
+        try{
+          requireReady();
+          if(cloud){
+            await commitCloud(state=>{
+              const revised=revise(state.bookings,state.events);
+              if(!revised)return;
+              state.bookings=revised;return state;
+            });
+          }else{
+            const revised=revise(bookings(),officialList);
+            if(!revised)throw Error("別の画面で予定が変更されました。再読み込みしてください。");
+            localStorage.setItem(bookingKey,JSON.stringify(revised));refreshMonthView();
+          }
+        }catch(error){alert(error.message);}
+      }
+      function weekCheck(){
+        const panel=$("weekCheck");
+        panel.hidden=$("schedule-mode").value==="public";
+        if(panel.hidden)return;
+        const events=Object.values(officialList);
+        const latest=events.reduce((time,e)=>Math.max(time,e.receivedAt||0),0);
+        const batch=events.filter(e=>e.receivedAt===latest && latest);
+        const week=weekStart(todayJST());
+        const last=latest?new Date(latest+32400000).toISOString().slice(0,10):"";
+        $("weekFlag").textContent=last>=week?"今週の受信あり":"今週の受信なし";
+        $("weekFlag").classList.toggle("due",last<week);
+        $("weekDate").textContent=week+" 〜 "+shiftDate(week,6)+"（日本時間）";
+        const added=batch.filter(e=>e.change==="新規");
+        const changed=batch.filter(e=>e.change && e.change!=="新規");
+        const unknown=batch.filter(e=>!e.startDate||!e.endTime||!rankBounds(e.rank));
+        $("weekSummary").textContent=latest?"最終受信 "+new Date(latest).toLocaleString("ja-JP",{timeZone:"Asia/Tokyo"})+" ／ "+batch.length+"件中、新規 "+added.length+"件・変更 "+changed.length+"件・要確認 "+unknown.length+"件":"更新日時は次回の取り込みから記録します。";
+        const details=$("weekItems");details.replaceChildren();
+        for(const e of new Set([...changed,...unknown,...added])){
+          const line=document.createElement("li");
+          const missing=[!e.startDate&&"開始日",!e.endTime&&"終了日",!rankBounds(e.rank)&&"ランク"].filter(Boolean);
+          const link=textNode("a",e.name);link.href=e.url;link.target="_blank";link.rel="noopener";
+          line.append(link,"　"+(e.change||"")+(missing.length?"　未確認 "+missing.join("・"):""));
+          details.append(line);
+        }
+        details.parentElement.hidden=!details.children.length;
+        const warnings=$("revisedPlans");warnings.replaceChildren();
+        for(const item of bookings()){
+          const next=scheduledVersion(item,officialList);
+          if(!next)continue;
+          const line=textNode("div",item.name+"（"+item.startDate+" 〜 "+item.endDate+"） → "+next.name+"（"+next.startDate+" 〜 "+next.endDate+"） ");
+          const button=textNode("button","参加予定に反映");
+          button.onclick=()=>replaceScheduled(item,next);line.append(button);warnings.append(line);
+        }
+      }
       function refreshMonthView() {
+        weekCheck();
         const catalogRows=collectMonthEvents();
         const unknownRanks=catalogRows.filter(({row})=>officialList[row.eventId] && !rankBounds(row.rank||""));
         const events=catalogRows.filter(({row})=>targetsS(row.rank));
@@ -3285,7 +3333,10 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
         let completed=false;
         try{
           await commitCloud(current=>{
-            for(const [id,item] of Object.entries(batch))current.events[id]=mergeEvent(current.events[id],item);
+            for(const [id,item] of Object.entries(batch)){
+              if((current.events[id]?.receivedAt||0)>(item.receivedAt||0))continue;
+              current.events[id]=mergeEvent(current.events[id],item);
+            }
             return current;
           });
           const remaining=pendingEvents();
@@ -3504,6 +3555,9 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
         }catch(error){alert(report06(error));}
       };
       window.addEventListener("beforeunload",e=>{if(saving){e.preventDefault();e.returnValue="";}});
+      $("openIntake").onclick=()=>{setView("import");$("intake").scrollIntoView({block:"start"});};
+      window.addEventListener("focus",weekCheck);
+      setInterval(weekCheck,60000);
       initPlan();
       resetBaseFields();
       initializeOfficial();
