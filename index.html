@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>IRIAM Event Collector v0.7</title>
+    <title>IRIAM Event Collector v0.8.4</title>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js"></script>
     <style>
       * {
@@ -264,7 +264,7 @@
 body{background:#f5f3ed;color:#203b34;font-family:system-ui,sans-serif}main{max-width:1100px}
 .mast{background:#19473d;color:#fff;border-radius:16px;padding:22px 26px;display:flex;align-items:center;justify-content:space-between;gap:12px}.mast h1{font-size:clamp(21px,4vw,32px)}.mast small{color:#c6ddd4}.mast button{background:#f7e3ab;color:#25392c;font-weight:700}
 #views{display:flex;gap:5px;border-bottom:1px solid #c6cec4;margin:14px 0 0;padding-bottom:5px}#views button{background:transparent;color:#385548}#views button[aria-pressed=true]{background:#215549;color:white}
-#receipt{color:#355449;font-size:14px}section{border-color:#d8ded5;box-shadow:0 2px 7px #12351a09}button{background:#216453}.bookmark{display:inline-block;background:#eaf2ec;color:#215345;padding:9px 12px;border-radius:6px;font-weight:650}#intake details{margin-top:16px}#month-grid button.has-events{background:#e2f0e7;border-color:#91b5a1}#month-grid button[aria-pressed=true]{background:#bde1ca;outline-color:#285d43}#schedule .step>summary{list-style:none;font-size:1.45rem}#schedule summary::marker{content:""}
+#receipt{color:#355449;font-size:14px}section{border-color:#d8ded5;box-shadow:0 2px 7px #12351a09}button{background:#216453}.bookmark{display:inline-block;background:#eaf2ec;color:#215345;padding:9px 12px;border-radius:6px;font-weight:650}#intake details{margin-top:16px}#month84-panel{overflow-wrap:anywhere}#files84 label{min-width:0;max-width:100%}#files84 input{max-width:100%}#list84 li{margin:.45rem 0;padding:.5rem;border:1px solid #d8ded5;border-radius:.4rem}#list84 div{font-size:.92rem}#month-grid button.has-events{background:#e2f0e7;border-color:#91b5a1}#month-grid button[aria-pressed=true]{background:#bde1ca;outline-color:#285d43}#schedule .step>summary{list-style:none;font-size:1.45rem}#schedule summary::marker{content:""}
 #month-grid{gap:4px}#month-grid .calendar-week>time{box-sizing:border-box;display:grid;place-items:center;min-height:58px;padding:7px 0;border:1px solid #92a99e;border-radius:7px;background:#fff;color:#183b30;font-size:clamp(22px,3vw,30px);font-weight:700;line-height:1.2}#month-grid .calendar-week>time.adjacent{background:#eef1ee;color:#53655d;font-size:18px}#month-grid .sat{color:#18528a;background:#eef5fb}#month-grid .sun{color:#983d40;background:#fff3f3}#month-grid>span{padding:7px 0;border-radius:4px;background:#edf2ee}.schedule-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}.schedule-actions button{background:#fff;color:#245646;border:1px solid #7c998a;min-height:42px}.schedule-actions button[aria-pressed=true]{background:#205543;color:#fff}.schedule-actions label{display:flex;align-items:center;gap:5px;margin:0}.schedule-actions input{width:auto}#month-heading{font-size:1.55rem;margin:16px 0 4px}#month-grid .week-booking{padding:4px 0 7px;margin-bottom:4px}#month-grid .week-booking button{font-size:15px}#views{flex-wrap:wrap}#schedule label[hidden]{display:none}@media(max-width:600px){#month-grid{gap:2px}#month-grid .calendar-week>time{min-height:44px;border-radius:4px}#month-grid .calendar-week>time.adjacent{font-size:15px}.mast{padding:15px;flex-wrap:wrap}#views button{padding:8px}.schedule-actions label{flex-basis:100%}}.calendar-week{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:inherit;isolation:isolate}#month-grid .calendar-week>time{grid-row:1/-1;display:block;min-height:52px;padding-top:5px}#month-grid .booking-band{display:block;min-width:0;min-height:30px;margin:0 2px 5px;border:0;border-radius:5px;padding:4px 6px;background:#21634d;color:white;font-size:14px;font-weight:650;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;z-index:1}#month-grid .booking-band:focus-visible{outline:3px solid #d59524;outline-offset:-2px}</style><style>[hidden]{display:none!important}
 #planner .schedule-actions{margin-bottom:8px}
 #planner .period{align-items:center;gap:6px}
@@ -351,10 +351,10 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
 #weekFlag{color:#155740}#weekFlag.due{color:#904117}
 #weekItems{max-height:200px;overflow:auto;line-height:1.9;overflow-wrap:anywhere}
 #revisedPlans>div{background:#fff4da;padding:10px;margin-top:8px;border-radius:6px}
-</style></head>
+</style><style>#forecast div{line-height:1.7;border-left:4px solid #1766ab;padding-left:12px}#forecast div:nth-child(2){border-color:#ad5400}#forecast div:nth-child(3){border-color:#bc164b}#editor details{font-size:13px}</style><style>#study{padding:12px;background:#f2f7f6;border-radius:10px;margin:10px 0;font-size:14px;line-height:1.65}#study summary{cursor:pointer;font-weight:bold}#study details,#study label{display:block;margin-top:10px}#studyResults>div{background:white;padding:10px;border-radius:8px;margin:6px 0}#study p{margin:6px 0}#studyDays{white-space:pre-line;max-height:220px;overflow:auto}</style></head>
   <body>
     <main>
-      <header class="mast"><div><h1>IRIAM イベント手帳</h1><small>Event Collector · v0.7　管理用</small></div><button id="top-import">S1〜S3のイベントを取り込む</button></header>
+      <header class="mast"><div><h1>IRIAM イベント手帳</h1><small>Event Collector · v0.8.4　管理用</small></div><button id="top-import">イベントを取り込む</button></header>
 <section id="cloudPanel">
  <div class="flex"><strong>端末間の同期</strong><span id="syncLabel" role="status">端末保存</span><button id="signOut06" hidden>ログアウト</button></div>
  <div class="flex"><span id="ruleResult" role="status">未ログイン ／ 端末に保存</span><button id="checkRules" class="secondary" title="保存済みデータがある場合は、同じ内容を再保存して権限を確認します">ルールを確認</button></div>
@@ -378,7 +378,38 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
 </section>
       <nav id="views" aria-label="表示切替"><button data-view="calendar">月間カレンダー</button><button data-view="import">取り込み</button><button data-view="tools">OCR・編集</button></nav><details><summary>データ管理</summary><p>このブラウザの全月・全ランクの公式イベント、OCR編集データ、照合リスト、自分の予定を削除します。</p><button type="button" id="reset-data">イベントと参加予定を削除</button></details>
       <p id="receipt" role="status">S1〜S3のイベントを取り込むと、ここに受信結果が表示されます。</p>
-      <section id="intake"><h2>S1〜S3のイベントを取り込む</h2></section>
+      <section id="intake"><h2>イベントを取り込む</h2><div id="month84-panel">
+  <h3>月間照合</h3>
+  <p>保存したカレンダー画像を読み取り、公式一覧と突き合わせます。照合だけでは公式データを保存しません。</p>
+  <div class="flex">
+    <label>集計する月 <input id="month84" type="month" min="2000-01" max="2100-12"></label>
+    <label>集計範囲 <select id="range84"><option value="s">S1〜S3対象</option><option value="all">全ランク</option></select></label>
+  </div>
+  <details open>
+    <summary>1. 保存したカレンダー画像をまとめてOCR</summary>
+    <p>必要な区分だけ選択できます。以前の下書きを置き換えるときは、実行時に確認します。</p>
+    <label>ファイルをまとめて選ぶ <input id="multi84" type="file" multiple accept="image/*,.jxl"></label>
+    <p id="multi84-status" role="status">公式ファイル名（例: 13-15.png）ならランク区分を自動で割り当てます。名前が異なる場合は下で区分を指定してください。</p>
+    <details><summary>区分を手動で指定</summary><div class="flex" id="files84"></div></details>
+    <button id="run84" type="button">選んだ画像をOCR</button>
+    <ul id="results84" aria-live="polite"></ul>
+  </details>
+  <details open>
+    <summary>2. 公式一覧のJSONを照合する</summary>
+    <p>取得済みの受信JSONを選ぶか貼り付けてください。既に手帳に登録した公式情報も自動で使います。</p>
+    <label>公式一覧JSON <input id="file84" type="file" accept=".json,application/json"></label>
+    <label>コピーした公式一覧JSON <textarea id="text84" rows="2" placeholder="受信JSONを貼り付け"></textarea></label>
+    <div class="flex"><button id="load84" type="button">公式一覧を照合（保存しない）</button>
+    <button id="commit84" type="button" disabled>確認した公式一覧を登録</button></div>
+    <p id="official84-status" role="status"></p>
+  </details>
+  <h4>3. 結果と差分</h4>
+  <p id="summary84" role="status"></p><p id="coverage84"></p>
+  <div class="flex"><label>表示 <select id="filter84"><option value="changes">差分・未確認のみ</option><option value="all">全件</option></select></label></div>
+  <ul id="list84"></ul>
+  <details><summary>従来の公式一覧取り込み（すぐ登録）</summary><div id="legacy84"></div></details>
+</div>
+</section>
       <section><details class="step" open><summary>1. 画像を取り込む</summary>
         <div class="flex">
           <label>対象月<input id="month" type="month" value="2026-12" /></label
@@ -448,8 +479,9 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
           <button id="run" disabled>文字認識を開始</button
           ><button id="demo" class="secondary">サンプルで試す</button>
         </div>
+        <p>最初に画像の対象月とランクを選択してください。週見出しだけの画像では、個別の開始日と終了日は空欄にします。名称の補正は仮のため、元画像と照合してください。</p>
         <p id="status" role="status">画像を選択してください。</p>
-        <progress id="progress" max="1" value="0"></progress>
+        <button hidden id="result83" type="button">認識結果を表で確認</button><progress id="progress" max="1" value="0"></progress>
       </details></section>
       <div class="layout">
         <section><details class="step"><summary>2. 元画像</summary>
@@ -468,7 +500,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
           <div class="flex"><button id="parse">イベント表に変換</button></div>
           <p>
             <small
-              >カレンダーからのOCRは、ランク｜形式｜イベント名｜開始日～終了日｜再OCRの名前候補の順に表示します。未読の項目は空欄で残します。</small
+              >カレンダーからのOCRは、ランク｜形式｜イベント名｜開始日～終了日｜再OCRの名前候補｜掲載週｜補正前の名前の順に表示します。未読の項目は空欄で残します。</small
             >
           </p>
           <details>
@@ -560,11 +592,21 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
  <div class="flex period"><button id="beforeMonth" aria-label="前月">‹</button><input type="month" id="view-month" aria-label="表示月" min="2000-01" max="2100-12"><button id="afterMonth" aria-label="翌月">›</button><button id="shareMonth" hidden>公開用HTMLを保存</button></div>
  <div id="manager">
   <div id="rankStats"></div>
+<details id="study"><summary>イベントとボーダーの関係を検証</summary>
+<label>対象ランク <select id="studyRank"><option>S1</option><option selected>S2</option><option>S3</option></select></label>
+<p id="coverage"></p>
+<b>平均絶対誤差　現行 → イベント補正後</b>
+<p>小さいほど正確です。ここでの試算は計画や公開用の予測に反映しません。</p>
+<div id="studyResults" aria-live="polite"></div>
+<details><summary>重なった日の内訳（直近28日分）</summary><p id="studyDays"></p></details>
+<details><summary>検証方法と注意点</summary><p>表示月を問わず、取り込み済みの対象イベントが1件以上あり、前日までの実測がある日を使います。参加予定以外も含み、未取得の日を開催ゼロとはみなしません。件数は取り込み漏れや後日の修正に左右されます。</p>
+<p>各日より前の同ランク・同スコアの実測3件以上で現行予測を再計算。直前の比較用履歴14〜56日分を件数の中央値より多い日とそれ以外に分け、各4日以上あれば試算します。実測÷予測の中央値が全体とどれだけ違うかに応じて予測を最大±20％調整します。</p>
+<p>各条件で比較できる直近7〜28日分を集計します。条件によって対象日は異なります。現在のイベント情報で過去を振り返るため、当時の取得状況や曜日の影響は切り分けられません。</p></details></details>
   <details id="rankConfig"><summary>初期設定・ボーダー履歴</summary>
    <form class="flex" id="initial"><label>起点日<input type="date" id="baseDate" required min="2000-01-01" max="2100-12-31"></label><label>ランク<select id="baseRank"></select></label><label>前日までの合計<input type="number" id="baseScore" min="0" max="36" required></label><label>残り日数<input type="number" id="baseLeft" min="0" max="6" required></label><label>スキパ残数<input type="number" id="basePass" min="0" max="10" required></label><button>起点を保存</button></form>
    <p>起点日のスキパ残数は月曜配布を含む使用前の枚数です。翌日から毎週月曜に1枚追加します。起点より前の記録は計算対象外です。</p>
    <div class="flex"><button id="updateHistory">今すぐ更新</button><span id="historyStatus" role="status"></span></div>
-   <p>+2・+4・+6の予測は同ランクの直近14件と同曜日の直近8件の中央値を平均します。同曜日が3件未満なら全曜日の直近28件を代用します。対象日より前の記録が3件未満なら予測を保留します。起動時・画面復帰時・表示中5分ごとに自動取得します。</p>
+   <p>同ランク・同スコアの対象日より前の実測を使用します。3件未満は保留。3〜30件は従来方式（直近14件と同曜日8件の中央値の平均。同曜日が3件未満なら直近28件で代用）。31件以上は直近5件の中央値を2、従来予測を1の割合で合わせます。S2の＋6では、さらに曜日別の変動率を反映します。過去の誤差は各記録の直前までの履歴で計算します。起動時・画面復帰時・表示中5分ごとに自動取得します。</p>
    <p>ログイン中の計画と備考は本人専用です。共有には公開用HTMLをご利用ください。</p>
   </details>
   <div id="warning" role="status"></div>
@@ -581,6 +623,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
   <label>備考（管理用のみ）<textarea rows="3" id="privateMemo"></textarea></label>
   <label>公開用のひとこと<input id="announcement" placeholder="公開したい内容だけ入力"></label>
   <h3 id="forecastTitle">ボーダー</h3><small id="borderInfo"></small><div class="flex"><a href="https://kumatto2062-dev.github.io/BorderManagement/" target="_blank" rel="noopener">ボーダー管理を開く ↗</a><button type="button" id="dayRefresh">最新に更新</button></div><div id="forecast"></div>
+  <details><summary>予測・目標と誤差の見方</summary><p>S2の＋6は実測31件以上で曜日補正を試みます。過去の同じ曜日について、実測をその直前7件の中央値で割った比率を最大8回分集めます。3回以上あれば、その比率の中央値を最新7件の中央値に掛け、Ver.0.8の予測と平均します。欠測日は件数に含めません。</p><p>「余裕を見た目標」は過去14〜28回の「実測 − 予測」を小さい順に並べ、下から80％の位置の値を予測に加えます。負の場合は加算せず、千pt単位で切り上げます。達成確率を保証するものではありません。</p><p>平均絶対誤差は予測と実測のずれの大きさで、小さいほど正確です。先の日程ほど相場が変わり得ます。最終記録から8日以上空いた場合は注意を表示します。</p></details>
   <p id="dayError" role="alert"></p>
   <button id="saveDay">保存して再計算</button>
  </form>
@@ -679,7 +722,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
           if (!line) continue;
           let rank, type, name, dates;
           const columns = line.split("｜");
-          if (columns.length === 4 || columns.length === 5) {
+          if (columns.length >= 4 && columns.length <= 7) {
             [rank, type, name, dates] = columns.map((column) => column.trim());
           } else {
             const normalized = line.normalize("NFKC");
@@ -732,7 +775,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
               : "未確認",
             ...parseDateField(dates, month),
             confirmed: false,
-            alternate: columns.length === 5 ? columns[4].trim() : "",
+            beforeOCR:columns[6]||"", week:columns[5]||"", alternate: columns.length >= 5 ? columns[4].trim() : "",
             source: origin,
             original,
           });
@@ -789,6 +832,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
       }
       function nameCandidates(row) {
         const choices = new Map();
+        if(row.beforeOCR&&nameKey(row.beforeOCR)!==nameKey(row.name))choices.set(row.beforeOCR,"補正前に戻す");
         for(const {event} of officialMatches(row).slice(0,3))
           if(event.name!==row.name)choices.set(event.name,"取込済み公式名");
         const key = nameKey(row.name);
@@ -1023,6 +1067,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
           if (!["達成", "ランキング", "複合"].includes(event.type))
             event.type = "未確認";
           event.confirmed = row.confirmed === true && valid(event);
+          event.week=typeof row.week==="string"?row.week:"";event.beforeOCR=typeof row.beforeOCR==="string"?row.beforeOCR:"";
           event.alternate =
             typeof row.alternate === "string" ? row.alternate : "";
           if(row.official){try{event.official=officialRecord(row.official);event.eventId=event.official?.eventId;}catch{}}
@@ -1156,7 +1201,12 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
               summary();
               scheduleSave();
             };
-            cell(el);
+            const td=cell(el);
+            if(k==="name" && (r.week||r.beforeOCR)){
+              const week=document.createElement("input");week.value=r.week||"";week.placeholder="掲載週 未確認";week.setAttribute("aria-label","掲載週");
+              week.oninput=()=>{r.week=week.value;r.confirmed=false;cb.checked=false;updateReview();summary();scheduleSave()};
+              const label=textNode("label","掲載週（参考）");label.append(week);td.append(label);
+            }
           }
           d.textContent = days(r) || "未確認";
           cell(d);
@@ -1336,6 +1386,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
         $("file").value = "";
       };
       async function previewImage(file) {
+        $("result83").hidden=true;
         const revision = ++imageRevision;
         if (url) URL.revokeObjectURL(url);
         url = "";
@@ -1408,23 +1459,102 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
             top = -1;
           }
         }
-        if (bands.length < 2) return [];
-        const heights = bands
-          .map((band) => band.bottom - band.top)
-          .sort((a, b) => a - b);
-        const pitch = heights[Math.floor(heights.length / 2)];
-        return bands.flatMap((band, i) => {
-          const end = bands[i + 1]?.top ?? height;
-          const count = Math.round((end - band.bottom) / pitch);
-          if (!count) return [];
-          const step = (end - band.bottom) / count;
-          return Array.from({ length: count }, (_, row) => ({
-            top: Math.round(band.bottom + step * row),
-            bottom: Math.round(band.bottom + step * (row + 1)),
-          }));
-        });
+        if (!bands.length) return [];
+        const slots=[];
+        for(const [week,band] of bands.entries()){
+          const limit=bands[week+1]?.top??height;
+          let begin=-1,last=-1;
+          for(let y=band.bottom;y<=limit+2;y++){
+            let ink=0;
+            if(y<limit)for(let x=Math.ceil(width*.012);x<width*.072;x++){
+              const i=(y*width+x)*4,r=pixels[i],g=pixels[i+1],b=pixels[i+2];
+              if(Math.max(r,g,b)-Math.min(r,g,b)>55)ink++;
+            }
+            if(ink>width*.003){
+              if(begin<0)begin=y;
+              last=y;
+            }else if(begin>=0&&y-last>2){
+              const mid=(begin+last+1)/2;
+              if(last-begin>=width*.006&&last-begin<width*.025)
+                slots.push({week,top:Math.max(band.bottom,Math.round(mid-width*.016)),bottom:Math.min(limit,Math.round(mid+width*.016))});
+              begin=-1;
+            }
+          }
+        }
+        slots.bands=bands;
+        let dateRows=0;
+        for(const row of slots){
+          let ink=0;
+          for(let y=row.top;y<row.bottom;y++)for(let x=Math.ceil(width*.88);x<width;x++){
+            let i=(y*width+x)*4;if(pixels[i]-pixels[i+1]>55)ink++;
+          }
+          if(ink>width*.06)dateRows++;
+        }
+        slots.dates=dateRows>slots.length*.55;
+        return slots;
       }
-
+      function correct83(first,alternate){
+        const tidy=s=>s.normalize("NFKC").replace(/\s+/g," ").trim()
+          .replace(/(?<![A-Za-z0-9]) | (?![A-Za-z0-9])/g,"")
+          .replace(/IRIAM[xX]/g,"IRIAM×").replace(/ふぇ[xX]/g,"ふぇ×")
+          .replace(/(?:￨|│|\u2502|\u007c)(?=-|$)/g,"!")
+          .replace(/([!！])\s*-/g,"$1-");
+        let a=tidy(first),b=tidy(alternate);
+        if(!a)a=b;
+        if(b&&((a.includes("(")&&!a.includes(")")&&b.includes(")"))||(/〇/.test(a)&&/の〇〇$/.test(b))||(/シコラボ/.test(a)&&b.includes("コラボ")&&!b.includes("シコラボ")))&&distance(a,b)<=4)a=b;
+        return a.replace(/背[暑暴](?=フェスタ|背景|[-ー])/g,"背景")
+          .replace(/ミライト[バハ]パーティ/g,"ミライトパーティ")
+          .replace(/-ー(?=[ァ-ヶ])/g,"-")
+          .replace(/(さぼぼんの)[〇OのCで]{2,6}$/,"$1〇〇")
+          .replace(/ぷくぶぷく/g,"ぷくぷく")
+          .replace(/(?<=周年)!(?=想いを届けよう)/,"!!")
+          .replace(/[|｜]/g,"￨");
+      }
+      function week83(raw,month){
+        const clean=raw.replace(/\s/g,""),found=[];
+        for(let i=-6;i<31;i++){
+          const from=shiftDate(month+"-01",i),to=shiftDate(from,6);
+          if(weekDay(from)!==2||from.slice(0,7)>month)continue;
+          const token=s=>Number(s.slice(5,7))+"(?:/|7/?|/7)"+Number(s.slice(8));
+          if(new RegExp("^"+token(from)+"(?:\\D|0~).*"+token(to)+"(?:\\D|$)").test(clean))found.push(from+" ～ "+to);
+        }
+        return found.length===1?found[0]:"";
+      }
+      function rank83(canvas,pixels,row,raw,group){
+        const cleaned=raw.replace(/\s/g,"").replace(/[-~]+/g,"～");
+        if(group!=="S1～S3")return cleaned;
+        let r=0,g=0,b=0,n=0;
+        for(let y=row.top;y<row.bottom;y++)for(let x=Math.ceil(canvas.width*.012);x<canvas.width*.037;x++){
+          const i=(y*canvas.width+x)*4,a=pixels[i],c=pixels[i+1],d=pixels[i+2];
+          if(Math.max(a,c,d)-Math.min(a,c,d)>95){r+=a;g+=c;b+=d;n++}
+        }
+        if(n<4)return cleaned;
+        if(r>b)return (r-b>n*88?"S1":"A1")+"～S3";
+        if(b>r)return (b-g>n*65?"C4":"D")+"～S3";
+        return cleaned;
+      }
+      async function headers83(worker,canvas,slots,month){
+        await worker.setParameters({tessedit_pageseg_mode:"7",tessedit_char_whitelist:"0123456789/()火月~."});
+        async function scan(x,y,w,h,invert){
+          const box=makeCanvas(w*2+24,h*2+24);
+          box.ctx.drawImage(canvas,x,y,w,h,12,12,w*2,h*2);
+          const img=box.ctx.getImageData(12,12,w*2,h*2);
+          for(let i=0;i<img.data.length;i+=4){
+            const v=img.data[i+1];
+            img.data[i]=img.data[i+1]=img.data[i+2]=invert?(255-v)*1.7:(v-95)*1.6;
+          }
+          box.ctx.putImageData(img,12,12);
+          return (await worker.recognize(box.canvas)).data.text.trim();
+        }
+        const w=canvas.width;
+        const heading=await scan(Math.round(.73*w),0,Math.floor(.22*w),Math.round(.06*w),false);
+        const weeks=[];
+        for(const band of slots.bands)weeks.push(await scan(Math.round(.137*w),band.top,Math.round(.26*w),band.bottom-band.top,true));
+        await worker.setParameters({tessedit_pageseg_mode:"6",tessedit_char_whitelist:""});
+        const detected=heading.match(/(20[0-9]{2})[.\/](1[012]|0?[1-9])$/);
+        if(detected&&detected[1]+"-"+detected[2].padStart(2,"0")!==month)throw Error("画像の年月は "+detected[1]+"年"+detected[2]+"月 と認識しました。対象月を合わせて画像を選び直してください。");
+        return weeks.map(raw=>week83(raw,month));
+      }
       function readFormat(canvas, pixels, row) {
         const counts = { 達成: 0, ランキング: 0, 複合: 0 };
         for (let y = row.top; y < row.bottom; y++) {
@@ -1560,7 +1690,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
           "batch-run",
           "portal-open",
           "portal-import",
-          "portal-data",
+          "portal-data", "run84", "month84", "file84", "load84", "commit84",
         ])
           $(id).disabled = locked;
         $("run").disabled = locked || !$("preview").naturalWidth;
@@ -1572,7 +1702,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
           section.inert = locked;
       }
 
-      async function recognizeImage(image) {
+      async function recognizeImage(image,group=activeGroup,month=activeMonth) {
         let worker;
         try {
           if (!window.Tesseract)
@@ -1623,19 +1753,21 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
               progressSpan = span;
               return readColumn(worker, canvas, slots, ...options);
             };
+            const weeks=await headers83(worker,canvas,slots,month);
+            const right83=slots.dates?.783:1;
             const names = await read(
               "イベント名を認識中",
               0.2,
               0.4,
               0.138,
-              0.783,
-              1.25,
+              right83,
+              Math.max(1.25,1650/canvas.width),
               "text",
             );
             await worker.setParameters({
               tessedit_char_whitelist: "0123456789/()~火水木金土日月ー",
             });
-            const dates = await read(
+            const dates = !slots.dates?slots.map(()=>""):await read(
               "日付を認識中",
               0.6,
               0.24,
@@ -1664,7 +1796,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
             for (const [index, row] of slots.entries()) {
               stage = `名前を1行ずつ照合中 ${index + 1}/${slots.length}`;
               const left = Math.floor(canvas.width * 0.138);
-              const width = Math.ceil(canvas.width * 0.783) - left;
+              const width = Math.ceil(canvas.width * right83) - left;
               const height = row.bottom - row.top;
               const crop = makeCanvas(width * 2 + 24, height * 2 + 24);
               crop.ctx.drawImage(
@@ -1686,11 +1818,11 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
             }
             text = slots
               .map((row, i) => [
-                ranks[i].replace(/\s/g, "").replace(/[-~]{2,}/g, "~"),
+                rank83(canvas,pixels,row,ranks[i],group),
                 readFormat(canvas, pixels, row),
-                cleanName(names[i]),
+                correct83(cleanName(names[i]),alternatives[i]),
                 cleanDates(dates[i]),
-                alternatives[i],
+                alternatives[i],weeks[row.week],cleanName(names[i]),
               ])
               .filter((fields) => fields.some(Boolean))
               .map((fields) => fields.join("｜"))
@@ -1718,6 +1850,11 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
         try {
           const text = await recognizeImage($("preview"));
           $("raw").value = ocrText = text;
+          $("raw").closest("details").open=true;
+          const scan=extract(text,activeMonth,"ocr").out;
+          const changed=scan.filter(r=>r.beforeOCR&&nameKey(r.name)!==nameKey(r.beforeOCR)).length;
+          $("status").textContent+=" 掲載週を認識 "+scan.filter(r=>r.week).length+"件 ／ 名称補正 "+changed+"件 ／ 日付要確認 "+scan.filter(r=>!r.startDate||!r.endDate).length+"件";
+          $("result83").hidden=false;
           source = "ocr";
           saveDraft();
         } catch (error) {
@@ -2136,15 +2273,19 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
       }
 
       $("batch-run").onclick = async () => {
-        if (busy) return;
-        const month = activeMonth;
+        if (busy || working84) return;
         const fields = [...$("batch-fields").querySelectorAll("input")];
         const jobs = imageGroups
           .map((group, i) => ({ group, url: fields[i].value.trim() }))
           .filter((job) => job.url);
-        $("batch-results").replaceChildren();
+        return runBatch84(jobs,$("batch-results"));
+      };
+      async function runBatch84(jobs,list) {
+        if(busy||working84)return;
+        const month=activeMonth;
+        list.replaceChildren();
         if (!jobs.length) {
-          $("batch-results").append("公式画像URLを1件以上入力してください。");
+          list.append("画像ファイルを選ぶか、公式画像URLを入力してください。");
           return;
         }
         saveDraft();
@@ -2154,7 +2295,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
             const { group, url } = job;
             const key = scope(month, group);
             const line = document.createElement("li");
-            $("batch-results").append(line);
+            list.append(line);
             const old = storedBatchDraft(key);
             if (
               (old?.rows?.length || old?.raw || old?.unparsed?.length) &&
@@ -2165,16 +2306,16 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
               line.textContent = group + " ／ スキップ（既存の編集を保持）";
               continue;
             }
-            line.textContent = group + " ／ 画像取得中…";
+            line.textContent = group + (job.file?" ／ 画像を開いています…":" ／ 画像取得中…");
             try {
-              const file = await fetchCalendarImage(url, month);
+              const file = job.file || await fetchCalendarImage(url, month);
               const image = await loadImage(file);
               line.textContent = group + " ／ OCR中…";
               $("progress").value = 0;
-              const raw = await recognizeImage(image);
+              const raw = await recognizeImage(image,group,month);
               if (!raw.trim()) throw Error("文字を読み取れませんでした。");
               const result = extract(raw, month, "ocr");
-              if (old?.rows?.length && !result.out.length)
+              if (!result.out.length)
                 throw Error(
                   "イベントを抽出できなかったため既存の表を保持しました。",
                 );
@@ -2213,7 +2354,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
           await refreshCollection(true);
           refreshMonthView();
         }
-      };
+      }
       $("demo").onclick = () => {
         if (!confirm("2026年12月のS1～S3の表をサンプルで置き換えますか？"))
           return;
@@ -2230,6 +2371,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
           "サンプル（検証用の仮データ）を読み込みました。";
         $("parse").click();
       };
+      $("result83").onclick=()=>$("parse").click();
       $("parse").onclick = () => {
         if (busy) return;
         if (!$("month").value) {
@@ -2248,6 +2390,8 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
           raw === ocrText ? "ocr" : source === "demo" ? "demo" : "manual",
         );
         rows = result.out;
+        $("summary").closest("details").open=true;
+        $("summary").scrollIntoView({block:"center"});
         unparsed = result.rejected;
         render();
         saveDraft();
@@ -2316,6 +2460,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
           endDate: r.endDate || null,
           confirmed: r.confirmed && valid(r),
           source: r.source,
+          week:r.week||"",beforeOCR:r.beforeOCR||"",
           calendarMonth: $("month").value,
           calendarGroup: $("group").value,
           eventId:officialInfo(r)?.eventId || null,
@@ -2513,7 +2658,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
           peers.official=window.open(`https://www.iriam.app/eventportal/events?type=rank&min=${ranks.indexOf(portalRanks.min)+1}&max=${ranks.indexOf(portalRanks.max)+1}&period=3`,"_blank");
           $("official-status").textContent=peers.official?"受信待ち：開いたタブでイベントを選び「予定を手帳に送る」を押してください。":"ポップアップを許可してもう一度開いてください。";
         };
-        receive.official=async data=>{
+        receive.official=async (data,{allRanks=false,keepScope=false}={})=>{
             const stamp=Date.now();
             if(connecting && !cloud){
               const until=Date.now()+5000;
@@ -2530,7 +2675,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
               try{o=officialRecord(item);}catch{rejected++;continue;}
               if(!o)continue;
               const old=next[o.eventId];
-              if(rankBounds(o.rank || old?.rank || "") && !targetsS(o.rank || old?.rank))continue;
+              if(!allRanks&&rankBounds(o.rank || old?.rank || "") && !targetsS(o.rank || old?.rank))continue;
               try{next[o.eventId]=updatedEvent(officialList[o.eventId],mergeEvent(old,o),stamp);}catch{rejected++;continue;}
               received.add(o.eventId);
             }
@@ -2548,11 +2693,11 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
             const eligible=records.filter(o=>targetsS(o.rank));
             const inMonth=eligible.find(o=>o.startDate && o.startDate.slice(0,7)<=activeMonth && (o.endTime?.slice(0,7)||o.startDate.slice(0,7))>=activeMonth);
             const focus=inMonth || eligible.find(o=>o.startDate);
-            if(focus && !inMonth){$("month").value=focus.startDate.slice(0,7);changeScope();}
+            if(!keepScope && focus && !inMonth){$("month").value=focus.startDate.slice(0,7);changeScope();}
             $("schedule-mode").value="list";$("schedule-week").value="";
             boardMonth=activeMonth;
             selectedDay=focus?"":"unknown";
-            render();refreshMonthView();goStep(4);
+            render();refreshMonthView();if(!keepScope)goStep(4);
             $("weekly-status").textContent=received.size+"件受信・新規 "+[...received].filter(id=>!beforeIds.has(id)).length+"件 ／ 既存 "+[...received].filter(id=>beforeIds.has(id)).length+"件。参加候補に追加しました。";
             const complete=records.filter(o=>o.startDate && o.endTime).length;
             const startOnly=records.filter(o=>o.startDate && !o.endTime).length;
@@ -2571,6 +2716,244 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
         });
         $("official-import").onclick=async()=>{
           try{await receive.official(JSON.parse($("official-input").value));}catch(e){$("official-status").textContent="取り込み失敗："+e.message;}
+        };
+      }
+
+      let stage84=new Map(), working84=false, stageRead84=0, autoFiles84=new Map();
+      const unknownKey84="iriam-reconcile-undated-v084";
+      function unknownMonths84(){
+        try{const data=JSON.parse(localStorage.getItem(unknownKey84)||"{}");return data&&typeof data==="object"&&!Array.isArray(data)?data:{};}catch{return {};}
+      }
+      const fileGroup84=name=>{
+        const match=name.match(/^(13-15|10-12|7-9|5-6|1-4)(?:\s*\(\d+\))?\.(?:png|jpe?g|webp|jxl)$/i);
+        return match?imageGroups[["13-15","10-12","7-9","5-6","1-4"].indexOf(match[1])]:"";
+      };
+      const fields84={name:"イベント名",rank:"ランク",type:"形式",startDate:"開始日",endDate:"終了日"};
+      const date84=s=>typeof s==="string"&&/^\d{4}-\d\d-\d\d$/.test(s)&&iso(+s.slice(0,4),+s.slice(5,7),+s.slice(8))===s?s:"";
+      function span84(row, first, last, allowUnknown=false){
+        const a=date84(row.startDate), b=date84(row.endDate);
+        if(a&&b&&a<=b)return a<=last&&b>=first;
+        return a.slice(0,7)===first.slice(0,7)||b.slice(0,7)===first.slice(0,7)||allowUnknown;
+      }
+      function rank84(value){
+        const b=rankBounds(value||"");
+        return b&&b[0]<=b[1]?b:null;
+      }
+      function equalRank84(a,b){
+        return a&&b&&a[0]===b[0]&&a[1]===b[1];
+      }
+      function monthRows84(month, ocrRows, officialRows, all){
+        const first=month+"-01",last=new Date(Date.UTC(+month.slice(0,4),+month.slice(5),0)).toISOString().slice(0,10);
+        const byFingerprint=new Map(), loose=[];
+        for(const {row,group,index} of ocrRows){
+          if(!row.name?.trim()||!span84(row,first,last,true))continue;
+          const rank=rank84(row.rank);
+          if(!all&&rank&&!targetsS(row.rank))continue;
+          if(!all&&!rank&&group!==imageGroups[0])continue;
+          const complete=rank&&date84(row.startDate)&&date84(row.endDate)&&row.startDate<=row.endDate&&["達成","ランキング","複合"].includes(row.type);
+          if(!complete){loose.push({row,groups:[group],index});continue;}
+          const key=JSON.stringify([nameKey(row.name),rank,row.type,row.startDate,row.endDate,row.eventId||""]);
+          const old=byFingerprint.get(key)||[];
+          old.push({row,groups:[group],index});byFingerprint.set(key,old);
+        }
+        const drafts=[...loose];
+        for(const list of byFingerprint.values()){
+          const groups=list.map(x=>x.groups[0]);
+          if(new Set(groups).size<groups.length)drafts.push(...list.map(x=>({...x,duplicate:true})));
+          else drafts.push({row:list[0].row,groups,index:list[0].index});
+        }
+        const unique=new Map();
+        for(const {o,staged=false,changed=false,reviewMonth=""} of officialRows){
+          const row={...o,startDate:date84(o.startDate),endDate:date84(o.endTime?.slice(0,10))};
+          if(!all&&rank84(row.rank)&&!targetsS(row.rank))continue;
+          if(!span84(row,first,last,(staged||reviewMonth===month)&&!row.startDate&&!row.endDate))continue;
+          unique.set(row.eventId,{row,staged,changed});
+        }
+        const refs=[...unique.values()], links=new Map(), unresolved=[];
+        for(const d of drafts){
+          const row=d.row,n=nameKey(row.name),r=rank84(row.rank);
+          const exact=refs.filter(({row:o})=>!row.skipAuto&&n===nameKey(o.name)&&equalRank84(r,rank84(o.rank))&&date84(row.startDate)&&row.startDate===o.startDate);
+          const chosen=row.eventId?unique.get(row.eventId):(!d.duplicate&&exact.length===1?exact[0]:null);
+          if(chosen){
+            const set=links.get(chosen.row.eventId)||[];set.push(d);links.set(chosen.row.eventId,set);continue;
+          }
+          const candidates=refs.filter(({row:o})=>{
+            const b=rank84(o.rank);
+            if(r&&b&&(r[0]>b[1]||b[0]>r[1]))return false;
+            const other=nameKey(o.name);
+            if(n===other)return !row.startDate||!o.startDate||row.startDate===o.startDate||
+              (equalRank84(r,b)&&Math.abs(Date.parse(row.startDate)-Date.parse(o.startDate))<=7*86400000)||
+              (o.endDate&&row.startDate>=o.startDate&&row.startDate<=o.endDate);
+            return Boolean(row.startDate&&row.startDate===o.startDate&&Math.min(n.length,other.length)>=4&&Math.abs(n.length-other.length)<=Math.max(n.length,other.length)*0.25&&distance(n,other)/Math.max(n.length,other.length)<=0.25);
+          }).slice(0,5);
+          unresolved.push({row,groups:d.groups,index:d.index,kind:candidates.length||d.duplicate||row.eventId?"照合候補":"画像のみ・仮", candidates, diff:[], linked:[]});
+        }
+        const confirmed=refs.map(({row,staged,changed})=>{
+          const linked=links.get(row.eventId)||[];
+          const diff=new Set();
+          for(const d of linked)for(const [field,label] of Object.entries(fields84)){
+            const a=d.row[field]||"",b=row[field]||"";
+            const same=field==="name"?nameKey(a)===nameKey(b):field==="rank"?equalRank84(rank84(a),rank84(b)):a===b;
+            if(!same)diff.add(label);
+          }
+          const complete=row.startDate&&row.endDate&&row.startDate<=row.endDate&&rank84(row.rank);
+          const kind=!complete?"公式・情報不足":diff.size||changed?"公式・差分あり":!linked.length?"公式のみ":"公式・一致";
+          return {row,kind,staged,changed,diff:[...diff],linked,candidates:[],groups:[],complete:Boolean(complete)};
+        });
+        return [...confirmed,...unresolved].sort((a,b)=>(a.row.startDate||a.row.week||"9999").localeCompare(b.row.startDate||b.row.week||"9999")||a.row.name.localeCompare(b.row.name,"ja"));
+      }
+      function render84(){
+        if(!$("month84"))return;
+        $("month84").value=activeMonth;
+        const all=$("range84").value==="all", loaded=[], input=[];
+        let unparsedCount=0;
+        for(const group of imageGroups){
+          const current=group===activeGroup;
+          const draft=current?{rows,unparsed}:storedBatchDraft(scope(activeMonth,group));
+          const list=(draft?.rows||[]).map((row,index)=>({row,index})).filter(x=>x.row.source!=="demo"&&x.row.name?.trim());
+          const uns=(draft?.unparsed||[]).length;
+          if(list.length||uns){loaded.push(group);unparsedCount+=uns;}
+          list.forEach(x=>input.push({...x,group}));
+        }
+        const months=unknownMonths84();
+        const refs=new Map(Object.values(officialList).map(o=>[o.eventId,{o,reviewMonth:months[o.eventId]}]));
+        for(const [id,o] of stage84){
+          const old=officialList[id];
+          try{
+            const merged=mergeEvent(old,o);
+            refs.set(id,{o:merged,staged:true,changed:Boolean(old&&Object.keys(compareFields).some(k=>old[k]!==merged[k]))});
+          }catch{refs.set(id,{o,staged:true,changed:true});}
+        }
+        const items=monthRows84(activeMonth,input,[...refs.values()],all);
+        const count=k=>items.filter(x=>x.kind===k).length;
+        $("summary84").textContent=activeMonth+" ／ 公式・日付とランク確認 "+items.filter(x=>x.complete).length+"件 ／ 公式・情報不足 "+count("公式・情報不足")+"件 ／ 画像のみ・仮 "+count("画像のみ・仮")+"件 ／ 照合候補 "+count("照合候補")+"件";
+        const expected=all?imageGroups:[imageGroups[0]];
+        $("coverage84").textContent="OCR・編集データ未取り込み: "+(expected.filter(g=>!loaded.includes(g)).join("、")||"なし")+"。読み取れなかった行: "+unparsedCount+"件。カレンダーは抜粋のため、全イベントの網羅は保証されません。";
+        const visible=items.filter(x=>$("filter84").value==="all"||x.kind!=="公式・一致");
+        $("list84").replaceChildren();
+        if(!visible.length)$("list84").append(textNode("li",items.length?"表示対象の差分はありません。":"画像か公式一覧を取り込むと、ここに表示します。"));
+        const period=r=>(r.startDate||"開始未確認")+" 〜 "+(r.endDate||"終了未確認");
+        for(const x of visible){
+          const row=x.row,line=document.createElement("li");
+          line.append(textNode("strong",x.kind+"："));
+          if(row.url){const link=textNode("a",row.name);link.href=row.url;link.target="_blank";link.rel="noopener noreferrer";line.append(link);}
+          else line.append(row.name);
+          line.append(textNode("div",period(row)+" ／ "+(row.rank||"ランク未確認")+(x.staged?" ／ 保存前":"")));
+          if(row.week&&!row.startDate)line.append(textNode("div","画像掲載週: "+row.week+"（開催日ではありません）"));
+          if(x.diff.length){
+            line.append(textNode("div","画像との差: "+x.diff.join("・")));
+            for(const {row:d} of x.linked)line.append(textNode("div","画像: "+d.name+" ／ "+period(d)+" ／ "+(d.rank||"ランク未確認")));
+          }
+          for(const {row:c} of x.candidates){
+            const link=textNode("a",c.name);link.href=c.url;link.target="_blank";link.rel="noopener noreferrer";
+            const note=textNode("div","候補: ");note.append(link," ／ "+period(c));line.append(note);
+          }
+          const editGroup=x.groups[0]||x.linked[0]?.groups[0];
+          if(editGroup&&x.kind!=="公式・一致"){
+            const open=textNode("button","OCR表で確認","secondary");
+            open.type="button";
+            open.onclick=()=>{
+              if(busy||working84)return;
+              $("group").value=editGroup;changeScope();
+              $("filter").value="all";render();goStep(3);
+              const marker=$("review-reason-"+(x.index??x.linked[0]?.index));
+              marker?.closest("tr")?.scrollIntoView({block:"center"});
+            };
+            line.append(open);
+          }
+          $("list84").append(line);
+        }
+        $("commit84").disabled=!stage84.size||working84||busy;
+        $("run84").disabled=working84||busy;
+      }
+      function stageOfficial84(raw){
+        const payload=JSON.parse(raw), records=Array.isArray(payload)?payload:payload?.records??[payload];
+        if(!Array.isArray(records)||records.length>5000||payload?.planner)throw Error("公式イベント一覧の受信JSONを選んでください。");
+        const next=new Map();let invalid=0;
+        for(const item of records){
+          try{
+            const o=officialRecord(item);
+            if(o){
+              const merged=mergeEvent(next.get(o.eventId),o);
+              mergeEvent(officialList[o.eventId],merged);
+              next.set(o.eventId,merged);
+            }
+            else invalid++;
+          }catch{invalid++;}
+        }
+        if(!next.size)throw Error("公式イベントが見つかりません。イベント名と公式詳細URLが入った受信JSONを選んでください。");
+        stage84=next;
+        $("official84-status").textContent=next.size+"件をプレビュー（未保存・全月合計）"+(invalid?" ／ 形式不明 "+invalid+"件":"");
+        render84();
+      }
+      function init84(){
+        const files=$("files84");
+        for(const group of imageGroups){
+          const label=textNode("label",group+" ");const input=document.createElement("input");
+          input.type="file";input.accept="image/*,.jxl";input.dataset.group=group;label.append(input);files.append(label);
+        }
+        $("multi84").onchange=e=>{
+          const grouped=new Map(),unknown=[];
+          for(const file of e.target.files){
+            const group=fileGroup84(file.name);
+            if(!group){unknown.push(file.name);continue;}
+            const list=grouped.get(group)||[];list.push(file);grouped.set(group,list);
+          }
+          autoFiles84=new Map([...grouped].filter(([,list])=>list.length===1).map(([g,list])=>[g,list[0]]));
+          const duplicates=[...grouped].filter(([,list])=>list.length>1).map(([g])=>g);
+          $("multi84-status").textContent="自動割り当て: "+([...autoFiles84.keys()].join("、")||"なし")+
+            (duplicates.length?" ／ 同一区分に複数の画像: "+duplicates.join("、"):"")+
+            (unknown.length?" ／ 区分不明: "+unknown.join("、"):"")+
+            (unknown.length||duplicates.length?"。該当する画像は「区分を手動で指定」で選んでください。":"");
+        };
+        $("month84").onchange=()=>{
+          const input=$("month84");
+          if(busy||working84||!input.value||!input.validity.valid){input.value=activeMonth;return;}
+          $("month").value=input.value;changeScope();
+        };
+        $("range84").onchange=$("filter84").onchange=render84;
+        $("run84").onclick=async()=>{
+          if(busy||working84)return;
+          const selected=new Map(autoFiles84);
+          for(const i of files.querySelectorAll("input"))if(i.files.length)selected.set(i.dataset.group,i.files[0]);
+          const jobs=[...selected].map(([group,file])=>({group,file}));
+          const wrong=jobs.find(({group,file})=>fileGroup84(file.name)&&fileGroup84(file.name)!==group);
+          if(wrong){$("results84").textContent=wrong.file.name+" の区分が "+wrong.group+" と一致しません。画像の選択を確認してください。";return;}
+          await runBatch84(jobs,$("results84"));
+        };
+        const resetStage=()=>{stage84=new Map();render84();};
+        function safely(raw){try{stageOfficial84(raw);}catch(e){resetStage();$("official84-status").textContent="照合できませんでした："+e.message;}}
+        $("load84").onclick=()=>{if(!working84){stageRead84++;safely($("text84").value);}};
+        $("file84").onchange=async e=>{
+          const file=e.target.files[0];e.target.value="";
+          if(!file||working84)return;
+          const seq=++stageRead84;
+          try{
+            if(file.size>10*1024*1024)throw Error("JSONは10MB以下に分けてください。");
+            const raw=await file.text();if(seq===stageRead84&&!working84){$("text84").value=raw;safely(raw);}
+          }catch(err){if(seq===stageRead84){resetStage();$("official84-status").textContent=err.message;}}
+        };
+        $("commit84").onclick=async()=>{
+          if(!stage84.size||busy||working84)return;
+          const count=stage84.size;
+          if(!confirm(count+"件の公式イベントを登録します。表示月外の分も含みます。Firebaseにログイン中は同期されます。続けますか？"))return;
+          working84=true;render84();
+          try{
+            const month=activeMonth, ids=[...stage84.keys()];
+            await receive.official([...stage84.values()],{allRanks:true,keepScope:true});
+            try{
+              const months=unknownMonths84();
+              for(const id of ids){
+                const o=officialList[id];
+                if(o&&!date84(o.startDate)&&!date84(o.endTime?.slice(0,10)))months[id]=month;
+                else delete months[id];
+              }
+              localStorage.setItem(unknownKey84,JSON.stringify(months));
+            }catch{}
+            stage84=new Map();$("text84").value="";
+            $("official84-status").textContent=count+"件の登録処理を完了しました。同期状況はログイン欄をご確認ください。";
+          }catch(e){$("official84-status").textContent="登録できませんでした："+e.message;}
+          finally{working84=false;render84();}
         };
       }
 
@@ -2764,24 +3147,119 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
         const recent=median(past.slice(-14).map(r=>r[field]));
         return Math.round((baseline+recent)/2);
       }
+      function forecast8(data,date,field){
+        const recent=median(data.slice(-5).map(r=>r[field]));
+        const old=estimate(data,date,field);
+        if(data.length<31)return old;
+        return Math.round((recent*2+old)/3);
+      }
+      function forecast81(data,date,field,info={}){
+        const old=forecast8(data,date,field);
+        if(data[0]?.rank!=="S2"||field!=="p6"||data.length<31)return old;
+        const weekday=weekDay(date),ratios=[];
+        const base=i=>median(data.slice(i-7,i).map(r=>r[field]));
+        for(let i=data.length-1;i>=7&&ratios.length<8;i--){
+          if(weekDay(data[i].date)!==weekday)continue;
+          const prior=base(i);
+          if(prior>0)ratios.push(data[i][field]/prior);
+        }
+        if(ratios.length<3)return old;
+        info.adjusted=true;
+        return Math.round((old+base(data.length)*median(ratios))/2);
+      }
+      function compare8(data,field){
+        const errors=[],legacy=[];
+        for(let i=Math.max(3,data.length-28);i<data.length;i++){
+          const past=data.slice(0,i),r=data[i];
+          errors.push(r[field]-forecast81(past,r.date,field));
+          legacy.push(r[field]-forecast8(past,r.date,field));
+        }
+        const mae=a=>Math.round(a.reduce((s,n)=>s+Math.abs(n),0)/a.length);
+        return {errors,current:mae(errors),old:mae(legacy)};
+      }
       function prediction(date,rank,score,detail=false){
         const field="p"+score;
-        const data=historyRows.filter(r=>rank===r.rank && Number.isFinite(r[field]) && r.date<=date);
+        const data=historyRows.filter(r=>rank===r.rank && Number.isFinite(r[field]) && r.date<=date && r.date<=todayJST()).sort((a,b)=>a.date.localeCompare(b.date));
         const points=n=>n.toLocaleString("ja-JP")+" pt";
         if(data.at(-1)?.date===date)return "実測 "+points(data.at(-1)[field]);
-        if(data.length<3)return "履歴不足（"+data.length+"件）";
-        const forecast=estimate(data,date,field);
-        if(!detail)return "予測 "+points(forecast);
-        const same=data.filter(r=>weekDay(r.date)===weekDay(date)).length;
-        const basis=same>=3?"同曜日"+Math.min(8,same)+"件":"全曜日"+Math.min(28,data.length)+"件";
-        const errors=[];
-        for(let i=Math.max(3,data.length-28);i<data.length;i++){
-          errors.push(Math.abs(estimate(data.slice(0,i),data[i].date,field)-data[i][field]));
-        }
-        const error=errors.length>=5?"過去"+errors.length+"回の平均誤差 "+points(Math.round(errors.reduce((a,b)=>a+b,0)/errors.length)):"誤差の検証データが不足しています";
-        return "予測 "+points(forecast)+"\n"+basis+" ＋ 直近"+Math.min(14,data.length)+"件 ／ 最終 "+data.at(-1).date+"\n"+error;
+        if(data.length<3)return "履歴不足（"+data.length+"件／最低3件）";
+        const modelInfo={};
+        const forecast=forecast81(data,date,field,modelInfo);
+        const last=data.at(-1).date;
+        const stale=last<shiftDate(todayJST()<date?todayJST():date,-7);
+        const title="予測 "+points(forecast)+(stale?"　※履歴が古めです":"");
+        if(!detail)return title;
+        const info=title+"\n"+(modelInfo.adjusted?"曜日別の変動率を反映":data.length<31?"従来方式":"直近5件を重視")+" ／ "+data.length+"件 ／ 最終 "+last;
+        const {errors,current,old}=compare8(data,field);
+        if(errors.length<5)return info+"\n誤差の検証には履歴が8件必要です";
+        const summary="直近"+errors.length+"回の平均絶対誤差 "+points(current)+(rank==="S2"&&field==="p6"&&data.length>31?"（Ver.0.8 "+points(old)+"）":"");
+        if(errors.length<14)return info+"\n"+summary;
+        const extra=Math.max(0,errors.sort((a,b)=>a-b)[Math.ceil(errors.length*.8)-1]);
+        return title+"\n余裕を見た目標 "+points(Math.ceil((forecast+extra)/1000)*1000)+"\n"+info.slice(title.length+1)+"\n"+summary;
       }
+      function eventStudy(){
+        if(!$("study").open || $("manager").hidden)return;
+        const rank=$("studyRank").value,idx=ranks.indexOf(rank),end=todayJST();
+        const events=[];let missing=0;
+        for(const e of Object.values(officialList)){
+          const bounds=rankBounds(e.rank||"");
+          if(bounds&&(idx<bounds[0]||idx>bounds[1]))continue;
+          const finish=e.endTime?.slice(0,10);
+          if(!bounds||!e.startDate||!finish||finish<e.startDate){missing++;continue}
+          events.push({start:e.startDate,finish});
+        }
+        const rows=historyRows.filter(r=>r.rank===rank&&r.date<end&&[r.p2,r.p4,r.p6].some(Number.isFinite)).sort((a,b)=>a.date.localeCompare(b.date));
+        const overlap=[];
+        for(const r of rows){
+          const active=events.filter(e=>e.start<=r.date&&r.date<=e.finish);
+          if(active.length)overlap.push({date:r.date,count:active.length,final:active.filter(e=>e.finish===r.date).length});
+        }
+        const byDate=new Map(overlap.map(x=>[x.date,x]));
+        const range=arr=>arr.length?arr[0].date+" 〜 "+arr.at(-1).date:"なし";
+        $("coverage").textContent=rank+"対象 "+events.length+"件 ／ 期間・ランク不明で除外 "+missing+"件。前日までの実績 "+rows.length+"日（"+range(rows)+"）。重なった日 "+overlap.length+"日（"+range(overlap)+"）。";
+        const out=$("studyResults");out.replaceChildren();
+        $("studyDays").textContent=overlap.slice(-28).reverse().map(x=>x.date+"　開催 "+x.count+"件 ／ 最終日 "+x.final+"件").join("\n");
+        if(!overlap.length){
+          out.append(textNode("p","比較できる日がありません。開催期間と対象ランクが分かる公式イベントを取り込み、ボーダー実績を更新してください。"));return;
+        }
+        for(const score of [2,4,6]){
+          const field="p"+score,data=rows.filter(r=>Number.isFinite(r[field]));
+          const samples=[];
+          for(let i=3;i<data.length;i++){
+            const r=data[i],x=byDate.get(r.date);
+            if(!x)continue;
+            const base=forecast81(data.slice(0,i),r.date,field);
+            if(base>0)samples.push({...x,base,actual:r[field],ratio:r[field]/base});
+          }
+          const box=textNode("div","");box.append(textNode("strong","＋"+score+"　比較用の履歴 "+samples.length+"日"));
+          for(const [key,label] of [["count","開催数"],["final","最終日件数"]]){
+            const scores=[];
+            for(let i=14;i<samples.length;i++){
+              const x=samples[i],past=samples.slice(Math.max(0,i-56),i);
+              const cutoff=median(past.map(a=>a[key]));
+              const high=past.filter(a=>a[key]>cutoff),low=past.filter(a=>a[key]<=cutoff);
+              if(Math.min(high.length,low.length)<4)continue;
+              const group=x[key]>cutoff?high:low;
+              const correction=median(group.map(a=>a.ratio))-median(past.map(a=>a.ratio));
+              const test=Math.round(x.base*(1+Math.max(-.2,Math.min(.2,correction))));
+              scores.push([Math.abs(x.base-x.actual),Math.abs(test-x.actual)]);
+            }
+            const recent=scores.slice(-28);
+            let message="検証待ち（比較可能 "+recent.length+"／最低7日）";
+            if(recent.length>=7){
+              const avg=j=>Math.round(recent.reduce((sum,p)=>sum+p[j],0)/recent.length);
+              const a=avg(0),b=avg(1),diff=Math.abs(a-b).toLocaleString("ja-JP");
+              message=recent.length+"日　"+a.toLocaleString("ja-JP")+" → "+b.toLocaleString("ja-JP")+" pt　"+(a===b?"同じ":diff+" pt"+(b<a?" 改善":" 悪化"))+(recent.length<28?"（参考）":"");
+            }
+            box.append(textNode("p",label+"　"+message));
+          }
+          out.append(box);
+        }
+      }
+      $("study").ontoggle=eventStudy;
+      $("studyRank").onchange=eventStudy;
       function historyLabel(){
+        eventStudy();
         const time=localStorage.getItem(syncKey);
         const label=syncState || (time?"取得 "+new Date(Number(time)).toLocaleString("ja-JP"):"同梱データ");
         const status=label+" ／ "+historyRows.length+"件 ／ 最終記録 "+(historyRows.at(-1)?.date||"なし");
@@ -3013,7 +3491,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
         try{
           localStorage.setItem(resetKey,String(Date.now()));
           for(const key of Object.keys(localStorage)){
-            if([officialKey,catalogKey,planKey,dayPlanKey,bookingKey,draftKey].includes(key)||key.startsWith(draftKey+"/"))localStorage.removeItem(key);
+            if([officialKey,catalogKey,planKey,dayPlanKey,bookingKey,draftKey,unknownKey84].includes(key)||key.startsWith(draftKey+"/"))localStorage.removeItem(key);
           }
           clearTimeout(draftTimer); draftTimer=undefined;
           location.reload();
@@ -3101,6 +3579,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
         }
       }
       function refreshMonthView() {
+        render84();
         weekCheck();
         const catalogRows=collectMonthEvents();
         const unknownRanks=catalogRows.filter(({row})=>officialList[row.eventId] && !rankBounds(row.rank||""));
@@ -3569,7 +4048,9 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
       renderBatchFields();
       render();
       refreshCollection(true);
-      $("intake").append($("official-work"));
+      $("legacy84").append($("official-work"));
+      init84();
+      render84();
       
       document.querySelectorAll("#views button").forEach(b=>b.onclick=()=>setView(b.dataset.view));
       $("top-import").onclick=()=>setView("import");
