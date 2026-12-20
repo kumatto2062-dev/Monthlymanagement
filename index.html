@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>IRIAM Event Collector v0.8.5</title>
+    <title>IRIAM Event Collector v0.8.6</title>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js"></script>
     <style>
       * {
@@ -333,11 +333,6 @@ body{background:#f5f3ed;color:#203b34;font-family:system-ui,sans-serif}main{max-
 #month-grid .calendar-week>.rankCell.current{box-shadow:inset 0 0 0 2px #278462}
 #month-grid .rankCell .memo{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #month-grid .calendar-week>time small{display:block;font-size:12px;overflow-wrap:anywhere}
-#planTable{overflow:auto;max-height:68vh;margin-top:12px}
-#planTable table{min-width:950px;width:100%;border-collapse:collapse}
-#planTable td,#planTable th{width:auto;padding:8px;font-size:14px;white-space:nowrap;text-align:left}
-#planTable th{position:sticky;top:0;background:#e6f1eb}
-#planTable td:last-child{white-space:pre-wrap;min-width:140px}
 #editor{width:min(480px,95vw);max-height:94dvh;border:none;color:#183b32;border-radius:18px;padding:20px}
 #editor::backdrop{background:#112d2880}
 #editor .flex{justify-content:space-between;align-items:center}
@@ -394,10 +389,73 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
 #weekFlag{color:#155740}#weekFlag.due{color:#904117}
 #weekItems{max-height:200px;overflow:auto;line-height:1.9;overflow-wrap:anywhere}
 #revisedPlans>div{background:#fff4da;padding:10px;margin-top:8px;border-radius:6px}
-</style><style>#forecast div{line-height:1.7;border-left:4px solid #1766ab;padding-left:12px}#forecast div:nth-child(2){border-color:#ad5400}#forecast div:nth-child(3){border-color:#bc164b}#editor details{font-size:13px}</style><style>#study{padding:12px;background:#f2f7f6;border-radius:10px;margin:10px 0;font-size:14px;line-height:1.65}#study summary{cursor:pointer;font-weight:bold}#study details,#study label{display:block;margin-top:10px}#studyResults>div{background:white;padding:10px;border-radius:8px;margin:6px 0}#study p{margin:6px 0}#studyDays{white-space:pre-line;max-height:220px;overflow:auto}</style></head>
+</style><style>#forecast div{line-height:1.7;border-left:4px solid #1766ab;padding-left:12px}#forecast div:nth-child(2){border-color:#ad5400}#forecast div:nth-child(3){border-color:#bc164b}#editor details{font-size:13px}</style><style>#study{padding:12px;background:#f2f7f6;border-radius:10px;margin:10px 0;font-size:14px;line-height:1.65}#study summary{cursor:pointer;font-weight:bold}#study details,#study label{display:block;margin-top:10px}#studyResults>div{background:white;padding:10px;border-radius:8px;margin:6px 0}#study p{margin:6px 0}#studyDays{white-space:pre-line;max-height:220px;overflow:auto}</style><style id="rankListCSS86">
+#planTable{margin:18px 0}
+#rankShareDialog{width:min(760px,calc(100vw - 20px));max-height:91dvh;padding:0;border:1px solid #c8d8d0;border-radius:18px;color:#173732}
+#rankShareDialog::backdrop{background:#172c29a6}
+.rank-share-toolbar{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:12px 16px;background:#fff;border-bottom:1px solid #dce5df}
+.rank-share-body{padding:14px}
+.rank-sheet,.rank-sheet *{box-sizing:border-box}
+.rank-sheet{--ink:#18332d;--muted:#506660;--line:#d4e2db;color:var(--ink);font-family:system-ui,"Noto Sans JP",sans-serif;font-size:15px;line-height:1.5}
+.rank-sheet .rank-hero{padding:18px clamp(12px,3vw,26px);border:1px solid #c9e0d5;background:#e8f3ec;border-radius:16px;margin-bottom:12px}
+.rank-sheet .rank-kicker{font-size:.78rem;font-weight:800;letter-spacing:.12em;margin:0;color:#355c50}
+.rank-sheet .rank-month{font-size:clamp(1.55rem,5vw,2.25rem);line-height:1.25;margin:.12em 0;color:var(--ink)}
+.rank-sheet .rank-intro{font-size:.85rem;margin:.55em 0 0;color:var(--muted)}
+.rank-sheet .rank-totals{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:0;margin:0 0 17px}
+.rank-sheet .rank-total{border:1px solid var(--tone-border);border-radius:10px;background:var(--tone-bg);color:var(--tone-text);padding:7px 10px}
+.rank-sheet .rank-total b,.rank-sheet .rank-total span{display:block}
+.rank-sheet .rank-total b{font-weight:800;font-size:1.05rem}
+.rank-sheet .rank-total span{font-size:.82rem}
+.rank-sheet .rank-week{margin:0 0 15px;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
+.rank-sheet .rank-week h3{margin:0;padding:8px 13px;background:#f2f6f3;border-bottom:1px solid var(--line);font-size:.92rem;color:#36554c}
+.rank-sheet .rank-days{list-style:none;padding:0;margin:0}
+.rank-sheet .rank-day{border-inline-start:4px solid var(--tone-border,#e1e8e4)}
+.rank-sheet .rank-day+.rank-day{border-top:1px solid #e3ebe6}
+.rank-sheet .rank-row{min-width:0;display:grid;grid-template-columns:6.4rem minmax(6.7rem,auto) minmax(0,1fr);align-items:center;gap:8px 13px;padding:9px 12px}
+.rank-sheet .rank-date{display:flex;align-items:center;gap:7px;white-space:nowrap;font-size:1.12rem;font-weight:800;font-variant-numeric:tabular-nums}
+.rank-sheet .rank-dow{min-width:1.9em;padding:.12em .22em;border-radius:6px;text-align:center;font-size:.82em;background:#eef1ef;color:#456056}
+.rank-sheet .rank-dow[data-weekday="6"]{background:#e0eeff;color:#154b88}
+.rank-sheet .rank-dow[data-weekday="0"]{background:#ffe8ea;color:#922b43}
+.rank-sheet .rank-dow[data-weekday="1"]{background:#ffedd5;color:#7c3609}
+.rank-sheet .rank-day[data-weekday="6"]{background:#f7faff}
+.rank-sheet .rank-day[data-weekday="0"]{background:#fff8f9}
+.rank-sheet .rank-day[data-weekday="1"]{background:#fffaf3}
+.rank-sheet .rank-day[aria-current="date"]{box-shadow:inset 0 0 0 2px #267557}
+.rank-sheet .rank-today{font-size:.69rem;font-weight:800;color:#236249}
+.rank-sheet .rank-pill{justify-self:start;white-space:nowrap;padding:.22em .65em;border:1px solid var(--tone-border);border-radius:999px;background:var(--tone-bg);color:var(--tone-text);font-size:1rem;font-weight:800}
+.rank-sheet .rank-note{margin:0;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap;color:#3e534d;font-size:.88rem}
+.rank-sheet [data-goal]{--tone-bg:#edf1ee;--tone-text:#495e54;--tone-border:#d9e3dd}
+.rank-sheet [data-goal="2"]{--tone-bg:#daf1ed;--tone-text:#10594e;--tone-border:#8acabb}
+.rank-sheet [data-goal="4"]{--tone-bg:#dfeaff;--tone-text:#184581;--tone-border:#99baf4}
+.rank-sheet [data-goal="6"]{--tone-bg:#ffe6be;--tone-text:#733807;--tone-border:#e7b767}
+.rank-sheet [data-goal="skip"]{--tone-bg:#ebdff9;--tone-text:#582986;--tone-border:#c3a6e2}
+.rank-sheet .rank-day .rank-tools{display:flex;align-items:start;gap:8px;padding:0 12px 7px;min-width:0}
+.rank-sheet .rank-tools button{flex:none;background:none;border:1px solid #a4bdb0;color:#305b4b;border-radius:6px;margin:0;padding:4px 10px;font-size:.78rem}
+.rank-sheet .rank-tools details{min-width:0;color:var(--muted);font-size:.86rem}
+.rank-sheet .rank-tools summary{padding:3px 2px;cursor:pointer;font-weight:600}
+.rank-sheet .rank-metrics{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;margin:6px 0}
+.rank-sheet .rank-metrics dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.rank-sheet .rank-empty{margin:16px 0;padding:12px;border:1px dashed var(--line);border-radius:10px}
+.rank-sheet :focus-visible{outline:3px solid #135a87;outline-offset:2px}
+@media(max-width:460px){
+ .rank-sheet .rank-row{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:8px}
+ .rank-sheet .rank-note{grid-column:1/-1}
+ .rank-sheet .rank-totals{gap:4px}
+ .rank-sheet .rank-total{padding:5px 4px;text-align:center}
+ .rank-sheet .rank-total b{font-size:.86rem;white-space:nowrap}
+ .rank-sheet .rank-pill{font-size:.92rem}
+ .rank-sheet .rank-week h3{padding-inline:8px}
+}
+@media print{
+ .rank-sheet{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ .rank-sheet .rank-day,.rank-sheet .rank-totals{break-inside:avoid}
+ .rank-sheet .rank-week h3{break-after:avoid}
+}
+</style>
+</head>
   <body>
     <main>
-      <header class="mast"><div><h1>IRIAM イベント手帳</h1><small>Event Collector · v0.8.5　管理用</small></div><button id="top-import">イベントを取り込む</button></header>
+      <header class="mast"><div><h1>IRIAM イベント手帳</h1><small>Event Collector · v0.8.6　管理用</small></div><button id="top-import">イベントを取り込む</button></header>
 <section id="cloudPanel">
  <div class="flex"><strong>端末間の同期</strong><span id="syncLabel" role="status">端末保存</span><button id="signOut06" hidden>ログアウト</button></div>
  <div class="flex"><span id="ruleResult" role="status">未ログイン ／ 端末に保存</span><button id="checkRules" class="secondary" title="保存済みデータがある場合は、同じ内容を再保存して権限を確認します">ルールを確認</button></div>
@@ -681,6 +739,10 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
   <button data-mode="calendar">管理用</button><button data-mode="public">公開用</button><button data-mode="table">計画一覧</button><button data-mode="list">参加イベントを選ぶ</button>
  </div>
  <div class="flex period"><button id="beforeMonth" aria-label="前月">‹</button><input type="month" id="view-month" aria-label="表示月" min="2000-01" max="2100-12"><button id="afterMonth" aria-label="翌月">›</button><button id="shareMonth" hidden>公開用HTMLを保存</button></div>
+ <div class="flex" id="rankShareBar86" hidden>
+  <button type="button" id="previewRank86">共有プレビュー</button><button type="button" id="exportRank86">共有用HTMLを保存</button>
+ </div>
+ <div id="planTable" hidden></div>
  <div id="manager">
   <div id="rankStats"></div>
 <details id="study"><summary>イベントとボーダーの関係を検証</summary>
@@ -702,7 +764,10 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
   </details>
   <div id="warning" role="status"></div>
  </div>
- <div id="planTable" hidden></div>
+ <dialog id="rankShareDialog" aria-label="ランク計画一覧の共有プレビュー">
+  <div class="rank-share-toolbar"><button type="button" id="closeRank86">閉じる</button><button type="button" id="exportRankPreview86">共有用HTMLを保存</button></div>
+  <div id="rankShareBody86" class="rank-share-body"></div>
+ </dialog>
 </div>
 <dialog id="editor">
  <form id="editDay">
@@ -3618,9 +3683,105 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
         button.title=date+"　計画 "+displayScore(day.plan)+"　実績 "+(entry.actual==null?"未入力":displayScore(entry.actual))+"　"+(entry.note||"");
         button.onclick=()=>editRank(date);return button;
       }
+      const shareGoals86=[[2,"＋2狙い"],[4,"＋4狙い"],[6,"＋6狙い"],["スキパ","スキパ"]];
+      const goalKey86=value=>value==="スキパ"?"skip":String(value??"none");
+      const goalLabel86=value=>shareGoals86.find(([key])=>key===value)?.[1] ??
+        (value==null?"未設定":value===0?"＋0予定":"＋1予定");
+      const md86=date=>Number(date.slice(5,7))+"/"+Number(date.slice(8,10));
+      function appendRankDetails86(li,record,date){
+        if(!record)return;
+        const tools=textNode("div","","rank-tools");
+        const edit=textNode("button","編集");
+        edit.type="button";
+        edit.setAttribute("aria-label",md86(date)+"のランク計画を編集");
+        edit.onclick=()=>editRank(date);
+        const details=document.createElement("details");
+        details.append(textNode("summary","管理詳細"+(record.entry.actual!=null?"（実績あり）":"")));
+        const list=textNode("dl","","rank-metrics"),rank=record.before.rank;
+        for(const [label,value] of [
+          ["ランク",rank],["計画",record.entry.plan==null?displayScore(record.plan)+"（既定）":displayScore(record.plan)],
+          ["実績",record.entry.actual==null?"未入力":displayScore(record.entry.actual)],
+          ["合計",record.sum],["残り日数",record.before.left],["キープまで",Math.max(0,12-record.sum)],
+          ["アップまで",rank==="S3"?"—":Math.max(0,18-record.sum)],
+          ["判定",record.shortage?"スキパ不足":record.result+(record.next.rank!==rank?" "+record.next.rank:"")||"—"],
+          ["スキパ残",record.pass+"枚"],
+          ["ボーダー",[2,4,6].includes(record.score)?prediction(date,rank,record.score):"—"],
+          ["管理用備考",record.entry.note||"—"]
+        ])list.append(textNode("dt",label),textNode("dd",value));
+        details.append(list);tools.append(edit,details);li.append(tools);
+      }
+      function rankMonth86(month,first,last,shared){
+        const wrap=textNode("div","","rank-sheet");
+        const hero=textNode("div","","rank-hero"),heading=textNode("h2",month.replace("-","年")+"月","rank-month");
+        hero.append(textNode("p","ランク計画一覧","rank-kicker"),heading,
+          textNode("p",shared?"予定のみ掲載。実績は含みません。":"土・日・月は曜日を色分け。実績・スキパ残数・備考は「管理詳細」で確認できます。","rank-intro"));
+        wrap.append(hero);
+        const entries=[];
+        for(let date=first;date<=last;date=shiftDate(date,1)){
+          if(date>=planner.base.date)entries.push([date,planner.entries[date]?.plan,planner.entries[date]?.publicNote]);
+        }
+        const totals=textNode("ul","","rank-totals");
+        totals.setAttribute("aria-label","月間の目標日数");
+        for(const [key,label] of shareGoals86){
+          const total=textNode("li","","rank-total");
+          total.dataset.goal=goalKey86(key);
+          total.append(textNode("b",label),textNode("span",entries.filter(([,goal])=>goal===key).length+"日"));
+          totals.append(total);
+        }
+        wrap.append(totals);
+        if(!entries.length){wrap.append(textNode("p","この月に表示できる計画はありません。","rank-empty"));return wrap;}
+        let week="",group,dayList;
+        for(const [date,goal,note] of entries){
+          const start=weekStart(date);
+          if(start!==week){
+            week=start;
+            const from=[first,start,planner.base.date].sort().at(-1),to=[last,shiftDate(start,6)].sort()[0];
+            group=textNode("div","","rank-week");
+            group.append(textNode("h3",md86(from)+(from===to?"":" 〜 "+md86(to))));
+            dayList=textNode("ul","","rank-days");
+            group.append(dayList);wrap.append(group);
+          }
+          const dow=weekDay(date),today=!shared&&date===todayJST();
+          const li=textNode("li","","rank-day"),row=textNode("div","","rank-row");
+          li.dataset.weekday=dow;li.dataset.goal=goalKey86(goal);
+          if(today)li.setAttribute("aria-current","date");
+          const time=textNode("time",md86(date),"rank-date");
+          time.dateTime=date;
+          const badge=textNode("span",weekdays[dow],"rank-dow");
+          badge.dataset.weekday=dow;badge.setAttribute("aria-label",weekdays[dow]+"曜日");
+          time.append(badge);
+          if(today)time.append(textNode("span","今日","rank-today"));
+          const target=textNode("span",goalLabel86(goal),"rank-pill");
+          row.append(time,target);
+          if(note)row.append(textNode("p",note,"rank-note"));
+          li.append(row);
+          if(!shared)appendRankDetails86(li,timeline.get(date),date);
+          dayList.append(li);
+        }
+        return wrap;
+      }
+      function getRankShare86(){
+        const month=activeMonth,first=month+"-01";
+        const last=new Date(Date.UTC(+month.slice(0,4),+month.slice(5,7),0)).toISOString().slice(0,10);
+        return {month,sheet:rankMonth86(month,first,last,true)};
+      }
+      $("previewRank86").onclick=()=>{
+        $("rankShareBody86").replaceChildren(getRankShare86().sheet);
+        $("rankShareDialog").showModal();
+      };
+      $("closeRank86").onclick=()=>$("rankShareDialog").close();
+      function saveRankShare86(){
+        const {month,sheet}=getRankShare86(),style=$("rankListCSS86").textContent;
+        const html='<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+
+          month+' ランク計画一覧</title><style>body{background:#f3f7f4;margin:0}.rank-export{max-width:760px;margin:auto;padding:clamp(10px,3vw,24px)}@media print{body{background:#fff}.rank-export{max-width:none;padding:0}}'+
+          style+'</style></head><body><main class="rank-export">'+sheet.outerHTML+'</main></body></html>';
+        const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));
+        a.download=month+"-rank-plan.html";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+      }
+      $("exportRank86").onclick=$("exportRankPreview86").onclick=saveRankShare86;
       function drawManagement(mode,first,last){
         const manage=mode==="calendar"||mode==="table";
-        $("manager").hidden=!manage;$("planTable").hidden=mode!=="table";$("shareMonth").hidden=mode!=="public";
+        $("manager").hidden=!manage;$("planTable").hidden=mode!=="table";$("shareMonth").hidden=mode!=="public";$("rankShareBar86").hidden=mode!=="table";
         $("planTable").replaceChildren();$("rankStats").replaceChildren();$("warning").replaceChildren();
         if(manage || mode==="public")calculate(shiftDate(last,6));
         if(!manage)return;
@@ -3639,16 +3800,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
           $("warning").append("スキパ不足のため以降の計算を保留中です。 ",fix);
         }else if(last<planner.base.date)$("warning").textContent="計算開始日 "+planner.base.date+" より前です。";
         if(mode!=="table")return;
-        const table=document.createElement("table"),head=table.createTHead().insertRow();
-        for(const h of ["日付","ランク","計画","実績","合計","残日","維持まで","昇格まで","判定","スキパ残","ボーダー","備考"])head.append(textNode("th",h));
-        const body=table.createTBody();
-        for(const d of dates){
-          const row=body.insertRow(),edit=textNode("button",d.date.slice(5)+" "+weekdays[weekDay(d.date)]);
-          edit.onclick=()=>editRank(d.date);row.insertCell().append(edit);
-          const rank=d.before.rank;
-          for(const val of [rank,displayScore(d.plan),d.entry.actual==null?"—":displayScore(d.entry.actual),d.sum,d.before.left,Math.max(0,12-d.sum),rank==="S3"?"—":Math.max(0,18-d.sum),d.shortage?"不足":d.result+" "+(d.next.rank!==rank?d.next.rank:""),d.pass,[2,4,6].includes(d.score)?prediction(d.date,rank,d.score):"—",d.entry.note||""])row.insertCell().textContent=val;
-        }
-        $("planTable").append(table);
+        $("planTable").append(rankMonth86(activeMonth,first,last,false));
       }
       $("shareMonth").onclick=()=>{
         const grid=$("month-grid").cloneNode(true);
@@ -3777,7 +3929,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
       }
       function weekCheck(){
         const panel=$("weekCheck");
-        panel.hidden=$("schedule-mode").value==="public";
+        panel.hidden=["public","table"].includes($("schedule-mode").value);
         if(panel.hidden)return;
         const events=Object.values(officialList);
         const latest=events.reduce((time,e)=>Math.max(time,e.receivedAt||0),0);
@@ -3843,7 +3995,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
 
         document.querySelectorAll("[data-mode]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.mode===mode)));
         const list=bookings();
-        $("plan-help").textContent=mode==="calendar"?"日付を押して編集。緑は計画、青は実績、Pはスキパ残数です。":mode==="table"?"日付を押して計画・実績・備考を編集できます。":calendar?"日別ランク・スコア（実績優先）、キープ・アップ・ダウン、参加イベント、公開用のひとことを掲載します。共有には「公開用HTMLを保存」を使ってください。":"開始日と終了日が両方同じイベントは、いずれか1件を選んでください。";
+        $("plan-help").textContent=mode==="calendar"?"日付を押して編集。緑は計画、青は実績、Pはスキパ残数です。":mode==="table"?"共有用HTMLには計画と公開用のひとことだけが含まれます。":calendar?"日別ランク・スコア（実績優先）、キープ・アップ・ダウン、参加イベント、公開用のひとことを掲載します。共有には「公開用HTMLを保存」を使ってください。":"開始日と終了日が両方同じイベントは、いずれか1件を選んでください。";
         $("month-board").hidden=!calendar;$("week-label").hidden=calendar;
         if(calendar)drawCalendar(first,last,events,list);
         if(mode==="table" || mode==="public"){
