@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>IRIAM Event Collector v0.8.4</title>
+    <title>IRIAM Event Collector v0.8.5</title>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js"></script>
     <style>
       * {
@@ -259,7 +259,50 @@
         #month-grid button[aria-pressed=true]{outline:2px solid #065877;outline-offset:-2px;background:#d0ebf4}
         #month-grid .preview-name{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
         @media(max-width:700px){#month-grid button{min-height:48px;padding:3px}#month-grid small{font-size:10px}#month-grid .preview-name{display:none}}
-        #plan-board[hidden]{display:none}#plan-board{display:grid;gap:14px}.plan-week{border:1px solid #c6d7cf;border-radius:12px;padding:12px;background:white}.plan-week h4{margin:0 0 9px}.plan-days,.bar-track{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}.plan-days{font-size:.85rem;border-bottom:1px solid #c6d7cf;padding-bottom:5px}.bar-track{background:repeating-linear-gradient(to right,#dae6df 0 1px,transparent 1px calc(100% / 7));height:13px}.bar-track span{background:#286753;border-radius:6px}.plan-entry{margin:10px 0 0;overflow-wrap:anywhere}.plan-entry small{margin-right:8px;color:#345c4a}.plan-week p{margin:8px 0}.day-choices{display:flex;gap:5px;flex-wrap:wrap}.day-choices button[aria-pressed=true]{background:#224d40;color:white}.day-choices button[aria-pressed=false]{background:#e9f2ec;color:#244c40}.day-choices button:disabled{color:#605f5f;background:#eee}#month-grid .week-booking{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:#edf5ef;border-radius:4px;padding-bottom:4px}#month-grid .week-booking button{grid-column:1/-1;min-height:0;background:transparent;border:0;color:#194f3b;font-size:14px;font-weight:650;padding:4px 8px;overflow-wrap:anywhere}#month-grid .week-booking span{height:9px;background:#287251;border-radius:6px}#month-grid .calendar-week>time{text-align:center;padding:6px 0;border-top:1px solid #cad7cf;font-variant-numeric:tabular-nums}</style>
+        #plan-board[hidden]{display:none}#plan-board{display:grid;gap:14px}.plan-week{border:1px solid #c6d7cf;border-radius:12px;padding:12px;background:white}.plan-week h4{margin:0 0 9px}.plan-days,.bar-track{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}.plan-days{font-size:.85rem;border-bottom:1px solid #c6d7cf;padding-bottom:5px}.bar-track{background:repeating-linear-gradient(to right,#dae6df 0 1px,transparent 1px calc(100% / 7));height:13px}.bar-track span{background:#286753;border-radius:6px}.plan-entry{margin:10px 0 0;overflow-wrap:anywhere}.plan-entry small{margin-right:8px;color:#345c4a}.plan-week p{margin:8px 0}.day-choices{display:flex;gap:5px;flex-wrap:wrap}.day-choices button[aria-pressed=true]{background:#224d40;color:white}.day-choices button[aria-pressed=false]{background:#e9f2ec;color:#244c40}.day-choices button:disabled{color:#605f5f;background:#eee}#month-grid .week-booking{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:#edf5ef;border-radius:4px;padding-bottom:4px}#month-grid .week-booking button{grid-column:1/-1;min-height:0;background:transparent;border:0;color:#194f3b;font-size:14px;font-weight:650;padding:4px 8px;overflow-wrap:anywhere}#month-grid .week-booking span{height:9px;background:#287251;border-radius:6px}#month-grid .calendar-week>time{text-align:center;padding:6px 0;border-top:1px solid #cad7cf;font-variant-numeric:tabular-nums}main[data-current-view="import"] #cloudPanel,
+main[data-current-view="import"] #receipt,
+main[data-current-view="import"] #views + details{display:none!important}
+#intake{scroll-margin-top:8px}
+#intake{--ink85:#17352e;--accent85:#216453;--line85:#cfdfd7;--soft85:#f1f7f3;color:var(--ink85);max-width:960px;margin-inline:auto;overflow-wrap:anywhere}
+#intake [hidden]{display:none!important}
+#intake .import85-heading,#intake .import85-workhead{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px}
+#intake .import85-heading h2{font-size:clamp(1.35rem,4vw,1.95rem);margin:.2rem 0}
+#intake .import85-heading p,#intake .import85-work p{margin:.35rem 0 .7rem;color:#456158;line-height:1.55}
+#intake .import85-kicker{font-size:.68rem;letter-spacing:.13em;font-weight:750;margin:0!important}
+#intake .import85-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+#intake .import85-choices button{min-width:0;display:flex;align-items:center;text-align:left;gap:11px;padding:14px 12px;background:white;color:var(--ink85);border:1px solid var(--line85);border-radius:12px}
+#intake .import85-choices button[aria-pressed=true]{background:var(--soft85);border-color:var(--accent85);box-shadow:inset 0 0 0 1px var(--accent85)}
+#intake .import85-choices strong,#intake .import85-choices small{display:block}
+#intake .import85-choices strong{font-size:1rem;line-height:1.35}
+#intake .import85-choices small{font-size:.77rem;color:#456158;margin-top:.2rem}
+#intake .import85-num{display:grid;place-content:center;flex:0 0 2rem;height:2rem;border-radius:9px;background:#e5f1ea;font-weight:750;font-size:.78rem}
+#intake .import85-work{padding:clamp(11px,2.5vw,20px);border:1px solid var(--line85);border-radius:12px}
+#intake .import85-work h3{margin:0;font-size:1.06rem}
+#intake .import85-drop{padding:13px;background:var(--soft85);border:1px dashed #679782;border-radius:10px;gap:4px}
+#intake .import85-drop span,#intake .import85-minor{font-size:.83rem;color:#456158}
+#intake textarea{width:100%;min-width:0;resize:vertical}
+#intake .import85-minor,#intake .import85-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:.65rem 0}
+#intake .import85-outline,#intake .import85-text-button{display:inline-flex;align-items:center;color:var(--ink85);background:#fff;border:1px solid #9fbaae;font-weight:650;border-radius:7px;padding:8px;cursor:pointer}
+#intake input:focus-visible+span,#intake button:focus-visible,#intake textarea:focus-visible,#intake summary:focus-visible,#intake label:has(+input:focus-visible){outline:2px solid var(--accent85);outline-offset:3px}
+#intake .import85-visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+#intake #thumb-box85{display:flex;align-items:center;gap:10px;margin:10px 0}
+#intake #thumb85{max-width:85px;max-height:90px;object-fit:contain;border:1px solid var(--line85);border-radius:5px}
+#intake .import85-steps{padding-inline-start:1.35rem;margin:.55rem 0}
+#intake .import85-steps>li{padding:9px 0 12px;border-bottom:1px solid #e5ede8}
+#intake .import85-steps>li:last-child{border:0}
+#intake .import85-results:empty{display:none}
+#intake #review85{background:#f6f9f7;padding:10px;border-radius:9px;border:1px solid var(--line85)}
+#intake #list84{padding-inline-start:20px}
+#intake input[type=file]{max-width:100%}
+@media(max-width:560px){
+ #intake .import85-choices{grid-template-columns:1fr;gap:6px;margin:12px 0}
+ #intake .import85-choices button{padding:9px}
+ #intake .import85-heading label{display:flex;align-items:center;gap:6px}
+ #intake .import85-workhead{align-items:center}
+}
+#intake #paste85{min-height:48px;height:48px;resize:none}
+#intake .import85-minor a{color:#216453;text-underline-offset:2px}
+</style>
   <style>
 body{background:#f5f3ed;color:#203b34;font-family:system-ui,sans-serif}main{max-width:1100px}
 .mast{background:#19473d;color:#fff;border-radius:16px;padding:22px 26px;display:flex;align-items:center;justify-content:space-between;gap:12px}.mast h1{font-size:clamp(21px,4vw,32px)}.mast small{color:#c6ddd4}.mast button{background:#f7e3ab;color:#25392c;font-weight:700}
@@ -354,7 +397,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
 </style><style>#forecast div{line-height:1.7;border-left:4px solid #1766ab;padding-left:12px}#forecast div:nth-child(2){border-color:#ad5400}#forecast div:nth-child(3){border-color:#bc164b}#editor details{font-size:13px}</style><style>#study{padding:12px;background:#f2f7f6;border-radius:10px;margin:10px 0;font-size:14px;line-height:1.65}#study summary{cursor:pointer;font-weight:bold}#study details,#study label{display:block;margin-top:10px}#studyResults>div{background:white;padding:10px;border-radius:8px;margin:6px 0}#study p{margin:6px 0}#studyDays{white-space:pre-line;max-height:220px;overflow:auto}</style></head>
   <body>
     <main>
-      <header class="mast"><div><h1>IRIAM イベント手帳</h1><small>Event Collector · v0.8.4　管理用</small></div><button id="top-import">イベントを取り込む</button></header>
+      <header class="mast"><div><h1>IRIAM イベント手帳</h1><small>Event Collector · v0.8.5　管理用</small></div><button id="top-import">イベントを取り込む</button></header>
 <section id="cloudPanel">
  <div class="flex"><strong>端末間の同期</strong><span id="syncLabel" role="status">端末保存</span><button id="signOut06" hidden>ログアウト</button></div>
  <div class="flex"><span id="ruleResult" role="status">未ログイン ／ 端末に保存</span><button id="checkRules" class="secondary" title="保存済みデータがある場合は、同じ内容を再保存して権限を確認します">ルールを確認</button></div>
@@ -378,37 +421,85 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
 </section>
       <nav id="views" aria-label="表示切替"><button data-view="calendar">月間カレンダー</button><button data-view="import">取り込み</button><button data-view="tools">OCR・編集</button></nav><details><summary>データ管理</summary><p>このブラウザの全月・全ランクの公式イベント、OCR編集データ、照合リスト、自分の予定を削除します。</p><button type="button" id="reset-data">イベントと参加予定を削除</button></details>
       <p id="receipt" role="status">S1〜S3のイベントを取り込むと、ここに受信結果が表示されます。</p>
-      <section id="intake"><h2>イベントを取り込む</h2><div id="month84-panel">
-  <h3>月間照合</h3>
-  <p>保存したカレンダー画像を読み取り、公式一覧と突き合わせます。照合だけでは公式データを保存しません。</p>
-  <div class="flex">
-    <label>集計する月 <input id="month84" type="month" min="2000-01" max="2100-12"></label>
-    <label>集計範囲 <select id="range84"><option value="s">S1〜S3対象</option><option value="all">全ランク</option></select></label>
+      <section id="intake" aria-labelledby="intake85-title">
+  <div class="import85-heading">
+    <div><p class="import85-kicker">IRIAM EVENT COLLECTOR</p><h2 id="intake85-title">イベントを取り込む</h2><p>今やりたい作業を選んでください。</p></div>
+    <label for="month84">対象月 <input id="month84" type="month" min="2000-01" max="2100-12"></label>
   </div>
-  <details open>
-    <summary>1. 保存したカレンダー画像をまとめてOCR</summary>
-    <p>必要な区分だけ選択できます。以前の下書きを置き換えるときは、実行時に確認します。</p>
-    <label>ファイルをまとめて選ぶ <input id="multi84" type="file" multiple accept="image/*,.jxl"></label>
-    <p id="multi84-status" role="status">公式ファイル名（例: 13-15.png）ならランク区分を自動で割り当てます。名前が異なる場合は下で区分を指定してください。</p>
-    <details><summary>区分を手動で指定</summary><div class="flex" id="files84"></div></details>
-    <button id="run84" type="button">選んだ画像をOCR</button>
-    <ul id="results84" aria-live="polite"></ul>
+  <div class="import85-choices" aria-label="取り込み方法">
+    <button id="choice-image85" type="button" aria-pressed="true" aria-controls="image85">
+      <span class="import85-num">01</span><span><strong>画像を貼ってOCR</strong><small>カレンダー画像から月間予定を読み取る</small></span>
+    </button>
+    <button id="choice-official85" type="button" aria-pressed="false" aria-controls="official85">
+      <span class="import85-num">02</span><span><strong>公式イベント情報を取り込む</strong><small>公式の名前・開催日時を照合する</small></span>
+    </button>
+  </div>
+  <div id="image85" class="import85-work" aria-labelledby="image85-title">
+    <div class="import85-workhead"><h3 id="image85-title">カレンダー画像を読み取る</h3><label for="group85">ランク区分 <select id="group85"></select></label></div>
+    <p>公式カレンダーで「画像をコピー」を選び、ここに貼り付けてください。</p>
+    <label class="import85-drop" for="paste85">
+      <strong>ここに画像を貼り付け</strong>
+      <span>Windows: Ctrl + V ／ Mac: ⌘ + V</span>
+      <textarea id="paste85" rows="1" placeholder="この欄をクリックして貼り付け" aria-label="カレンダー画像の貼り付け欄"></textarea>
+    </label>
+    <div class="import85-minor">
+      <button id="clipboard85" class="import85-outline" type="button">クリップボードから貼り付け</button>
+      <label for="local-image85" class="import85-text-button">画像ファイルを選ぶ</label>
+      <input id="local-image85" type="file" accept="image/*,.jxl" class="import85-visually-hidden">
+      <a href="https://www.iriam.app/eventportal/events/browse" rel="noopener noreferrer" target="_blank">公式カレンダーを開く ↗</a>
+    </div>
+    <figure id="thumb-box85" hidden><img id="thumb85" alt="取り込む画像のプレビュー"><figcaption id="file-name85"></figcaption></figure>
+    <p id="image-status85" role="status">画像を貼り付けるとOCRを開始できます。</p>
+    <div class="import85-actions">
+      <button id="scan85" type="button" disabled>OCRを開始</button>
+      <button id="review-image85" class="import85-outline" type="button" hidden>読み取り結果を見る</button>
+    </div>
+    <ul id="results85" class="import85-results" aria-live="polite"></ul>
+    <details id="multi-options85"><summary>複数のランク画像をまとめて読み取る</summary>
+      <label>画像をまとめて選ぶ <input id="multi84" type="file" multiple accept="image/*,.jxl"></label>
+      <p id="multi84-status" role="status">公式ファイル名（例: 13-15.png）は区分を自動で割り当てます。</p>
+      <details><summary>区分を手動で指定</summary><div class="flex" id="files84"></div></details>
+      <button id="run84" type="button">選んだ画像をOCR</button><ul id="results84" aria-live="polite"></ul>
+    </details>
+  </div>
+  <div id="official85" class="import85-work" aria-labelledby="official85-title" hidden>
+    <h3 id="official85-title">公式イベント情報を取り込む</h3>
+    <ol class="import85-steps">
+      <li><strong>公式一覧を開く</strong>
+        <p>既に受信JSONがあれば、この手順はスキップできます。</p>
+        <button id="open-official85" type="button">公式イベント一覧を開く（S1〜S3） ↗</button>
+        <details id="setup85"><summary>初回のみ：受け取りの準備</summary><p>PCでは下のリンクをブックマークバーに登録します。公式一覧を開き、対象のイベントが表示された状態で、そのブックマークを押してください。</p><div id="bookmark85"></div></details>
+      </li>
+      <li><strong>受け取ったデータを照合する</strong>
+        <p>直接受信できた場合はここに表示します。受信用のJSONがある場合は次から選んでください。</p>
+        <div class="import85-minor">
+          <label for="file84" class="import85-text-button">受信JSONファイルを選ぶ</label>
+          <input id="file84" type="file" accept=".json,application/json" class="import85-visually-hidden">
+        </div>
+        <details id="paste-json85"><summary>コピーした公式データを貼り付ける</summary>
+          <label for="text84">受信JSON <textarea id="text84" rows="3" placeholder="受信JSONをここに貼り付け"></textarea></label>
+          <button id="load84" type="button">公式一覧を照合</button>
+        </details>
+        <p id="official84-status" role="status">まだ新しいデータは受け取っていません。</p>
+      </li>
+      <li id="save-step85" hidden><strong>差分を確認して登録する</strong>
+        <div class="import85-actions">
+          <button id="review-official85" class="import85-outline" type="button">差分を確認する</button>
+          <button id="commit84" type="button" disabled>公式イベントを登録</button>
+        </div>
+      </li>
+    </ol>
+    <details class="import85-advanced"><summary>従来の取り込み設定（上級者向け）</summary><div id="legacy84"></div></details>
+  </div>
+  <details id="review85">
+    <summary>取り込み結果・月間照合</summary>
+    <p id="summary84" role="status"></p><p id="coverage84"></p>
+    <div class="flex">
+      <label>集計範囲 <select id="range84"><option value="s">S1〜S3対象</option><option value="all">全ランク</option></select></label>
+      <label>表示 <select id="filter84"><option value="changes">差分・未確認のみ</option><option value="all">全件</option></select></label>
+    </div>
+    <ul id="list84"></ul>
   </details>
-  <details open>
-    <summary>2. 公式一覧のJSONを照合する</summary>
-    <p>取得済みの受信JSONを選ぶか貼り付けてください。既に手帳に登録した公式情報も自動で使います。</p>
-    <label>公式一覧JSON <input id="file84" type="file" accept=".json,application/json"></label>
-    <label>コピーした公式一覧JSON <textarea id="text84" rows="2" placeholder="受信JSONを貼り付け"></textarea></label>
-    <div class="flex"><button id="load84" type="button">公式一覧を照合（保存しない）</button>
-    <button id="commit84" type="button" disabled>確認した公式一覧を登録</button></div>
-    <p id="official84-status" role="status"></p>
-  </details>
-  <h4>3. 結果と差分</h4>
-  <p id="summary84" role="status"></p><p id="coverage84"></p>
-  <div class="flex"><label>表示 <select id="filter84"><option value="changes">差分・未確認のみ</option><option value="all">全件</option></select></label></div>
-  <ul id="list84"></ul>
-  <details><summary>従来の公式一覧取り込み（すぐ登録）</summary><div id="legacy84"></div></details>
-</div>
 </section>
       <section><details class="step" open><summary>1. 画像を取り込む</summary>
         <div class="flex">
@@ -2067,8 +2158,12 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
         if(e.origin!=="https://www.iriam.app" || !["official","calendar"].includes(kind) || !e.source || e.source!==peers[kind] || typeof nonce!=="string")return;
         if(phase==="hello")e.source.postMessage({phase:"ready",nonce},e.origin);
         if(phase==="data"){
-          try{await receive[kind](payload);goStep(kind==="official"?4:0);e.source.postMessage({phase:"saved",nonce},e.origin);}
-          catch(error){$(kind==="official"?"official-status":"portal-status").textContent="受信できませんでした。"+error.message;}
+          try{
+            if(kind==="official"&&e.source===previewPeer85)officialPreview85(payload);
+            else{await receive[kind](payload);goStep(kind==="official"?4:0);}
+            e.source.postMessage({phase:"saved",nonce},e.origin);
+          }
+          catch(error){$(kind==="official"?(e.source===previewPeer85?"official84-status":"official-status"):"portal-status").textContent="受信できませんでした。"+error.message;}
         }
       });
       function setupPortalCollection() {
@@ -2283,6 +2378,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
       async function runBatch84(jobs,list) {
         if(busy||working84)return;
         const month=activeMonth;
+        let completed=0;
         list.replaceChildren();
         if (!jobs.length) {
           list.append("画像ファイルを選ぶか、公式画像URLを入力してください。");
@@ -2344,6 +2440,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
               const note = saved.some((item) => item.status === "rejected")
                 ? " ／ 保存できなかったデータはこのタブ内で利用できます"
                 : "";
+              completed++;
               line.textContent = `${group} ／ OCR完了・表に ${result.out.length}件 ／ 取り込めなかった行 ${result.rejected.length}件${note}`;
             } catch (error) {
               line.textContent = `${group} ／ 失敗：${error.message}`;
@@ -2354,6 +2451,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
           await refreshCollection(true);
           refreshMonthView();
         }
+        return completed;
       }
       $("demo").onclick = () => {
         if (!confirm("2026年12月のS1～S3の表をサンプルで置き換えますか？"))
@@ -2865,6 +2963,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
         }
         $("commit84").disabled=!stage84.size||working84||busy;
         $("run84").disabled=working84||busy;
+        sync85();
       }
       function stageOfficial84(raw){
         const payload=JSON.parse(raw), records=Array.isArray(payload)?payload:payload?.records??[payload];
@@ -2955,6 +3054,138 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
           }catch(e){$("official84-status").textContent="登録できませんでした："+e.message;}
           finally{working84=false;render84();}
         };
+      }
+
+      let imageFile85=null,imageUrl85="",imageToken85=0,imageRunning85=false,previewPeer85=null;
+      function choose85(kind){
+        const image=kind==="image";
+        $("image85").hidden=!image;$("official85").hidden=image;
+        $("choice-image85").setAttribute("aria-pressed",String(image));
+        $("choice-official85").setAttribute("aria-pressed",String(!image));
+        // Changing tasks never clears staged files or official data.
+        $("review85").open=false;
+      }
+      function review85(){
+        $("review85").open=true;
+        const heading=$("review85").querySelector("summary");
+        heading.focus();
+        heading.scrollIntoView({block:"start"});
+      }
+      function officialPreview85(payload){
+        if(working84)throw Error("登録処理の完了を待ってから、もう一度送信してください。");
+        stageRead84++;
+        const raw=JSON.stringify(payload);
+        stageOfficial84(raw);
+        $("text84").value=raw;
+        if(!$("intake").hidden)choose85("official");
+      }
+      function setImage85(file,origin){
+        if(busy||imageRunning85)return;
+        if(!file||!(/^image\//i.test(file.type)||/\.(png|jpe?g|webp|jxl|gif|bmp|avif)$/i.test(file.name))){
+          $("image-status85").textContent="画像を確認できません。「画像アドレスをコピー」ではなく「画像をコピー」を選んでください。";
+          return;
+        }
+        const token=++imageToken85;
+        if(imageUrl85)URL.revokeObjectURL(imageUrl85);
+        imageUrl85=URL.createObjectURL(file);
+        imageFile85=file;
+        const group=fileGroup84(file.name);
+        if(group&&origin==="file"){
+          $("group").value=group;changeScope();
+        }
+        $("thumb85").src=imageUrl85;
+        $("thumb85").hidden=false;
+        $("thumb85").onerror=()=>{if(token===imageToken85)$("thumb85").hidden=true;};
+        $("thumb-box85").hidden=false;
+        $("file-name85").textContent=origin==="clipboard"?"貼り付けた画像":file.name;
+        $("image-status85").textContent="画像を受け取りました。対象月とランク区分を確認して、OCRを開始してください。";
+        $("results85").replaceChildren();
+        $("review-image85").hidden=true;
+        sync85();
+      }
+      function sync85(){
+        if(!$("group85"))return;
+        $("group85").value=activeGroup;
+        const locked=busy||imageRunning85||working84;
+        $("group85").disabled=locked;
+        $("paste85").disabled=locked;
+        $("clipboard85").disabled=locked;
+        $("local-image85").disabled=locked;
+        $("scan85").disabled=locked||!imageFile85;
+        $("save-step85").hidden=!stage84.size;
+      }
+      function init85(){
+        for(const group of imageGroups)$("group85").add(new Option(group,group));
+        $("choice-image85").onclick=()=>choose85("image");
+        $("choice-official85").onclick=()=>choose85("official");
+        $("review-image85").onclick=$("review-official85").onclick=review85;
+        $("group85").onchange=()=>{$("group").value=$("group85").value;changeScope();};
+        $("open-official85").onclick=()=>{
+          $("official-open").click();
+          previewPeer85=peers.official;
+          $("official84-status").textContent=previewPeer85
+            ?"公式一覧のタブで「予定を手帳に送る」を押すか、受信JSONを選んでください。"
+            :"別タブを開けませんでした。ポップアップを許可するか、受信JSONを選んでください。";
+        };
+        $("local-image85").onchange=e=>{
+          const file=e.target.files[0];e.target.value="";
+          if(file)setImage85(file,"file");
+        };
+        $("paste85").oninput=()=>{
+          $("paste85").value="";
+          $("image-status85").textContent="ここには文字ではなく、コピーした画像を貼り付けてください。";
+        };
+        document.addEventListener("paste",e=>{
+          if($("intake").hidden||$("image85").hidden||e.defaultPrevented||busy||imageRunning85)return;
+          const focused=e.target instanceof Element?e.target:null;
+          if(focused&&focused.id!=="paste85"&&focused.closest("input,textarea,select,[contenteditable=true]"))return;
+          const data=e.clipboardData;
+          const file=Array.from(data?.items||[]).find(i=>i.kind==="file"&&i.type.startsWith("image/"))?.getAsFile()
+            ||Array.from(data?.files||[]).find(f=>f.type.startsWith("image/"));
+          if(file){e.preventDefault();setImage85(file,"clipboard");}
+          else if(focused?.id==="paste85"){e.preventDefault();setImage85(null,"clipboard");}
+        });
+        $("clipboard85").onclick=async()=>{
+          if(busy||imageRunning85)return;
+          if(!navigator.clipboard?.read){
+            $("image-status85").textContent="ボタンから貼り付けられないブラウザです。貼り付け欄でCtrl + V / ⌘ + V、またはファイル選択を使ってください。";
+            $("paste85").focus();return;
+          }
+          const token=imageToken85;
+          try{
+            const items=await navigator.clipboard.read();
+            for(const item of items){
+              const type=item.types.find(t=>t.startsWith("image/"));
+              if(type){
+                const blob=await item.getType(type);
+                if(token===imageToken85)setImage85(new File([blob],"clipboard-image."+type.split("/")[1],{type}),"clipboard");
+                return;
+              }
+            }
+            if(token===imageToken85)setImage85(null,"clipboard");
+          }catch{
+            if(token===imageToken85)$("image-status85").textContent="貼り付けが許可されませんでした。貼り付け欄でCtrl + V / ⌘ + V、またはファイル選択を使ってください。";
+          }
+        };
+        $("scan85").onclick=async()=>{
+          if(!imageFile85||busy||imageRunning85||working84)return;
+          imageRunning85=true;sync85();
+          const month=activeMonth,group=activeGroup;
+          $("image-status85").textContent=month+" "+group+" の画像を読み取っています…";
+          const observer=new MutationObserver(()=>{
+            const status=$("status").textContent;
+            if(/OCRを準備中|認識中|照合中/.test(status))$("image-status85").textContent=status;
+          });
+          observer.observe($("status"),{childList:true,subtree:true});
+          try{
+            const count=await runBatch84([{group,file:imageFile85}],$("results85"));
+            if(count){$("filter84").value="all";render84();$("review-image85").hidden=false;}
+            $("image-status85").textContent=count?"OCRが完了しました。読み取り結果を確認できます。":"画像の取り込み結果を下で確認してください。";
+          }catch(e){
+            $("image-status85").textContent="OCRを開始できませんでした："+e.message;
+          }finally{observer.disconnect();imageRunning85=false;sync85();}
+        };
+        sync85();
       }
 
       function collectMonthEvents() {
@@ -3710,6 +3941,8 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
         steps.forEach((step,i)=>step.parentElement.hidden=view!==(i===4?"calendar":"tools"));
         document.querySelector(".layout").hidden=view!=="tools";
         $("intake").hidden=view!=="import";
+        document.querySelector("main").dataset.currentView=view;
+        if(view==="import")sync85();
         if(view==="calendar")steps[4].open=true;
         document.querySelectorAll("#views button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===view)));
       }
@@ -4048,12 +4281,14 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
       renderBatchFields();
       render();
       refreshCollection(true);
+      $("bookmark85").append($("official-bookmark"));
       $("legacy84").append($("official-work"));
       init84();
+      init85();
       render84();
       
-      document.querySelectorAll("#views button").forEach(b=>b.onclick=()=>setView(b.dataset.view));
-      $("top-import").onclick=()=>setView("import");
+      document.querySelectorAll("#views button").forEach(b=>b.onclick=()=>{setView(b.dataset.view);if(b.dataset.view==="import")$("intake").scrollIntoView({block:"start"});});
+      $("top-import").onclick=()=>{setView("import");$("intake").scrollIntoView({block:"start"});};
       setView("calendar");
       connect06();
       initInbox();
