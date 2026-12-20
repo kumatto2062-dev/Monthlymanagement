@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>IRIAM Event Collector v0.8.6</title>
+    <title>IRIAM Event Collector v0.8.7</title>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js"></script>
     <style>
       * {
@@ -364,14 +364,6 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
  #month-grid time .public-keep,#month-grid time .public-up,#month-grid time .public-down{font-size:clamp(10px,3.1vw,14px);width:calc(100% - 2px);padding:5px 0}
 }
 </style><style>#forecast div{white-space:pre-line;margin:8px 0;padding:9px;background:#f2f6f4;border-radius:7px;font-size:12px}#forecast div::first-line{font-size:16px;font-weight:bold;color:#174d3b}#borderInfo{display:block;margin-bottom:8px}</style><style>
-#month-grid [data-support="2"]{--ink:#1562ae;--tint:#eaf4ff;--edge:#76acdf}
-#month-grid [data-support="4"]{--ink:#a64800;--tint:#fff1d9;--edge:#ec9b36}
-#month-grid [data-support="6"]{--ink:#bd1645;--tint:#ffe4ec;--edge:#ce2152}
-#month-grid .calendar-week>time[data-support]{background:var(--tint);border-color:var(--edge);color:#192f3b}
-#month-grid .calendar-week>time[data-support="6"]{box-shadow:inset 0 0 0 1px var(--edge)}
-#month-grid [data-support] .public-score{background:var(--ink);color:white;font-weight:800;border-radius:6px;font-variant-numeric:tabular-nums;text-align:center}
-#month-grid time[data-support] .public-score{margin:3px auto;max-width:calc(100% - 4px);width:68px;font-size:clamp(16px,3vw,20px);line-height:1.4}
-#month-grid time:not([data-support]) .public-score{color:#5a6965;font-weight:500}
 @media print{#month-grid{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style><style>
 #month-grid time .public-rank{display:block;color:#243c50;font:800 clamp(14px,2vw,18px)/1.45 system-ui,sans-serif;margin:1px auto;white-space:nowrap}
@@ -424,11 +416,11 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
 .rank-sheet .rank-today{font-size:.69rem;font-weight:800;color:#236249}
 .rank-sheet .rank-pill{justify-self:start;white-space:nowrap;padding:.22em .65em;border:1px solid var(--tone-border);border-radius:999px;background:var(--tone-bg);color:var(--tone-text);font-size:1rem;font-weight:800}
 .rank-sheet .rank-note{margin:0;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap;color:#3e534d;font-size:.88rem}
-.rank-sheet [data-goal]{--tone-bg:#edf1ee;--tone-text:#495e54;--tone-border:#d9e3dd}
-.rank-sheet [data-goal="2"]{--tone-bg:#daf1ed;--tone-text:#10594e;--tone-border:#8acabb}
-.rank-sheet [data-goal="4"]{--tone-bg:#dfeaff;--tone-text:#184581;--tone-border:#99baf4}
-.rank-sheet [data-goal="6"]{--tone-bg:#ffe6be;--tone-text:#733807;--tone-border:#e7b767}
-.rank-sheet [data-goal="skip"]{--tone-bg:#ebdff9;--tone-text:#582986;--tone-border:#c3a6e2}
+.rank-sheet [data-goal],#month-grid [data-goal]{--tone-bg:#edf1ee;--tone-text:#495e54;--tone-border:#d9e3dd}
+.rank-sheet [data-goal="2"],#month-grid [data-goal="2"]{--tone-bg:#daf1ed;--tone-text:#10594e;--tone-border:#8acabb}
+.rank-sheet [data-goal="4"],#month-grid [data-goal="4"]{--tone-bg:#dfeaff;--tone-text:#184581;--tone-border:#99baf4}
+.rank-sheet [data-goal="6"],#month-grid [data-goal="6"]{--tone-bg:#ffe6be;--tone-text:#733807;--tone-border:#e7b767}
+.rank-sheet [data-goal="skip"],#month-grid [data-goal="skip"]{--tone-bg:#ebdff9;--tone-text:#582986;--tone-border:#c3a6e2}
 .rank-sheet .rank-day .rank-tools{display:flex;align-items:start;gap:8px;padding:0 12px 7px;min-width:0}
 .rank-sheet .rank-tools button{flex:none;background:none;border:1px solid #a4bdb0;color:#305b4b;border-radius:6px;margin:0;padding:4px 10px;font-size:.78rem}
 .rank-sheet .rank-tools details{min-width:0;color:var(--muted);font-size:.86rem}
@@ -451,11 +443,24 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
  .rank-sheet .rank-day,.rank-sheet .rank-totals{break-inside:avoid}
  .rank-sheet .rank-week h3{break-after:avoid}
 }
+
+#month-grid .calendar-week>time:is([data-goal="2"],[data-goal="4"],[data-goal="6"],[data-goal="skip"]){background:var(--tone-bg);border-color:var(--tone-border)}
+#month-grid .calendar-week>time[data-goal="6"]{box-shadow:inset 0 0 0 1px var(--tone-border)}
+#month-grid .calendar-week>time[data-goal] .public-score{display:block;margin:3px auto;width:fit-content;min-width:min(2.1em,100%);max-width:calc(100% - 4px);padding:0 .12em;border:1px solid var(--tone-border);border-radius:999px;background:var(--tone-bg);color:var(--tone-text);font-weight:800;font-variant-numeric:tabular-nums;font-size:clamp(12px,3vw,19px);line-height:1.45;white-space:nowrap}
+#month-grid .calendar-week>time[data-goal="skip"] .public-score{font-size:clamp(10px,2.8vw,17px)}
+#month-grid time:not([data-goal]) .public-score{color:#506660;font-weight:600}
+#month-grid .mon{color:#7c3609;background:#ffedd5}
+.rank-sheet .rank-notes{display:grid;gap:5px;min-width:0}
+.rank-sheet .rank-note-label{display:inline-block;padding:0 .35em;margin-inline-end:.35em;border-radius:4px;background:#e6eee9;color:#34574a;font-size:.76rem;font-weight:750;vertical-align:baseline}
+.rank-sheet .rank-note-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.rank-sheet .rank-note{white-space:normal}
+.rank-share-toolbar .rank-share-notice{flex-basis:100%;font-size:.83rem;color:#506660;margin:0}
+@media(max-width:460px){.rank-sheet .rank-notes{grid-column:1/-1}}
 </style>
 </head>
   <body>
     <main>
-      <header class="mast"><div><h1>IRIAM イベント手帳</h1><small>Event Collector · v0.8.6　管理用</small></div><button id="top-import">イベントを取り込む</button></header>
+      <header class="mast"><div><h1>IRIAM イベント手帳</h1><small>Event Collector · v0.8.7　管理用</small></div><button id="top-import">イベントを取り込む</button></header>
 <section id="cloudPanel">
  <div class="flex"><strong>端末間の同期</strong><span id="syncLabel" role="status">端末保存</span><button id="signOut06" hidden>ログアウト</button></div>
  <div class="flex"><span id="ruleResult" role="status">未ログイン ／ 端末に保存</span><button id="checkRules" class="secondary" title="保存済みデータがある場合は、同じ内容を再保存して権限を確認します">ルールを確認</button></div>
@@ -740,7 +745,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
  </div>
  <div class="flex period"><button id="beforeMonth" aria-label="前月">‹</button><input type="month" id="view-month" aria-label="表示月" min="2000-01" max="2100-12"><button id="afterMonth" aria-label="翌月">›</button><button id="shareMonth" hidden>公開用HTMLを保存</button></div>
  <div class="flex" id="rankShareBar86" hidden>
-  <button type="button" id="previewRank86">共有プレビュー</button><button type="button" id="exportRank86">共有用HTMLを保存</button>
+  <button type="button" id="previewRank86">ライバー向けプレビュー</button><button type="button" id="exportRank86">ライバー向けHTMLを保存</button>
  </div>
  <div id="planTable" hidden></div>
  <div id="manager">
@@ -760,12 +765,12 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
    <p>起点日のスキパ残数は月曜配布を含む使用前の枚数です。翌日から毎週月曜に1枚追加します。起点より前の記録は計算対象外です。</p>
    <div class="flex"><button id="updateHistory">今すぐ更新</button><span id="historyStatus" role="status"></span></div>
    <p>同ランク・同スコアの対象日より前の実測を使用します。3件未満は保留。3〜30件は従来方式（直近14件と同曜日8件の中央値の平均。同曜日が3件未満なら直近28件で代用）。31件以上は直近5件の中央値を2、従来予測を1の割合で合わせます。S2の＋6では、さらに曜日別の変動率を反映します。過去の誤差は各記録の直前までの履歴で計算します。起動時・画面復帰時・表示中5分ごとに自動取得します。</p>
-   <p>ログイン中の計画と備考は本人専用です。共有には公開用HTMLをご利用ください。</p>
+   <p>公開先に合わせて保存先を選んでください。ライバー向けHTMLには備考が入り、公開用HTMLには入りません。</p>
   </details>
   <div id="warning" role="status"></div>
  </div>
- <dialog id="rankShareDialog" aria-label="ランク計画一覧の共有プレビュー">
-  <div class="rank-share-toolbar"><button type="button" id="closeRank86">閉じる</button><button type="button" id="exportRankPreview86">共有用HTMLを保存</button></div>
+ <dialog id="rankShareDialog" aria-label="ランク計画一覧のライバー向けプレビュー">
+  <div class="rank-share-toolbar"><button type="button" id="closeRank86">閉じる</button><button type="button" id="exportRankPreview86">ライバー向けHTMLを保存</button><p class="rank-share-notice">備考を含みます。スクショやHTMLは共有したい相手にだけ送ってください。</p></div>
   <div id="rankShareBody86" class="rank-share-body"></div>
  </dialog>
 </div>
@@ -776,7 +781,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
   <div class="pair"><label>計画<select id="planned"></select></label><label>実績（優先）<select id="actual"></select></label></div>
   <p id="projection" role="status"></p>
   <div class="pair"><label>スキパ特別配布<input type="number" min="0" max="99" id="bonus" required></label><label>使用前の残数を補正<input id="override" type="number" min="0" max="10" placeholder="自動"></label></div>
-  <label>備考（管理用のみ）<textarea rows="3" id="privateMemo"></textarea></label>
+  <label>備考（計画一覧・ライバー向け／公開用には出ません）<textarea rows="3" id="privateMemo"></textarea></label>
   <label>公開用のひとこと<input id="announcement" placeholder="公開したい内容だけ入力"></label>
   <h3 id="forecastTitle">ボーダー</h3><small id="borderInfo"></small><div class="flex"><a href="https://kumatto2062-dev.github.io/BorderManagement/" target="_blank" rel="noopener">ボーダー管理を開く ↗</a><button type="button" id="dayRefresh">最新に更新</button></div><div id="forecast"></div>
   <details><summary>予測・目標と誤差の見方</summary><p>S2の＋6は実測31件以上で曜日補正を試みます。過去の同じ曜日について、実測をその直前7件の中央値で割った比率を最大8回分集めます。3回以上あれば、その比率の中央値を最新7件の中央値に掛け、Ver.0.8の予測と平均します。欠測日は件数に含めません。</p><p>「余裕を見た目標」は過去14〜28回の「実測 − 予測」を小さい順に並べ、下から80％の位置の値を予測に加えます。負の場合は加算せず、千pt単位で切り上げます。達成確率を保証するものではありません。</p><p>平均絶対誤差は予測と実測のずれの大きさで、小さいほど正確です。先の日程ほど相場が変わり得ます。最終記録から8日以上空いた場合は注意を表示します。</p></details>
@@ -3705,8 +3710,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
           ["アップまで",rank==="S3"?"—":Math.max(0,18-record.sum)],
           ["判定",record.shortage?"スキパ不足":record.result+(record.next.rank!==rank?" "+record.next.rank:"")||"—"],
           ["スキパ残",record.pass+"枚"],
-          ["ボーダー",[2,4,6].includes(record.score)?prediction(date,rank,record.score):"—"],
-          ["管理用備考",record.entry.note||"—"]
+          ["ボーダー",[2,4,6].includes(record.score)?prediction(date,rank,record.score):"—"]
         ])list.append(textNode("dt",label),textNode("dd",value));
         details.append(list);tools.append(edit,details);li.append(tools);
       }
@@ -3714,11 +3718,14 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
         const wrap=textNode("div","","rank-sheet");
         const hero=textNode("div","","rank-hero"),heading=textNode("h2",month.replace("-","年")+"月","rank-month");
         hero.append(textNode("p","ランク計画一覧","rank-kicker"),heading,
-          textNode("p",shared?"予定のみ掲載。実績は含みません。":"土・日・月は曜日を色分け。実績・スキパ残数・備考は「管理詳細」で確認できます。","rank-intro"));
+          textNode("p",shared?"ライバー向け｜計画と備考を掲載。":"ライバー向け｜備考は日付ごとに表示。実績やスキパ残数は「管理詳細」で確認できます。","rank-intro"));
         wrap.append(hero);
         const entries=[];
         for(let date=first;date<=last;date=shiftDate(date,1)){
-          if(date>=planner.base.date)entries.push([date,planner.entries[date]?.plan,planner.entries[date]?.publicNote]);
+          if(date>=planner.base.date){
+            const entry=planner.entries[date];
+            entries.push([date,entry?.plan,entry?.note,entry?.publicNote]);
+          }
         }
         const totals=textNode("ul","","rank-totals");
         totals.setAttribute("aria-label","月間の目標日数");
@@ -3731,7 +3738,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
         wrap.append(totals);
         if(!entries.length){wrap.append(textNode("p","この月に表示できる計画はありません。","rank-empty"));return wrap;}
         let week="",group,dayList;
-        for(const [date,goal,note] of entries){
+        for(const [date,goal,note,publicNote] of entries){
           const start=weekStart(date);
           if(start!==week){
             week=start;
@@ -3753,7 +3760,16 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
           if(today)time.append(textNode("span","今日","rank-today"));
           const target=textNode("span",goalLabel86(goal),"rank-pill");
           row.append(time,target);
-          if(note)row.append(textNode("p",note,"rank-note"));
+          if(note?.trim()||publicNote?.trim()){
+            const notes=textNode("div","","rank-notes");
+            for(const [label,value] of [["備考",note],["公開用",publicNote]]){
+              if(!value?.trim())continue;
+              const line=textNode("p","","rank-note");
+              line.append(textNode("span",label,"rank-note-label"),textNode("span",value,"rank-note-text"));
+              notes.append(line);
+            }
+            row.append(notes);
+          }
           li.append(row);
           if(!shared)appendRankDetails86(li,timeline.get(date),date);
           dayList.append(li);
@@ -3776,7 +3792,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
           month+' ランク計画一覧</title><style>body{background:#f3f7f4;margin:0}.rank-export{max-width:760px;margin:auto;padding:clamp(10px,3vw,24px)}@media print{body{background:#fff}.rank-export{max-width:none;padding:0}}'+
           style+'</style></head><body><main class="rank-export">'+sheet.outerHTML+'</main></body></html>';
         const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));
-        a.download=month+"-rank-plan.html";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+        a.download=month+"-rank-plan-for-streamer.html";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
       }
       $("exportRank86").onclick=$("exportRankPreview86").onclick=saveRankShare86;
       function drawManagement(mode,first,last){
@@ -3824,7 +3840,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
         dates.forEach((date,i)=>{
           const cell=document.createElement("time");
           cell.dateTime=date;
-          cell.className=date.slice(0,7)!==activeMonth?"adjacent":i===4?"sat":i===5?"sun":"";
+          cell.className=date.slice(0,7)!==activeMonth?"adjacent":i===4?"sat":i===5?"sun":i===6?"mon":"";
           cell.textContent=cell.className==="adjacent"?Number(date.slice(5,7))+"/"+Number(date.slice(8)):String(+date.slice(8));
           cell.style.gridColumn=String(i+1);
           if(shared){
@@ -3838,7 +3854,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
               cell.append(rankLabel);
             }
             if(day && !day.shortage){
-              if([2,4,6].includes(day.score))cell.dataset.support=day.score;
+              cell.dataset.goal=goalKey86(day.score);
               cell.append(textNode("span",displayScore(day.score),"public-score"));
               const badge={"キープ":"public-keep","アップ":"public-up","ダウン":"public-down"}[day.result];
               if(badge)cell.append(textNode("span",day.result,badge));
@@ -3886,7 +3902,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
         grid.replaceChildren();
         $("month-heading").textContent=activeMonth.replace("-","年")+"月";
         for(const weekday of "火水木金土日月"){
-          const header=document.createElement("span"); header.className=weekday==="土"?"sat":weekday==="日"?"sun":""; header.textContent=weekday;grid.append(header);
+          const header=document.createElement("span"); header.className=weekday==="土"?"sat":weekday==="日"?"sun":weekday==="月"?"mon":""; header.textContent=weekday;grid.append(header);
         }
         for(let w=weekStart(first);w<=last;w=shiftDate(w,7))drawWeek(grid,w,list);
         $("undated").textContent="日付の要確認（"+events.filter(({row})=>!days(row)).length+"件）";
@@ -3995,7 +4011,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
 
         document.querySelectorAll("[data-mode]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.mode===mode)));
         const list=bookings();
-        $("plan-help").textContent=mode==="calendar"?"日付を押して編集。緑は計画、青は実績、Pはスキパ残数です。":mode==="table"?"共有用HTMLには計画と公開用のひとことだけが含まれます。":calendar?"日別ランク・スコア（実績優先）、キープ・アップ・ダウン、参加イベント、公開用のひとことを掲載します。共有には「公開用HTMLを保存」を使ってください。":"開始日と終了日が両方同じイベントは、いずれか1件を選んでください。";
+        $("plan-help").textContent=mode==="calendar"?"日付を押して編集。緑は計画、青は実績、Pはスキパ残数です。":mode==="table"?"備考も載せる場合は「ライバー向けプレビュー」から。広く共有する場合は「公開用」タブを使ってください。":calendar?"日別ランク・スコア（実績優先）、キープ・アップ・ダウン、参加イベント、公開用のひとことを掲載します。共有には「公開用HTMLを保存」を使ってください。":"開始日と終了日が両方同じイベントは、いずれか1件を選んでください。";
         $("month-board").hidden=!calendar;$("week-label").hidden=calendar;
         if(calendar)drawCalendar(first,last,events,list);
         if(mode==="table" || mode==="public"){
