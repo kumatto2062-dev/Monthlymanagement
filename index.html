@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>IRIAM Event Collector v0.8.7</title>
+    <title>IRIAM Event Collector v0.8.8</title>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js"></script>
     <style>
       * {
@@ -260,8 +260,7 @@
         #month-grid .preview-name{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
         @media(max-width:700px){#month-grid button{min-height:48px;padding:3px}#month-grid small{font-size:10px}#month-grid .preview-name{display:none}}
         #plan-board[hidden]{display:none}#plan-board{display:grid;gap:14px}.plan-week{border:1px solid #c6d7cf;border-radius:12px;padding:12px;background:white}.plan-week h4{margin:0 0 9px}.plan-days,.bar-track{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}.plan-days{font-size:.85rem;border-bottom:1px solid #c6d7cf;padding-bottom:5px}.bar-track{background:repeating-linear-gradient(to right,#dae6df 0 1px,transparent 1px calc(100% / 7));height:13px}.bar-track span{background:#286753;border-radius:6px}.plan-entry{margin:10px 0 0;overflow-wrap:anywhere}.plan-entry small{margin-right:8px;color:#345c4a}.plan-week p{margin:8px 0}.day-choices{display:flex;gap:5px;flex-wrap:wrap}.day-choices button[aria-pressed=true]{background:#224d40;color:white}.day-choices button[aria-pressed=false]{background:#e9f2ec;color:#244c40}.day-choices button:disabled{color:#605f5f;background:#eee}#month-grid .week-booking{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:#edf5ef;border-radius:4px;padding-bottom:4px}#month-grid .week-booking button{grid-column:1/-1;min-height:0;background:transparent;border:0;color:#194f3b;font-size:14px;font-weight:650;padding:4px 8px;overflow-wrap:anywhere}#month-grid .week-booking span{height:9px;background:#287251;border-radius:6px}#month-grid .calendar-week>time{text-align:center;padding:6px 0;border-top:1px solid #cad7cf;font-variant-numeric:tabular-nums}main[data-current-view="import"] #cloudPanel,
-main[data-current-view="import"] #receipt,
-main[data-current-view="import"] #views + details{display:none!important}
+main[data-current-view="import"] #receipt{display:none!important}
 #intake{scroll-margin-top:8px}
 #intake{--ink85:#17352e;--accent85:#216453;--line85:#cfdfd7;--soft85:#f1f7f3;color:var(--ink85);max-width:960px;margin-inline:auto;overflow-wrap:anywhere}
 #intake [hidden]{display:none!important}
@@ -370,11 +369,21 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
 #month-grid time .public-rank.transition{color:#552588;font-size:clamp(10px,2.55vw,17px);letter-spacing:-.04em}
 @media(max-width:380px){#month-grid time .public-rank.transition{font-size:9px}}
 </style><style>
-#cloudPanel{margin:12px 0;padding:12px 16px}
-#cloudPanel summary{cursor:pointer;margin:8px 0}
+#cloudPanel{margin:10px 0;padding:8px 12px}
+#cloudPanel summary{cursor:pointer;margin:8px 0;font-weight:650}
 #cloudPanel input{max-width:100%}
 #syncLabel{color:#245749;overflow-wrap:anywhere}
 #cloudPanel label{max-width:100%}
+#cloudPanel .sync-bar{display:flex;align-items:center;gap:10px;min-height:44px}
+#cloudPanel .sync-bar strong{white-space:nowrap}
+#cloudPanel .sync-bar #syncLabel{flex:1;min-width:0}
+#cloudPanel .sync-bar button{min-height:40px}
+#cloudPanel .sync-alert{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px;padding:8px 10px;border-radius:8px;background:#fff4da;color:#6b4a12;font-size:14px}
+#cloudPanel .sync-alert:has(#eventSync:empty){display:none}
+#cloudPanel .sync-alert #eventSync{flex:1;min-width:180px}
+#cloudDetails{border-top:1px solid #d8ded5;margin-top:6px;padding-top:2px}
+#cloudDetails .danger-zone{border-top:1px solid #e5c4c4;margin-top:14px;padding-top:10px}
+@media(max-width:560px){#cloudPanel .sync-bar{flex-wrap:wrap}#cloudPanel .sync-bar #syncLabel{flex-basis:calc(100% - 64px)}}
 </style><style>
 #weekCheck{padding:12px;background:#f1f6f3;border-radius:10px;margin:10px 0}
 #weekCheck .flex{align-items:center}#weekCheck p{margin:6px 0;font-size:14px}
@@ -460,13 +469,13 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
 </head>
   <body>
     <main>
-      <header class="mast"><div><h1>IRIAM イベント手帳</h1><small>Event Collector · v0.8.7　管理用</small></div><button id="top-import">イベントを取り込む</button></header>
-<section id="cloudPanel">
- <div class="flex"><strong>端末間の同期</strong><span id="syncLabel" role="status">端末保存</span><button id="signOut06" hidden>ログアウト</button></div>
- <div class="flex"><span id="ruleResult" role="status">未ログイン ／ 端末に保存</span><button id="checkRules" class="secondary" title="保存済みデータがある場合は、同じ内容を再保存して権限を確認します">ルールを確認</button></div>
- <div class="flex"><span id="eventSync" role="status"></span><button id="retryEvents" hidden>未同期のイベントを再送</button></div>
- <details id="cloudDetails" open>
+      <header class="mast"><div><h1>IRIAM イベント手帳</h1><small>Event Collector · v0.8.8　管理用</small></div><button id="top-import">イベントを取り込む</button></header>
+<section id="cloudPanel" aria-label="同期">
+ <div class="sync-bar"><strong>同期</strong><span id="syncLabel" role="status">端末に保存中</span><button type="button" id="syncSettings" class="secondary" aria-expanded="false" aria-controls="cloudDetails">設定</button><button id="signOut06" hidden>ログアウト</button></div>
+ <div class="sync-alert"><span id="eventSync" role="status"></span><button id="retryEvents" hidden>未同期のイベントを再送</button></div>
+ <details id="cloudDetails">
   <summary>ログイン・データ移行</summary>
+  <div class="flex"><span id="ruleResult" role="status">未ログインです。ログインすると端末間で同期できます。</span><button id="checkRules" class="secondary" title="保存済みデータがある場合は、同じ内容を再保存して権限を確認します">同期できるか確認</button></div>
   <form id="cloudLogin" class="flex">
    <label>ボーダー管理のメールアドレス<input id="mail06" autocomplete="username" type="email" required></label>
    <label>パスワード<input id="password06" type="password" autocomplete="current-password" required></label>
@@ -480,9 +489,10 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
    <p>次のリンクをブックマークバーにドラッグし、編集に使った旧版を開いて実行します。取得したJSONは個人用です。</p>
    <a id="backupLink06" class="bookmark" draggable="true">旧版の手帳を保存</a>
   </details>
+  <details class="danger-zone"><summary>データ管理</summary><p>このブラウザの全月・全ランクの公式イベント、OCR編集データ、照合リスト、自分の予定を削除します。削除する前に、必要ならバックアップを保存してください。</p><button type="button" id="reset-data" class="danger">イベントと参加予定を削除</button></details>
  </details>
 </section>
-      <nav id="views" aria-label="表示切替"><button data-view="calendar">月間カレンダー</button><button data-view="import">取り込み</button><button data-view="tools">OCR・編集</button></nav><details><summary>データ管理</summary><p>このブラウザの全月・全ランクの公式イベント、OCR編集データ、照合リスト、自分の予定を削除します。</p><button type="button" id="reset-data">イベントと参加予定を削除</button></details>
+      <nav id="views" aria-label="表示切替"><button data-view="calendar">月間カレンダー</button><button data-view="import">取り込み</button><button data-view="tools">OCR・編集</button></nav>
       <p id="receipt" role="status">S1〜S3のイベントを取り込むと、ここに受信結果が表示されます。</p>
       <section id="intake" aria-labelledby="intake85-title">
   <div class="import85-heading">
@@ -4196,7 +4206,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
         const c=cloud;
         $("ruleResult").textContent=c?
           "ログイン済み ／ 読み取り "+(c.read||"確認中")+" ／ 書き込み "+(c.write||"未確認")+" ／ "+(c.connected?"接続中":"未接続"):
-          "未ログイン ／ 端末に保存";
+          "未ログインです。ログインすると端末間で同期できます。";
       }
       function denied(error){
         return /permission|denied/i.test(String(error.code)+" "+error.message);
@@ -4206,7 +4216,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
         const batch=pendingEvents(),size=Object.keys(batch).length;
         if(!size)return;
         if(!cloudState||!cloud.ready||!cloud.connected||saving||connecting){
-          const reason=cloud.error?"ルール・接続を確認してください。":!cloudState&&cloud.ready?"「ログイン・データ移行」で初回データを選択してください。":"接続または保存の完了を待っています。";
+          const reason=cloud.error?"ルール・接続を確認してください。":!cloudState&&cloud.ready?"設定を開いて、初回データを選択してください。":"接続または保存の完了を待っています。";
           showTransfer(size+"件を端末に保存済み。"+reason);return;
         }
         uploading=true;showTransfer(size+"件を端末に保存済み。Firebaseへ同期中…");
@@ -4312,8 +4322,8 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
       function cloudStatus(){
         connectionSummary();
         if(!cloud)return;
-        const state=!cloud.ready?"接続確認中":!cloud.connected?"オフライン・保存待機":saving?"保存中…":cloudState?"同期中":"初回データを選択してください";
-        status06(cloud.mail+" ／ "+state);
+        const state=!cloud.ready?"接続確認中":!cloud.connected?"オフライン・保存待機":saving?"保存中…":cloudState?"同期済み":"初回データを選択してください";
+        status06(state);
       }
       function report06(error){
         const code=String(error.code||"").toLowerCase();
@@ -4371,7 +4381,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
           authAPI=auth;auth06=auth.getAuth(instance);
           await auth06.authStateReady();
           const user=email?(await auth.signInWithEmailAndPassword(auth06,email,password)).user:auth06.currentUser;
-          if(!user){status06("端末保存");return;}
+          if(!user){status06("端末に保存中");return;}
           const database=db.getDatabase(instance);
           const session={db,uid:user.uid,mail:user.email,ref:db.ref(database,"eventPlannerV06/"+user.uid),connected:false,ready:false};
           cloud=session;overlayPending();refreshMonthView();connectionSummary();
@@ -4391,12 +4401,14 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
             catch(error){session.ready=false;session.error=true;report06(error);}
           },error=>{session.ready=false;session.error=true;session.read=denied(error)?"拒否":"通信失敗";connectionSummary();report06(error);flushPending();});
         }catch(error){
-          if(email)report06(error);else status06("端末保存 ／ Firebaseに接続できません");
+          if(email)report06(error);else status06("端末に保存中 ／ 同期に接続できません");
         }finally{connecting=false;queueMicrotask(flushPending);$("connect06").disabled=false;$("password06").value="";}
       }
       $("cloudLogin").onsubmit=e=>{
         e.preventDefault();connect06($("mail06").value.trim(),$("password06").value);
       };
+      $("syncSettings").onclick=()=>{const details=$("cloudDetails");details.open=!details.open;};
+      $("cloudDetails").addEventListener("toggle",()=>$("syncSettings").setAttribute("aria-expanded",String($("cloudDetails").open)));
       $("signOut06").onclick=async()=>{
         if(saving)return alert("保存が終わるまでお待ちください。");
         try{await authAPI.signOut(auth06);location.reload();}catch(error){report06(error);}
