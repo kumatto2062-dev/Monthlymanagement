@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>IRIAM Event Collector v0.8.10</title>
+    <title>IRIAM Event Collector v0.8.11</title>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js"></script>
     <style>
       * {
@@ -11,8 +11,8 @@
       }
       body {
         margin: 0;
-        background: #f1f5f9;
-        color: #18283b;
+        background: #fff6eb;
+        color: #38271b;
         font:
           15px system-ui,
           sans-serif;
@@ -23,7 +23,7 @@
         padding: 20px;
       }
       header {
-        background: #12334d;
+        background: #ac400e;
         color: white;
         padding: 24px;
         border-radius: 16px;
@@ -37,7 +37,7 @@
       }
       section {
         background: white;
-        border: 1px solid #dbe4ed;
+        border: 1px solid #eadbd1;
         border-radius: 14px;
         padding: 18px;
         margin-top: 16px;
@@ -48,12 +48,12 @@
       textarea {
         font: inherit;
         padding: 9px;
-        border: 1px solid #bccbd8;
+        border: 1px solid #d6c4b8;
         border-radius: 7px;
       }
       button {
         cursor: pointer;
-        background: #087ca5;
+        background: #c34d12;
         color: white;
         border: 0;
       }
@@ -62,7 +62,7 @@
         cursor: default;
       }
       .secondary {
-        background: #526579;
+        background: #70605a;
       }
       .danger {
         background: #a63c47;
@@ -120,10 +120,10 @@
         color: #a65a00;
       }
       small {
-        color: #526579;
+        color: #70605a;
       }
       header small {
-        color: #d4e5ef;
+        color: #fff0d9;
       }
       @media (max-width: 700px) {
         main {
@@ -151,7 +151,7 @@
           display: grid;
           grid-template-columns: 1fr 1fr;
           gap: 6px;
-          border-bottom: 1px solid #bccbd8;
+          border-bottom: 1px solid #d6c4b8;
           padding: 8px 0;
         }
         td {
@@ -165,7 +165,7 @@
           content: attr(data-label);
           display: block;
           font-size: 12px;
-          color: #526579;
+          color: #70605a;
         }
         td input,
         td select,
@@ -188,7 +188,7 @@
       button:focus-visible,
       input:focus-visible,
       select:focus-visible {
-        outline: 2px solid #087ca5;
+        outline: 2px solid #c34d12;
         outline-offset: 2px;
       }
       .review-reason {
@@ -225,11 +225,11 @@
       #collection li {
         min-width: 0;
         padding: 9px;
-        border: 1px solid #bccbd8;
+        border: 1px solid #d6c4b8;
         border-radius: 8px;
       }
       #collection li[data-active="true"] {
-        border: 2px solid #087ca5;
+        border: 2px solid #c34d12;
         padding: 8px;
       }
       #collection small {
@@ -253,44 +253,44 @@
       #batch-results {
         overflow-wrap: anywhere;
       }
-    #schedule-results article{border-top:1px solid #dbe4ed;padding:12px 0;overflow-wrap:anywhere}#schedule-results article p{margin:4px 0}#schedule-results button{margin:3px;font-size:13px}#schedule-results small{color:#874200}.step>summary{font-weight:700;font-size:1.15rem;cursor:pointer;padding:5px}nav{margin-top:12px}.layout:has(.step:not([open])){align-items:start}#month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:8px 0}
-        #month-grid>span{text-align:center;font-weight:600}#month-grid button{display:flex;flex-direction:column;align-items:start;min-height:64px;padding:6px;background:white;color:#18283b;border:1px solid #cad7df;text-align:left;overflow:hidden}
+    #schedule-results article{border-top:1px solid #eadbd1;padding:12px 0;overflow-wrap:anywhere}#schedule-results article p{margin:4px 0}#schedule-results button{margin:3px;font-size:13px}#schedule-results small{color:#874200}.step>summary{font-weight:700;font-size:1.15rem;cursor:pointer;padding:5px}nav{margin-top:12px}.layout:has(.step:not([open])){align-items:start}#month-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;margin:8px 0}
+        #month-grid>span{text-align:center;font-weight:600}#month-grid button{display:flex;flex-direction:column;align-items:start;min-height:64px;padding:6px;background:white;color:#38271b;border:1px solid #cad7df;text-align:left;overflow:hidden}
         #month-grid button.has-events{background:#edf7fb;border-color:#79b7ce}#month-grid button.outside{color:#667788}
         #month-grid button[aria-pressed=true]{outline:2px solid #065877;outline-offset:-2px;background:#d0ebf4}
         #month-grid .preview-name{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
         @media(max-width:700px){#month-grid button{min-height:48px;padding:3px}#month-grid small{font-size:10px}#month-grid .preview-name{display:none}}
-        #plan-board[hidden]{display:none}#plan-board{display:grid;gap:14px}.plan-week{border:1px solid #c6d7cf;border-radius:12px;padding:12px;background:white}.plan-week h4{margin:0 0 9px}.plan-days,.bar-track{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}.plan-days{font-size:.85rem;border-bottom:1px solid #c6d7cf;padding-bottom:5px}.bar-track{background:repeating-linear-gradient(to right,#dae6df 0 1px,transparent 1px calc(100% / 7));height:13px}.bar-track span{background:#286753;border-radius:6px}.plan-entry{margin:10px 0 0;overflow-wrap:anywhere}.plan-entry small{margin-right:8px;color:#345c4a}.plan-week p{margin:8px 0}.day-choices{display:flex;gap:5px;flex-wrap:wrap}.day-choices button[aria-pressed=true]{background:#224d40;color:white}.day-choices button[aria-pressed=false]{background:#e9f2ec;color:#244c40}.day-choices button:disabled{color:#605f5f;background:#eee}#month-grid .week-booking{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:#edf5ef;border-radius:4px;padding-bottom:4px}#month-grid .week-booking button{grid-column:1/-1;min-height:0;background:transparent;border:0;color:#194f3b;font-size:14px;font-weight:650;padding:4px 8px;overflow-wrap:anywhere}#month-grid .week-booking span{height:9px;background:#287251;border-radius:6px}#month-grid .calendar-week>time{text-align:center;padding:6px 0;border-top:1px solid #cad7cf;font-variant-numeric:tabular-nums}main[data-current-view="import"] #cloudPanel,
+        #plan-board[hidden]{display:none}#plan-board{display:grid;gap:14px}.plan-week{border:1px solid #d9cac4;border-radius:12px;padding:12px;background:white}.plan-week h4{margin:0 0 9px}.plan-days,.bar-track{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center}.plan-days{font-size:.85rem;border-bottom:1px solid #d9cac4;padding-bottom:5px}.bar-track{background:repeating-linear-gradient(to right,#e7ddd9 0 1px,transparent 1px calc(100% / 7));height:13px}.bar-track span{background:#673b28;border-radius:6px}.plan-entry{margin:10px 0 0;overflow-wrap:anywhere}.plan-entry small{margin-right:8px;color:#5d3f33}.plan-week p{margin:8px 0}.day-choices{display:flex;gap:5px;flex-wrap:wrap}.day-choices button[aria-pressed=true]{background:#4d2f22;color:white}.day-choices button[aria-pressed=false]{background:#f2ece9;color:#4c3024}.day-choices button:disabled{color:#605f5f;background:#eee}#month-grid .week-booking{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));background:#fff2e9;border-radius:4px;padding-bottom:4px}#month-grid .week-booking button{grid-column:1/-1;min-height:0;background:transparent;border:0;color:#4e2a1a;font-size:14px;font-weight:650;padding:4px 8px;overflow-wrap:anywhere}#month-grid .week-booking span{height:9px;background:#713f29;border-radius:6px}#month-grid .calendar-week>time{text-align:center;padding:6px 0;border-top:1px solid #d9cdc8;font-variant-numeric:tabular-nums}main[data-current-view="import"] #cloudPanel,
 main[data-current-view="import"] #receipt{display:none!important}
 #intake{scroll-margin-top:8px}
-#intake{--ink85:#17352e;--accent85:#216453;--line85:#cfdfd7;--soft85:#f1f7f3;color:var(--ink85);max-width:960px;margin-inline:auto;overflow-wrap:anywhere}
+#intake{--ink85:#392a24;--accent85:#c34d12;--line85:#e6cfc2;--soft85:#fff1e6;color:var(--ink85);max-width:960px;margin-inline:auto;overflow-wrap:anywhere}
 #intake [hidden]{display:none!important}
 #intake .import85-heading,#intake .import85-workhead{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px}
 #intake .import85-heading h2{font-size:clamp(1.35rem,4vw,1.95rem);margin:.2rem 0}
-#intake .import85-heading p,#intake .import85-work p{margin:.35rem 0 .7rem;color:#456158;line-height:1.55}
+#intake .import85-heading p,#intake .import85-work p{margin:.35rem 0 .7rem;color:#76543b;line-height:1.55}
 #intake .import85-kicker{font-size:.68rem;letter-spacing:.13em;font-weight:750;margin:0!important}
 #intake .import85-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
 #intake .import85-choices button{min-width:0;display:flex;align-items:center;text-align:left;gap:11px;padding:14px 12px;background:white;color:var(--ink85);border:1px solid var(--line85);border-radius:12px}
 #intake .import85-choices button[aria-pressed=true]{background:var(--soft85);border-color:var(--accent85);box-shadow:inset 0 0 0 1px var(--accent85)}
 #intake .import85-choices strong,#intake .import85-choices small{display:block}
 #intake .import85-choices strong{font-size:1rem;line-height:1.35}
-#intake .import85-choices small{font-size:.77rem;color:#456158;margin-top:.2rem}
-#intake .import85-num{display:grid;place-content:center;flex:0 0 2rem;height:2rem;border-radius:9px;background:#e5f1ea;font-weight:750;font-size:.78rem}
+#intake .import85-choices small{font-size:.77rem;color:#76543b;margin-top:.2rem}
+#intake .import85-num{display:grid;place-content:center;flex:0 0 2rem;height:2rem;border-radius:9px;background:#ffe4d2;font-weight:750;font-size:.78rem}
 #intake .import85-work{padding:clamp(11px,2.5vw,20px);border:1px solid var(--line85);border-radius:12px}
 #intake .import85-work h3{margin:0;font-size:1.06rem}
-#intake .import85-drop{padding:13px;background:var(--soft85);border:1px dashed #679782;border-radius:10px;gap:4px}
-#intake .import85-drop span,#intake .import85-minor{font-size:.83rem;color:#456158}
+#intake .import85-drop{padding:13px;background:var(--soft85);border:1px dashed #ba755d;border-radius:10px;gap:4px}
+#intake .import85-drop span,#intake .import85-minor{font-size:.83rem;color:#76543b}
 #intake textarea{width:100%;min-width:0;resize:vertical}
 #intake .import85-minor,#intake .import85-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:.65rem 0}
-#intake .import85-outline,#intake .import85-text-button{display:inline-flex;align-items:center;color:var(--ink85);background:#fff;border:1px solid #9fbaae;font-weight:650;border-radius:7px;padding:8px;cursor:pointer}
+#intake .import85-outline,#intake .import85-text-button{display:inline-flex;align-items:center;color:var(--ink85);background:#fff;border:1px solid #d4a897;font-weight:650;border-radius:7px;padding:8px;cursor:pointer}
 #intake input:focus-visible+span,#intake button:focus-visible,#intake textarea:focus-visible,#intake summary:focus-visible,#intake label:has(+input:focus-visible){outline:2px solid var(--accent85);outline-offset:3px}
 #intake .import85-visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 #intake #thumb-box85{display:flex;align-items:center;gap:10px;margin:10px 0}
 #intake #thumb85{max-width:85px;max-height:90px;object-fit:contain;border:1px solid var(--line85);border-radius:5px}
 #intake .import85-steps{padding-inline-start:1.35rem;margin:.55rem 0}
-#intake .import85-steps>li{padding:9px 0 12px;border-bottom:1px solid #e5ede8}
+#intake .import85-steps>li{padding:9px 0 12px;border-bottom:1px solid #eee1d8}
 #intake .import85-steps>li:last-child{border:0}
 #intake .import85-results:empty{display:none}
-#intake #review85{background:#f6f9f7;padding:10px;border-radius:9px;border:1px solid var(--line85)}
+#intake #review85{background:#fcf7f3;padding:10px;border-radius:9px;border:1px solid var(--line85)}
 #intake #list84{padding-inline-start:20px}
 #intake input[type=file]{max-width:100%}
 @media(max-width:560px){
@@ -300,39 +300,39 @@ main[data-current-view="import"] #receipt{display:none!important}
  #intake .import85-workhead{align-items:center}
 }
 #intake #paste85{min-height:48px;height:48px;resize:none}
-#intake .import85-minor a{color:#216453;text-underline-offset:2px}
+#intake .import85-minor a{color:#c34d12;text-underline-offset:2px}
 </style>
   <style>
-body{background:#f5f3ed;color:#203b34;font-family:system-ui,sans-serif}main{max-width:1100px}
-.mast{background:#19473d;color:#fff;border-radius:16px;padding:22px 26px;display:flex;align-items:center;justify-content:space-between;gap:12px}.mast h1{font-size:clamp(21px,4vw,32px)}.mast small{color:#c6ddd4}.mast button{background:#f7e3ab;color:#25392c;font-weight:700}
-#views{display:flex;gap:5px;border-bottom:1px solid #c6cec4;margin:14px 0 0;padding-bottom:5px}#views button{background:transparent;color:#385548}#views button[aria-pressed=true]{background:#215549;color:white}
-#receipt{color:#355449;font-size:14px}section{border-color:#d8ded5;box-shadow:0 2px 7px #12351a09}button{background:#216453}.bookmark{display:inline-block;background:#eaf2ec;color:#215345;padding:9px 12px;border-radius:6px;font-weight:650}#intake details{margin-top:16px}#month84-panel{overflow-wrap:anywhere}#files84 label{min-width:0;max-width:100%}#files84 input{max-width:100%}#list84 li{margin:.45rem 0;padding:.5rem;border:1px solid #d8ded5;border-radius:.4rem}#list84 div{font-size:.92rem}#month-grid button.has-events{background:#e2f0e7;border-color:#91b5a1}#month-grid button[aria-pressed=true]{background:#bde1ca;outline-color:#285d43}#schedule .step>summary{list-style:none;font-size:1.45rem}#schedule summary::marker{content:""}
-#month-grid{gap:4px}#month-grid .calendar-week>time{box-sizing:border-box;display:grid;place-items:center;min-height:58px;padding:7px 0;border:1px solid #92a99e;border-radius:7px;background:#fff;color:#183b30;font-size:clamp(22px,3vw,30px);font-weight:700;line-height:1.2}#month-grid .calendar-week>time.adjacent{background:#eef1ee;color:#53655d;font-size:18px}#month-grid .sat{color:#18528a;background:#eef5fb}#month-grid .sun{color:#983d40;background:#fff3f3}#month-grid>span{padding:7px 0;border-radius:4px;background:#edf2ee}.schedule-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}.schedule-actions button{background:#fff;color:#245646;border:1px solid #7c998a;min-height:42px}.schedule-actions button[aria-pressed=true]{background:#205543;color:#fff}.schedule-actions label{display:flex;align-items:center;gap:5px;margin:0}.schedule-actions input{width:auto}#month-heading{font-size:1.55rem;margin:16px 0 4px}#month-grid .week-booking{padding:4px 0 7px;margin-bottom:4px}#month-grid .week-booking button{font-size:15px}#views{flex-wrap:wrap}#schedule label[hidden]{display:none}@media(max-width:600px){#month-grid{gap:2px}#month-grid .calendar-week>time{min-height:44px;border-radius:4px}#month-grid .calendar-week>time.adjacent{font-size:15px}.mast{padding:15px;flex-wrap:wrap}#views button{padding:8px}.schedule-actions label{flex-basis:100%}}.calendar-week{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:inherit;isolation:isolate}#month-grid .calendar-week>time{grid-row:1/-1;display:block;min-height:52px;padding-top:5px}#month-grid .booking-band{display:block;min-width:0;min-height:30px;margin:0 2px 5px;border:0;border-radius:5px;padding:4px 6px;background:#24507a;color:white;font-size:14px;font-weight:650;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;z-index:1}#month-grid .booking-band:focus-visible{outline:3px solid #d59524;outline-offset:-2px}</style><style>[hidden]{display:none!important}
+body{background:#fff6eb;color:#38271b;font-family:system-ui,sans-serif}main{max-width:1100px}
+.mast{background:#ac400e;color:#fff;border-radius:16px;padding:22px 26px;display:flex;align-items:center;justify-content:space-between;gap:12px}.mast h1{font-size:clamp(21px,4vw,32px)}.mast small{color:#ffe7db}.mast button{background:#ffe4d4;color:#ac400e;font-weight:700}
+#views{display:flex;gap:5px;border-bottom:1px solid #e5d8cd;margin:14px 0 0;padding-bottom:5px}#views button{background:transparent;color:#574036}#views button[aria-pressed=true]{background:#c34d12;color:white}
+#receipt{color:#563e33;font-size:14px}section{border-color:#efddc8;box-shadow:0 2px 7px #6b38200b}button{background:#c34d12}.bookmark{display:inline-block;background:#fff0d9;color:#533021;padding:9px 12px;border-radius:6px;font-weight:650}#intake details{margin-top:16px}#month84-panel{overflow-wrap:anywhere}#files84 label{min-width:0;max-width:100%}#files84 input{max-width:100%}#list84 li{margin:.45rem 0;padding:.5rem;border:1px solid #efddc8;border-radius:.4rem}#list84 div{font-size:.92rem}#month-grid button.has-events{background:#f0e6e2;border-color:#b89b8e}#month-grid button[aria-pressed=true]{background:#e1c8bd;outline-color:#5d3828}#schedule .step>summary{list-style:none;font-size:1.45rem}#schedule summary::marker{content:""}
+#month-grid{gap:4px}#month-grid .calendar-week>time{box-sizing:border-box;display:grid;place-items:center;min-height:58px;padding:7px 0;border:1px solid #ad978e;border-radius:7px;background:#fff;color:#3b2318;font-size:clamp(22px,3vw,30px);font-weight:700;line-height:1.2}#month-grid .calendar-week>time.adjacent{background:#f4eeea;color:#69574f;font-size:18px}#month-grid .sat{color:#18528a;background:#eef5fb}#month-grid .sun{color:#983d40;background:#fff3f3}#month-grid>span{padding:7px 0;border-radius:4px;background:#f3eeec}.schedule-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0}.schedule-actions button{background:#fff;color:#563324;border:1px solid #9e8377;min-height:42px}.schedule-actions button[aria-pressed=true]{background:#553020;color:#fff}.schedule-actions label{display:flex;align-items:center;gap:5px;margin:0}.schedule-actions input{width:auto}#month-heading{font-size:1.55rem;margin:16px 0 4px}#month-grid .week-booking{padding:4px 0 7px;margin-bottom:4px}#month-grid .week-booking button{font-size:15px}#views{flex-wrap:wrap}#schedule label[hidden]{display:none}@media(max-width:600px){#month-grid{gap:2px}#month-grid .calendar-week>time{min-height:44px;border-radius:4px}#month-grid .calendar-week>time.adjacent{font-size:15px}.mast{padding:15px;flex-wrap:wrap}#views button{padding:8px}.schedule-actions label{flex-basis:100%}}.calendar-week{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));column-gap:inherit;isolation:isolate}#month-grid .calendar-week>time{grid-row:1/-1;display:block;min-height:52px;padding-top:5px}#month-grid .booking-band{display:block;min-width:0;min-height:30px;margin:0 2px 5px;border:0;border-radius:5px;padding:4px 6px;background:#24507a;color:white;font-size:14px;font-weight:650;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;z-index:1}#month-grid .booking-band:focus-visible{outline:3px solid #d59524;outline-offset:-2px}</style><style>[hidden]{display:none!important}
 #planner .schedule-actions{margin-bottom:8px}
 #planner .period{align-items:center;gap:6px}
 #planner .period button{font-size:20px;min-width:40px;padding:6px 12px}
 #planner #shareMonth{font-size:14px}
 #view-month{width:158px}
 #rankStats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0}
-#rankStats div{background:#eef5f0;border-radius:10px;padding:12px;color:#406357;font-size:13px}
-#rankStats b{display:block;font-size:20px;color:#163d33}
-#rankConfig{padding:10px 0;border-bottom:1px solid #dae4df;font-size:14px}
+#rankStats div{background:#fff2e9;border-radius:10px;padding:12px;color:#765446;font-size:13px}
+#rankStats b{display:block;font-size:20px;color:#763821}
+#rankConfig{padding:10px 0;border-bottom:1px solid #e5ddd9;font-size:14px}
 #rankConfig summary{cursor:pointer;font-weight:650}
 #initial{margin:12px 0}
 #initial input[type=number]{width:90px}
 #warning:not(:empty),#dayError:not(:empty){background:#fff1db;color:#843716;padding:10px}
-#month-grid .calendar-week>.rankCell{grid-row:1/-1;display:flex;flex-direction:column;align-items:center;min-width:0;padding:6px 1px;border:1px solid #b4c8c0;background:white;border-radius:7px;color:#244338;font-size:13px;text-align:center;line-height:1.5}
-#month-grid .rankCell:hover{background:#e7f4ed}
+#month-grid .calendar-week>.rankCell{grid-row:1/-1;display:flex;flex-direction:column;align-items:center;min-width:0;padding:6px 1px;border:1px solid #cab9b2;background:white;border-radius:7px;color:#442d23;font-size:13px;text-align:center;line-height:1.5}
+#month-grid .rankCell:hover{background:#f4ebe7}
 #month-grid .rankCell time{font-size:23px;font-weight:700}
-#month-grid .rankCell .score{font-size:16px;font-weight:750;color:#205840}
+#month-grid .rankCell .score{font-size:16px;font-weight:750;color:#573121}
 #month-grid .rankCell .done{color:#235999}
 #month-grid .rankCell .result{font-weight:bold;color:#894513}
-#month-grid .rankCell .adjacent{font-size:17px;color:#637970}
+#month-grid .rankCell .adjacent{font-size:17px;color:#7e685e}
 #month-grid .calendar-week>.rankCell:disabled{opacity:.75}
-#month-grid .calendar-week>.rankCell.current{box-shadow:inset 0 0 0 2px #278462}
+#month-grid .calendar-week>.rankCell.current{box-shadow:inset 0 0 0 2px #824429}
 #month-grid .rankCell .memo{width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #month-grid .calendar-week>time small{display:block;font-size:12px;overflow-wrap:anywhere}
-#editor{width:min(480px,95vw);max-height:94dvh;border:none;color:#183b32;border-radius:18px;padding:20px}
+#editor{width:min(480px,95vw);max-height:94dvh;border:none;color:#3b2318;border-radius:18px;padding:20px}
 #editor::backdrop{background:#112d2880}
 #editor .flex{justify-content:space-between;align-items:center}
 #editor h2{margin:0}
@@ -340,7 +340,7 @@ body{background:#f5f3ed;color:#203b34;font-family:system-ui,sans-serif}main{max-
 #editor input,#editor select,#editor textarea{width:100%;min-height:40px;height:auto;font-size:16px}
 #editor .pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 #editor p,#forecast{font-size:14px;line-height:1.6}
-#editor #projection{padding:10px;background:#edf5ef;border-radius:8px}
+#editor #projection{padding:10px;background:#fff2e9;border-radius:8px}
 #saveDay{width:100%}
 @media(max-width:680px){
 main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
@@ -350,19 +350,19 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
 #planner .schedule-actions button{font-size:13px;padding:6px}
 }
 </style><style>
-#month-grid time .public-score{display:block;font-size:clamp(13px,3vw,19px);line-height:1.6;color:#205345}
+#month-grid time .public-score{display:block;font-size:clamp(13px,3vw,19px);line-height:1.6;color:#9e4209}
 #month-grid time .public-keep,#month-grid time .public-up,#month-grid time .public-down{
  display:block;width:calc(100% - 6px);max-width:114px;margin:4px auto 0;padding:4px 0;
  color:#1d6a4a;background:#fff;border:1.5px solid #2e8b6e;border-radius:5px;font-weight:900;font-size:clamp(12px,2.1vw,17px);line-height:1.35;
  white-space:nowrap;box-shadow:0 2px 0 #0002;
 }
-#month-grid time .public-up{background:#7026a4;color:#fff;border-color:#7026a4}
+#month-grid time .public-up{background:#ffd45c;color:#653b00;border-color:#e5a620}
 #month-grid time .public-down{background:#b03a44;color:#fff;border-color:#b03a44}
 @media(max-width:500px){
  #month-grid time .public-score{font-size:11px}
  #month-grid time .public-keep,#month-grid time .public-up,#month-grid time .public-down{font-size:clamp(10px,3.1vw,14px);width:calc(100% - 2px);padding:5px 0}
 }
-</style><style>#forecast div{white-space:pre-line;margin:8px 0;padding:9px;background:#f2f6f4;border-radius:7px;font-size:12px}#forecast div::first-line{font-size:16px;font-weight:bold;color:#174d3b}#borderInfo{display:block;margin-bottom:8px}</style><style>
+</style><style>#forecast div{white-space:pre-line;margin:8px 0;padding:9px;background:#fbf4ed;border-radius:7px;font-size:12px}#forecast div::first-line{font-size:16px;font-weight:bold;color:#863608}#borderInfo{display:block;margin-bottom:8px}</style><style>
 @media print{#month-grid{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style><style>
 #month-grid time .public-rank{display:block;color:#243c50;font:800 clamp(14px,2vw,18px)/1.45 system-ui,sans-serif;margin:1px auto;white-space:nowrap}
@@ -372,7 +372,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
 #cloudPanel{margin:10px 0;padding:8px 12px}
 #cloudPanel summary{cursor:pointer;margin:8px 0;font-weight:650}
 #cloudPanel input{max-width:100%}
-#syncLabel{color:#245749;overflow-wrap:anywhere}
+#syncLabel{color:#573324;overflow-wrap:anywhere}
 #cloudPanel label{max-width:100%}
 #cloudPanel .sync-bar{display:flex;align-items:center;gap:10px;min-height:44px}
 #cloudPanel .sync-bar strong{white-space:nowrap}
@@ -381,30 +381,30 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
 #cloudPanel .sync-alert{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px;padding:8px 10px;border-radius:8px;background:#fff4da;color:#6b4a12;font-size:14px}
 #cloudPanel .sync-alert:has(#eventSync:empty){display:none}
 #cloudPanel .sync-alert #eventSync{flex:1;min-width:180px}
-#cloudDetails{border-top:1px solid #d8ded5;margin-top:6px;padding-top:2px}
+#cloudDetails{border-top:1px solid #efddc8;margin-top:6px;padding-top:2px}
 #cloudDetails .danger-zone{border-top:1px solid #e5c4c4;margin-top:14px;padding-top:10px}
 @media(max-width:560px){#cloudPanel .sync-bar{flex-wrap:wrap}#cloudPanel .sync-bar #syncLabel{flex-basis:calc(100% - 64px)}}
-#public-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:#456158;border-top:1px solid #d8ded5;border-bottom:1px solid #d8ded5;padding:8px 2px;margin:6px 0 10px;line-height:1.6}
-#public-legend b{color:#183b30}
-.public-export{max-width:980px;margin:auto;padding:clamp(10px,3vw,24px);font-family:system-ui,"Noto Sans JP",sans-serif;color:#183b30}
+#public-legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:#76543b;border-top:1px solid #efddc8;border-bottom:1px solid #efddc8;padding:8px 2px;margin:6px 0 10px;line-height:1.6}
+#public-legend b{color:#3b2318}
+.public-export{max-width:980px;margin:auto;padding:clamp(10px,3vw,24px);font-family:system-ui,"Noto Sans JP",sans-serif;color:#3b2318}
 .public-export h1{font-size:clamp(22px,4vw,32px);margin:0 0 4px}
-.public-export .public-sub{color:#456158;margin:0 0 6px;line-height:1.6}
+.public-export .public-sub{color:#76543b;margin:0 0 6px;line-height:1.6}
 </style><style>
-#weekCheck{padding:12px;background:#f1f6f3;border-radius:10px;margin:10px 0}
+#weekCheck{padding:12px;background:#fcf0e7;border-radius:10px;margin:10px 0}
 #weekCheck .flex{align-items:center}#weekCheck p{margin:6px 0;font-size:14px}
-#weekFlag{color:#155740}#weekFlag.due{color:#904117}
+#weekFlag{color:#552917}#weekFlag.due{color:#904117}
 #weekItems{max-height:200px;overflow:auto;line-height:1.9;overflow-wrap:anywhere}
 #revisedPlans>div{background:#fff4da;padding:10px;margin-top:8px;border-radius:6px}
-</style><style>#forecast div{line-height:1.7;border-left:4px solid #1766ab;padding-left:12px}#forecast div:nth-child(2){border-color:#ad5400}#forecast div:nth-child(3){border-color:#bc164b}#editor details{font-size:13px}</style><style>#study{padding:12px;background:#f2f7f6;border-radius:10px;margin:10px 0;font-size:14px;line-height:1.65}#study summary{cursor:pointer;font-weight:bold}#study details,#study label{display:block;margin-top:10px}#studyResults>div{background:white;padding:10px;border-radius:8px;margin:6px 0}#study p{margin:6px 0}#studyDays{white-space:pre-line;max-height:220px;overflow:auto}</style><style id="rankListCSS86">
+</style><style>#forecast div{line-height:1.7;border-left:4px solid #1766ab;padding-left:12px}#forecast div:nth-child(2){border-color:#ad5400}#forecast div:nth-child(3){border-color:#bc164b}#editor details{font-size:13px}</style><style>#study{padding:12px;background:#fff5ef;border-radius:10px;margin:10px 0;font-size:14px;line-height:1.65}#study summary{cursor:pointer;font-weight:bold}#study details,#study label{display:block;margin-top:10px}#studyResults>div{background:white;padding:10px;border-radius:8px;margin:6px 0}#study p{margin:6px 0}#studyDays{white-space:pre-line;max-height:220px;overflow:auto}</style><style id="rankListCSS86">
 #planTable{margin:18px 0}
-#rankShareDialog{width:min(760px,calc(100vw - 20px));max-height:91dvh;padding:0;border:1px solid #c8d8d0;border-radius:18px;color:#173732}
+#rankShareDialog{width:min(760px,calc(100vw - 20px));max-height:91dvh;padding:0;border:1px solid #daccc6;border-radius:18px;color:#372117}
 #rankShareDialog::backdrop{background:#172c29a6}
-.rank-share-toolbar{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:12px 16px;background:#fff;border-bottom:1px solid #dce5df}
+.rank-share-toolbar{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:12px 16px;background:#fff;border-bottom:1px solid #ecdac6}
 .rank-share-body{padding:14px}
 .rank-sheet,.rank-sheet *{box-sizing:border-box}
-.rank-sheet{--ink:#18332d;--muted:#506660;--line:#d4e2db;color:var(--ink);font-family:system-ui,"Noto Sans JP",sans-serif;font-size:15px;line-height:1.5}
-.rank-sheet .rank-hero{padding:18px clamp(12px,3vw,26px);border:1px solid #c9e0d5;background:#e8f3ec;border-radius:16px;margin-bottom:12px}
-.rank-sheet .rank-kicker{font-size:.78rem;font-weight:800;letter-spacing:.12em;margin:0;color:#355c50}
+.rank-sheet{--ink:#3d2a24;--muted:#71625a;--line:#ecdac6;color:var(--ink);font-family:system-ui,"Noto Sans JP",sans-serif;font-size:15px;line-height:1.5}
+.rank-sheet .rank-hero{padding:18px clamp(12px,3vw,26px);border:1px solid #f0c891;background:#fff2dd;border-radius:16px;margin-bottom:12px}
+.rank-sheet .rank-kicker{font-size:.78rem;font-weight:800;letter-spacing:.12em;margin:0;color:#5d4034}
 .rank-sheet .rank-month{font-size:clamp(1.55rem,5vw,2.25rem);line-height:1.25;margin:.12em 0;color:var(--ink)}
 .rank-sheet .rank-intro{font-size:.85rem;margin:.55em 0 0;color:var(--muted)}
 .rank-sheet .rank-totals{list-style:none;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:0;margin:0 0 17px}
@@ -413,36 +413,37 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
 .rank-sheet .rank-total b{font-weight:800;font-size:1.05rem}
 .rank-sheet .rank-total span{font-size:.82rem}
 .rank-sheet .rank-week{margin:0 0 15px;border:1px solid var(--line);border-radius:12px;background:#fff;overflow:hidden}
-.rank-sheet .rank-week h3{margin:0;padding:8px 13px;background:#f2f6f3;border-bottom:1px solid var(--line);font-size:.92rem;color:#36554c}
+.rank-sheet .rank-week h3{margin:0;padding:8px 13px;background:#fff0da;border-bottom:1px solid var(--line);font-size:.92rem;color:#6f4d3e}
 .rank-sheet .rank-days{list-style:none;padding:0;margin:0}
-.rank-sheet .rank-day{border-inline-start:4px solid var(--tone-border,#e1e8e4)}
-.rank-sheet .rank-day+.rank-day{border-top:1px solid #e3ebe6}
+.rank-sheet .rank-day{border-inline-start:4px solid var(--tone-border,#e9ddd5)}
+.rank-sheet .rank-day+.rank-day{border-top:1px solid #ede4dd}
 .rank-sheet .rank-row{min-width:0;display:grid;grid-template-columns:6.4rem minmax(6.7rem,auto) minmax(0,1fr);align-items:center;gap:8px 13px;padding:9px 12px}
 .rank-sheet .rank-date{display:flex;align-items:center;gap:7px;white-space:nowrap;font-size:1.12rem;font-weight:800;font-variant-numeric:tabular-nums}
-.rank-sheet .rank-dow{min-width:1.9em;padding:.12em .22em;border-radius:6px;text-align:center;font-size:.82em;background:#eef1ef;color:#456056}
+.rank-sheet .rank-dow{min-width:1.9em;padding:.12em .22em;border-radius:6px;text-align:center;font-size:.82em;background:#f1ece8;color:#634c42}
 .rank-sheet .rank-dow[data-weekday="6"]{background:#e0eeff;color:#154b88}
 .rank-sheet .rank-dow[data-weekday="0"]{background:#ffe8ea;color:#922b43}
 .rank-sheet .rank-dow[data-weekday="1"]{background:#ffedd5;color:#7c3609}
 .rank-sheet .rank-day[data-weekday="6"]{background:#f7faff}
 .rank-sheet .rank-day[data-weekday="0"]{background:#fff8f9}
 .rank-sheet .rank-day[data-weekday="1"]{background:#fffaf3}
-.rank-sheet .rank-day[aria-current="date"]{box-shadow:inset 0 0 0 2px #267557}
-.rank-sheet .rank-today{font-size:.69rem;font-weight:800;color:#236249}
+.rank-sheet .rank-day[aria-current="date"]{box-shadow:inset 0 0 0 2px #743e27}
+.rank-sheet .rank-today{font-size:.69rem;font-weight:800;color:#613624}
 .rank-sheet .rank-pill{justify-self:start;white-space:nowrap;padding:.22em .65em;border:1px solid var(--tone-border);border-radius:999px;background:var(--tone-bg);color:var(--tone-text);font-size:1rem;font-weight:800}
-.rank-sheet .rank-note{margin:0;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap;color:#3e534d;font-size:.88rem}
-.rank-sheet [data-goal],#month-grid [data-goal]{--tone-bg:#edf1ee;--tone-text:#495e54;--tone-border:#d9e3dd}
-.rank-sheet [data-goal="2"],#month-grid [data-goal="2"]{--tone-bg:#e8f3ec;--tone-text:#205345;--tone-border:#b9d8c6}
-.rank-sheet [data-goal="4"],#month-grid [data-goal="4"]{--tone-bg:#bfe3d0;--tone-text:#174d3b;--tone-border:#8ac3a5}
-.rank-sheet [data-goal="6"],#month-grid [data-goal="6"]{--tone-bg:#216453;--tone-text:#fff;--tone-border:#216453}
+.rank-sheet .rank-note{margin:0;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap;color:#56433b;font-size:.88rem}
+.rank-sheet [data-goal],#month-grid [data-goal]{--tone-bg:#f1ede9;--tone-text:#665d58;--tone-border:#ded6cf}
+.rank-sheet [data-goal="2"],#month-grid [data-goal="2"]{--tone-bg:#fff2dd;--tone-text:#9e4209;--tone-border:#efc084}
+.rank-sheet [data-goal="4"],#month-grid [data-goal="4"]{--tone-bg:#ffc28e;--tone-text:#863608;--tone-border:#ed9858}
+.rank-sheet [data-goal="6"],#month-grid [data-goal="6"]{--tone-bg:#c34d12;--tone-text:#fff;--tone-border:#c34d12}
 .rank-sheet [data-goal="skip"],#month-grid [data-goal="skip"]{--tone-bg:#eef1f4;--tone-text:#4d5d6b;--tone-border:#9fb0bd}
 .rank-sheet .rank-day .rank-tools{display:flex;align-items:start;gap:8px;padding:0 12px 7px;min-width:0}
-.rank-sheet .rank-tools button{flex:none;background:none;border:1px solid #a4bdb0;color:#305b4b;border-radius:6px;margin:0;padding:4px 10px;font-size:.78rem}
+.rank-sheet .rank-tools button{flex:none;background:none;border:1px solid #c0aaa1;color:#5c3d2f;border-radius:6px;margin:0;padding:4px 10px;font-size:.78rem}
 .rank-sheet .rank-tools details{min-width:0;color:var(--muted);font-size:.86rem}
 .rank-sheet .rank-tools summary{padding:3px 2px;cursor:pointer;font-weight:600}
 .rank-sheet .rank-metrics{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;margin:6px 0}
 .rank-sheet .rank-metrics dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .rank-sheet .rank-empty{margin:16px 0;padding:12px;border:1px dashed var(--line);border-radius:10px}
 .rank-sheet :focus-visible{outline:3px solid #135a87;outline-offset:2px}
+.rank-sheet [data-goal="skip"] .rank-pill{border-style:dashed}
 @media(max-width:460px){
  .rank-sheet .rank-row{grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:8px}
  .rank-sheet .rank-note{grid-column:1/-1}
@@ -459,23 +460,215 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
 }
 
 #month-grid .calendar-week>time:is([data-goal="2"],[data-goal="4"],[data-goal="6"],[data-goal="skip"]){background:var(--tone-bg);border-color:var(--tone-border)}
-#month-grid .calendar-week>time[data-goal="6"]{background:#dcefe2;box-shadow:inset 0 0 0 1px #8ac3a5}
+#month-grid .calendar-week>time[data-goal="6"]{background:#fbe0d4;box-shadow:inset 0 0 0 1px #ed9858}
 #month-grid .calendar-week>time[data-goal="skip"] .public-score{border-style:dashed}
 #month-grid .calendar-week>time[data-goal] .public-score{display:block;margin:3px auto;width:fit-content;min-width:min(2.1em,100%);max-width:calc(100% - 4px);padding:0 .12em;border:1px solid var(--tone-border);border-radius:999px;background:var(--tone-bg);color:var(--tone-text);font-weight:800;font-variant-numeric:tabular-nums;font-size:clamp(12px,3vw,19px);line-height:1.45;white-space:nowrap}
-#month-grid .calendar-week>time[data-goal="skip"] .public-score{font-size:clamp(10px,2.8vw,17px)}
-#month-grid time:not([data-goal]) .public-score{color:#506660;font-weight:600}
-#month-grid .mon{color:#183b30;background:#e4ede6}
+#month-grid .calendar-week>time[data-goal="skip"] .public-score{border-style:dashed;font-size:clamp(10px,2.8vw,17px)}
+#month-grid time:not([data-goal]) .public-score{color:#71625a;font-weight:600}
+#month-grid .mon{color:#3b2318;background:#ffedd5}
 .rank-sheet .rank-notes{display:grid;gap:5px;min-width:0}
-.rank-sheet .rank-note-label{display:inline-block;padding:0 .35em;margin-inline-end:.35em;border-radius:4px;background:#e6eee9;color:#34574a;font-size:.76rem;font-weight:750;vertical-align:baseline}
+.rank-sheet .rank-note-label{display:inline-block;padding:0 .35em;margin-inline-end:.35em;border-radius:4px;background:#fae4d5;color:#854632;font-size:.76rem;font-weight:750;vertical-align:baseline}
 .rank-sheet .rank-note-text{white-space:pre-wrap;overflow-wrap:anywhere}
 .rank-sheet .rank-note{white-space:normal}
-.rank-share-toolbar .rank-share-notice{flex-basis:100%;font-size:.83rem;color:#506660;margin:0}
+.rank-share-toolbar .rank-share-notice{flex-basis:100%;font-size:.83rem;color:#71625a;margin:0}
 @media(max-width:460px){.rank-sheet .rank-notes{grid-column:1/-1}}
 </style>
-</head>
+
+<style id="warmDesignB">
+:root{--surface:#fffdf9;--cream:#fff6eb;--brand:#c34d12;--brand-dark:#ac400e;--border:#f0ddc8;--ink:#38271b;--muted:#7b5b43}
+main{max-width:1160px;padding:16px 20px}
+body{background:var(--cream);color:var(--ink);font-size:15px}
+.mast{background:linear-gradient(110deg,#ac400e,#d66a22);padding:14px 20px;border-radius:16px;min-height:70px}
+.mast h1{font-size:clamp(21px,3vw,28px);letter-spacing:.02em}
+.mast small{font-size:11px;color:#f9ded1}
+.mast button{min-height:40px;background:#fff0d9;color:#ac400e;padding:9px 14px}
+#cloudPanel{margin:8px 0;padding:4px 12px;border-radius:10px}
+#cloudPanel .sync-bar{min-height:36px;gap:8px;font-size:13px}
+#cloudPanel .sync-bar button{padding:6px 12px;min-height:33px;background:#ede2d9;color:#624a40}
+#cloudDetails:not([open]){display:none}
+#views{margin:8px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:0;border:0}
+#views button{min-height:43px;padding:9px;font-weight:750;border:1px solid #efdbc7;background:#fffdf9;border-radius:9px;color:#684c3e}
+#views button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+#receipt{font-size:12px;margin:8px 2px;color:var(--muted)}
+#schedule{margin-top:10px;padding:14px 16px;background:#fff}
+#schedule .step>summary{font-size:1.18rem;padding:1px 3px}
+#weekCheck{padding:7px 10px;margin:8px 0;border:1px solid #ebd8c9;background:#fff7ed}
+#weekCheck .flex{gap:7px;align-items:center}#weekCheck p{margin:2px 0;font-size:12px;color:var(--muted)}
+#weekCheck #openIntake{font-size:13px;padding:5px 9px;margin-left:auto}
+#weekCheck .due{color:#9e421e}
+#planner .schedule-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:7px 0;gap:6px}
+#planner .schedule-actions button{min-height:40px;background:#fffaf7;color:#763b2d;font-size:14px;font-weight:700;border-color:#d8b8a9}
+#planner .schedule-actions button[aria-pressed=true]{background:#c34d12;color:#fff;border-color:#c34d12}
+#planner .period{margin:5px 0;gap:6px}
+#planner .period button{background:#fff;color:#8e3f2c;border:1px solid #d2b6a9;min-height:36px}
+#planner #shareMonth{margin-left:auto;background:#c34d12;color:white;border-color:#c34d12}
+#rankShareBar86{justify-content:flex-end;gap:6px;margin-top:8px}
+#rankShareBar86 button{font-size:13px;min-height:37px}
+#rankShareBar86 button#previewRank86{background:#fff;color:#9a402c;border:1px solid #d6a28b}
+#rankStats{margin:8px 0;gap:8px}
+#rankStats div{border:1px solid #f4ddc2;background:#fff7ea;padding:9px 12px;color:#815c4b;line-height:1.25}
+#rankStats b{font-size:22px;color:#833923;margin-top:4px}
+#advanced-design{border:1px solid #f1d9ba;border-radius:9px;background:#fcf7f3;padding:8px 11px;font-size:13px}
+#advanced-design>summary{cursor:pointer;font-weight:700;color:#715344}
+#advanced-design[open] #study{margin-top:12px}
+#plan-help{font-size:13px;color:var(--muted);margin:9px 0 4px}
+#month-heading{font-size:1.35rem;margin:9px 0 4px}
+#month-grid .calendar-week>.rankCell{border-color:#e9d5c2;border-radius:8px;padding-top:8px}
+#month-grid .rankCell .score{font-size:18px;font-weight:850;color:#c34d12}
+#month-grid .rankCell .done{color:#235999}
+#month-grid .rankCell.current{box-shadow:inset 0 0 0 2px #b74f30}
+#month-grid .calendar-week>time:not(.adjacent){background:#fff;border-color:#efd9c1}
+#month-grid .calendar-week>time[data-goal="2"]{background:#fffaf2;border-color:#efc084}
+#month-grid .calendar-week>time[data-goal="4"]{background:#fff1e1;border-color:#eda76a}
+#month-grid .calendar-week>time[data-goal="6"]{background:#ffead9;border-color:#ed9858;box-shadow:none}
+#month-grid .calendar-week>time[data-goal="skip"]{background:#f3f5f7;border-color:#bdc6cc}
+#month-grid .calendar-week>time.sat{color:#18528a}
+#month-grid .calendar-week>time.sun{color:#983d40}
+#month-grid .calendar-week>time.mon{color:#874915}
+#month-grid>span.mon{background:#ffedd5;color:#7c3609}
+#public-notes{border:1px solid #efd9c1;border-radius:10px;padding:9px 12px;margin:9px 0;background:#fffaf2;color:#38271b}
+#public-notes h3{font-size:15px;margin:0 0 5px}
+.public-note-list{list-style:none;padding:0;margin:0}
+.public-note-list li{display:grid;grid-template-columns:50px 1fr;gap:8px;font-size:13px;padding:5px 2px}
+.public-note-list li+li{border-top:1px solid #eadbd0}
+.public-note-list b{color:#c34d12}
+#public-legend{font-size:11.5px;gap:1px 9px;padding:5px 2px;line-height:1.5}
+#intake{max-width:none;margin-top:10px;padding:18px}
+#intake .import85-heading h2{font-size:clamp(1.25rem,4vw,1.7rem)}
+#intake .import85-choices{margin:12px 0}
+#intake .import85-choices button{min-height:70px}
+#intake .import85-choices button[aria-pressed=true] .import85-num{background:#c34d12;color:#fff}
+#intake .import85-work{padding:16px}
+#intake .import85-drop{border:2px dashed #ca937d;background:#fff1e1}
+#intake .import85-work p{font-size:13px;color:#76543b}
+#editor{color:#38271b}
+#editor h2{font-size:22px}
+#editor #projection{border:1px solid #ead5c2;background:#ffebd2}
+.rank-sheet .rank-hero{background:#fff2dd}
+.rank-sheet .rank-totals{margin-bottom:12px}
+.rank-sheet .rank-total span{font-size:1rem;font-weight:750}
+.rank-sheet [data-goal="skip"] .rank-pill{border-style:dashed}
+@media(max-width:680px){
+ main{padding:7px}
+ .mast{padding:12px 13px;min-height:65px;flex-wrap:nowrap;align-items:center;gap:6px}
+ .mast h1{font-size:21px}
+ .mast small{font-size:10px}
+ .mast #top-import{display:none}
+ #cloudPanel .sync-bar{min-height:34px;font-size:11px}
+ #cloudPanel .sync-bar #syncLabel{flex-basis:auto}
+ #views{gap:4px;margin-top:7px}
+ #views button{font-size:13px;min-height:40px;padding:7px 3px}
+ #schedule{padding:8px;margin-top:8px}
+ #schedule .step>summary{font-size:17px;line-height:1.2}
+ #planner .schedule-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ #planner .schedule-actions button{font-size:13px;min-height:39px}
+ #weekCheck{padding:6px 7px;margin:6px 0}
+ #weekDate{font-size:11px}
+ #weekCheck .flex b{font-size:12px}
+ #weekCheck p{font-size:11px}
+ #weekCheck #openIntake{font-size:11px;padding:5px 7px}
+ #planner .period{gap:5px}
+ #planner .period button{min-width:35px;padding:4px 9px}
+ #planner #shareMonth{margin:0;padding:7px 9px}
+ #rankStats{gap:5px}
+ #rankStats div{padding:7px 8px;font-size:12px}
+ #rankStats b{font-size:20px}
+ #rankShareBar86{justify-content:flex-start}
+ #advanced-design{padding:5px 8px;font-size:12px}
+ #plan-help{font-size:12px;margin:6px 0}
+ #month-heading{font-size:1.3rem;margin:6px 0 3px}
+ #month-grid .rankCell .score{font-size:14px}
+ #month-grid .rankCell time{font-size:19px}
+ #month-grid .calendar-week>time{font-size:21px}
+ #month-grid .calendar-week>time .public-rank{font-size:14px}
+ #public-legend{font-size:11px}
+ #intake{padding:12px}
+ #intake .import85-work{padding:11px}
+ #intake .import85-choices button{min-height:58px}
+ #intake .import85-heading h2{font-size:1.35rem}
+ .rank-share-toolbar{padding:8px}
+}
+</style>
+
+<style id="designC">
+.proposal-app{--brand:#c34d12;--brand-dark:#bc4a10;--cream:#f7f4f0;--ink:#36291e}
+body{background:#fff5e9;color:#36291e}
+.proposal-app .mast{background:white;border:1px solid #efdbc7;color:#36291e;box-shadow:0 2px 7px #3f241008;border-radius:12px}
+.proposal-app .mast h1{letter-spacing:-.02em;color:#39271b;font-size:26px}
+.proposal-app .mast small{color:#896b51}
+.proposal-app .mast button{color:white;background:#c34d12}
+#views .nav-icon{font-size:18px;display:inline-flex;width:24px;justify-content:center;margin-right:8px}
+.nav-caption{font-size:10px;letter-spacing:.15em;color:#ffe5cd;font-weight:700;margin:6px 6px 9px}
+.nav-caption small{display:block;color:#fff8f5;margin-top:7px;font-size:13px;letter-spacing:0}
+.proposal-app #views{border:0}
+.proposal-app #views button[aria-pressed=true]{background:#ffdfbb;color:#7f2f08;border-color:#ffdfbb}
+#planner .schedule-actions button{border-color:#ecd9ce;background:#fff;color:#523d35}
+#planner .schedule-actions button[aria-pressed=true]{background:#fff0d9;color:#a73c0b;border:1px solid #dd792e;box-shadow:inset 0 -3px 0 #c34d12}
+#rankStats div{background:#fff;border:1px solid #f2d9bf;box-shadow:inset 3px 0 0 #ef8b2c;padding:12px 14px}
+#rankStats b{color:#9d3c0e}
+#weekCheck{background:#fff6df;border-left:4px solid #e8a038}
+.proposal-app #schedule{box-shadow:0 1px 6px #4928190a;border:1px solid #ebd6bf;border-radius:12px}
+#month-grid .calendar-week>.rankCell{background:#fff;border-color:#ead8c7}
+#planTable .rank-sheet{max-width:900px;margin:auto}
+#planTable{margin:12px 0}
+@media(min-width:900px){
+ .proposal-app{display:grid;grid-template-columns:214px minmax(0,1fr);column-gap:18px;row-gap:4px;align-items:start;max-width:1430px;padding:18px 22px}
+ .proposal-app>.mast{grid-column:1/-1;grid-row:1}
+ .proposal-app>#views{grid-column:1;grid-row:2/span 12;position:sticky;top:12px;display:flex;flex-direction:column;padding:15px 12px 18px;gap:8px;background:#bc4a10;border-radius:12px;margin-top:10px;min-height:480px}
+ .proposal-app>#views button{justify-content:flex-start;text-align:left;border:none;color:#ffffff;background:transparent;min-height:52px;font-size:15px;display:flex;align-items:center}
+ .proposal-app>#views button[aria-pressed=true]{background:#ffdfbb;color:#7f2f08}
+ .proposal-app>#cloudPanel,.proposal-app>#receipt,.proposal-app>section:not(#cloudPanel),.proposal-app>.layout{grid-column:2;min-width:0;width:auto;max-width:none}
+ .proposal-app>#cloudPanel{margin:10px 0 0}
+ .proposal-app>#receipt{margin:2px 0;font-size:11px}
+ .proposal-app>#schedule{margin:0;padding:16px}
+ .proposal-app #intake{margin:0}
+}
+@media(max-width:899px){
+ .nav-caption{display:none}
+ .proposal-app #views button{font-size:12px}
+ #views .nav-icon{font-size:15px;width:15px;margin-right:4px}
+}
+</style>
+<style id="orangeCTheme">
+.proposal-app .mast{border-top:4px solid #e6751c}
+.proposal-app .mast button{background:#c34d12}
+.proposal-app #cloudPanel{border-color:#efdbc7}
+.proposal-app #views button[aria-pressed=true]{background:#ffe0bc;color:#7a2e08}
+#rankStats div{box-shadow:inset 4px 0 0 #ee8728;background:#fffbf5}
+#month-grid .calendar-week>time[data-goal="6"]{background:#ffead9;border-color:#df8a49}
+#month-grid .calendar-week>time[data-goal="skip"] .public-score{border-style:dashed}
+#month-grid time .public-up{background:#ffd45c;color:#653b00;border-color:#e5a620;font-weight:900}
+#month-grid .rankCell .score{color:#c34d12}
+#month-grid .rankCell .done{color:#235999}
+#month-grid .rankCell .result[data-result="アップ"]{background:#ffd45c;color:#653b00;border:1px solid #e5a620;border-radius:5px;padding:0 5px;font-weight:850}
+#month-grid .rankCell .result[data-result="キープ"]{background:#f2fbf5;color:#1d6a4a;border:1px solid #2e8b6e;border-radius:5px;padding:0 5px}
+#month-grid .rankCell .result[data-result="ダウン"]{background:#b03a44;color:white;border-radius:5px;padding:0 5px}
+#intake .import85-choices button[aria-pressed=true]{background:#fff0d9;border-color:#df8239}
+#intake .import85-choices button[aria-pressed=true] .import85-num{background:#c34d12;color:#fff}
+#intake .import85-drop{background:#fff6e7;border-color:#e5ac74}
+@media(min-width:900px){
+ .proposal-app>#views{background:linear-gradient(155deg,#c44d10,#b4420c)}
+ .proposal-app>#views button{color:white}
+ .proposal-app>#views button[aria-pressed=true]{background:#ffe0bc;color:#7a2e08}
+}
+</style>
+<style id="v0811Layout">
+.proposal-app label{min-width:0;max-width:100%}
+.proposal-app input[type="file"]{min-width:0;max-width:100%}
+#month-grid{--public-day-height:146px}
+#rankShareBar86 #toggleRankAdmin{margin-right:auto;background:#fffaf2;border:1px solid #e7bb8e;color:#93400c}
+#rankShareBar86 #toggleRankAdmin[aria-pressed=true]{background:#ffdfbb;border-color:#d58443}
+#views button:focus-visible,#planner button:focus-visible{outline:3px solid #135a87;outline-offset:2px}
+#month-grid .calendar-week>time .public-rank.transition{font-size:clamp(10px,2.55vw,17px)}
+@media(max-width:680px){#month-grid{--public-day-height:140px}}
+@media(max-width:500px){#month-grid{--public-day-height:112px}}
+@media(max-width:380px){#month-grid .calendar-week>time .public-rank.transition{font-size:9px}#month-grid .calendar-week>time .public-rank:not(.transition){font-size:12px}#month-grid .calendar-week>time .public-up,#month-grid .calendar-week>time .public-keep,#month-grid .calendar-week>time .public-down{font-size:10px}}
+@media(max-width:899px){.proposal-app #views button{min-width:0;white-space:normal}}
+@media print{.public-export #month-grid{--public-day-height:112px}}
+</style></head>
   <body>
-    <main>
-      <header class="mast"><div><h1>IRIAM イベント手帳</h1><small>Event Collector · v0.8.10　管理用</small></div><button id="top-import">イベントを取り込む</button></header>
+    <main class="proposal-app">
+      <header class="mast"><div><h1>IRIAM イベント手帳</h1><small>イベントとランク計画 ・ v0.8.11</small></div><button id="top-import">＋ イベント取り込み</button></header>
 <section id="cloudPanel" aria-label="同期">
  <div class="sync-bar"><strong>同期</strong><span id="syncLabel" role="status">端末に保存中</span><button type="button" id="syncSettings" class="secondary" aria-expanded="false" aria-controls="cloudDetails">設定</button><button id="signOut06" hidden>ログアウト</button></div>
  <div class="sync-alert"><span id="eventSync" role="status"></span><button id="retryEvents" hidden>未同期のイベントを再送</button></div>
@@ -498,7 +691,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
   <details class="danger-zone"><summary>データ管理</summary><p>このブラウザの全月・全ランクの公式イベント、OCR編集データ、照合リスト、自分の予定を削除します。削除する前に、必要ならバックアップを保存してください。</p><button type="button" id="reset-data" class="danger">イベントと参加予定を削除</button></details>
  </details>
 </section>
-      <nav id="views" aria-label="表示切替"><button data-view="calendar">月間カレンダー</button><button data-view="import">取り込み</button><button data-view="tools">OCR・編集</button></nav>
+      <nav id="views" aria-label="表示切替"><div class="nav-caption">WORKSPACE <small>作業メニュー</small></div><button data-view="calendar"><span class="nav-icon">▦</span>月間計画</button><button data-view="import"><span class="nav-icon">⇣</span>取り込み</button><button data-view="tools"><span class="nav-icon">✓</span>照合・編集</button></nav>
       <p id="receipt" role="status">S1〜S3のイベントを取り込むと、ここに受信結果が表示されます。</p>
       <section id="intake" aria-labelledby="intake85-title">
   <div class="import85-heading">
@@ -749,7 +942,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
           </table>
         </div>
       </details></section>
-      <section id="schedule"><details class="step"><summary>参加スケジュール</summary>
+      <section id="schedule"><details class="step"><summary>月間計画</summary>
 <div id="weekCheck">
  <div class="flex"><b id="weekFlag"></b><span id="weekDate"></span><button id="openIntake">一覧を更新する</button></div>
  <p id="weekSummary"></p><details><summary>新規・変更・未確認のイベント</summary><ul id="weekItems"></ul></details>
@@ -757,16 +950,17 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
 </div>
 <div id="planner">
  <div class="schedule-actions">
-  <button data-mode="calendar">管理用</button><button data-mode="public">公開用</button><button data-mode="table">計画一覧</button><button data-mode="list">参加イベントを選ぶ</button>
+  <button data-mode="calendar">管理カレンダー</button><button data-mode="table">計画一覧</button><button data-mode="public">公開用</button><button data-mode="list">イベント選択</button>
  </div>
  <div class="flex period"><button id="beforeMonth" aria-label="前月">‹</button><input type="month" id="view-month" aria-label="表示月" min="2000-01" max="2100-12"><button id="afterMonth" aria-label="翌月">›</button><button id="shareMonth" hidden>公開用HTMLを保存</button></div>
  <div class="flex" id="rankShareBar86" hidden>
+  <button type="button" id="toggleRankAdmin" class="secondary" aria-pressed="false">編集・管理詳細を表示</button>
   <button type="button" id="previewRank86">ライバー向けプレビュー</button><button type="button" id="exportRank86">ライバー向けHTMLを保存</button>
  </div>
  <div id="planTable" hidden></div>
  <div id="manager">
   <div id="rankStats"></div>
-<details id="study"><summary>イベントとボーダーの関係を検証</summary>
+<details id="advanced-design"><summary>詳細設定・ボーダー分析</summary><details id="study"><summary>イベントとボーダーの関係を検証</summary>
 <label>対象ランク <select id="studyRank"><option>S1</option><option selected>S2</option><option>S3</option></select></label>
 <p id="coverage"></p>
 <b>平均絶対誤差　現行 → イベント補正後</b>
@@ -775,15 +969,14 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
 <details><summary>重なった日の内訳（直近28日分）</summary><p id="studyDays"></p></details>
 <details><summary>検証方法と注意点</summary><p>表示月を問わず、取り込み済みの対象イベントが1件以上あり、前日までの実測がある日を使います。参加予定以外も含み、未取得の日を開催ゼロとはみなしません。件数は取り込み漏れや後日の修正に左右されます。</p>
 <p>各日より前の同ランク・同スコアの実測3件以上で現行予測を再計算。直前の比較用履歴14〜56日分を件数の中央値より多い日とそれ以外に分け、各4日以上あれば試算します。実測÷予測の中央値が全体とどれだけ違うかに応じて予測を最大±20％調整します。</p>
-<p>各条件で比較できる直近7〜28日分を集計します。条件によって対象日は異なります。現在のイベント情報で過去を振り返るため、当時の取得状況や曜日の影響は切り分けられません。</p></details></details>
-  <details id="rankConfig"><summary>初期設定・ボーダー履歴</summary>
+<p>各条件で比較できる直近7〜28日分を集計します。条件によって対象日は異なります。現在のイベント情報で過去を振り返るため、当時の取得状況や曜日の影響は切り分けられません。</p></details></details><details id="rankConfig"><summary>初期設定・ボーダー履歴</summary>
    <form class="flex" id="initial"><label>起点日<input type="date" id="baseDate" required min="2000-01-01" max="2100-12-31"></label><label>ランク<select id="baseRank"></select></label><label>前日までの合計<input type="number" id="baseScore" min="0" max="36" required></label><label>残り日数<input type="number" id="baseLeft" min="0" max="6" required></label><label>スキパ残数<input type="number" id="basePass" min="0" max="10" required></label><button>起点を保存</button></form>
    <p>起点日のスキパ残数は月曜配布を含む使用前の枚数です。翌日から毎週月曜に1枚追加します。起点より前の記録は計算対象外です。</p>
    <div class="flex"><button id="updateHistory">今すぐ更新</button><span id="historyStatus" role="status"></span></div>
    <p>同ランク・同スコアの対象日より前の実測を使用します。3件未満は保留。3〜30件は従来方式（直近14件と同曜日8件の中央値の平均。同曜日が3件未満なら直近28件で代用）。31件以上は直近5件の中央値を2、従来予測を1の割合で合わせます。S2の＋6では、さらに曜日別の変動率を反映します。過去の誤差は各記録の直前までの履歴で計算します。起動時・画面復帰時・表示中5分ごとに自動取得します。</p>
    <p>公開先に合わせて保存先を選んでください。ライバー向けHTMLには備考が入り、公開用HTMLには入りません。</p>
-  </details>
-  <div id="warning" role="status"></div>
+  </details></details>
+<div id="warning" role="status"></div>
  </div>
  <dialog id="rankShareDialog" aria-label="ランク計画一覧のライバー向けプレビュー">
   <div class="rank-share-toolbar"><button type="button" id="closeRank86">閉じる</button><button type="button" id="exportRankPreview86">ライバー向けHTMLを保存</button><p class="rank-share-notice">備考を含みます。スクショやHTMLは共有したい相手にだけ送ってください。</p></div>
@@ -808,7 +1001,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
         <div class="flex"><strong>S1〜S3対象</strong>
         <label hidden>表示<select id="schedule-mode"><option value="table">計画一覧</option><option value="public">公開用</option><option value="calendar" selected>月間カレンダー</option><option value="list">週ごとにイベントを選ぶ</option></select></label>
         <label id="week-label">開催週<select id="schedule-week"></select></label></div>
-        <p id="plan-help" role="status"></p><div id="month-board"><h3 id="month-heading"></h3><div id="public-legend" hidden><span><b>S2</b> その日のランク</span><span><b>S2→S3</b> 翌日にランクが変わる</span><span><b>+2 / +4 / +6</b> 目標スコア（濃いほど大きい）</span><span><b>スキパ</b> 休む日</span><span><b>キープ・アップ・ダウン</b> ランクの結果</span><span><b>紺の帯</b> 参加イベント</span><span>週は火曜始まり</span></div><div id="month-grid"></div>
+        <p id="plan-help" role="status"></p><div id="month-board"><h3 id="month-heading"></h3><div id="public-legend" hidden><span><b>S2</b> その日のランク</span><span><b>S2→S3</b> 翌日にランクが変わる</span><span><b>+2 / +4 / +6</b> スコア（実績優先）</span><span><b>スキパ</b> ランク集計を休む日</span><span><b>キープ・アップ・ダウン</b> ランクの結果</span><span><b>紺の帯</b> 参加イベント</span><span>週は火曜始まり</span></div><div id="month-grid"></div><div id="public-notes" hidden></div>
         <button type="button" id="undated" class="secondary">日付の要確認</button></div>
         <p id="weekly-status" role="status"></p><p id="schedule-count" role="status"></p><div id="schedule-results"></div></details></section>
     </main>
@@ -3749,7 +3942,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
         const {entry,before,score}=day;
         button.append(textNode("span",before.rank+" 残"+before.left),textNode("span",displayScore(score),"score"+(entry.actual!=null?" done":"")),
           textNode("span","計"+day.sum+" P"+day.pass));
-        if(day.result||day.shortage)button.append(textNode("span",day.shortage?"不足":day.result,"result"));
+        if(day.result||day.shortage){const badge=textNode("span",day.shortage?"不足":day.result,"result");badge.dataset.result=day.shortage?"不足":day.result;button.append(badge);}
         if(entry.note)button.append(textNode("span",entry.note,"memo"));
         button.title=date+"　計画 "+displayScore(day.plan)+"　実績 "+(entry.actual==null?"未入力":displayScore(entry.actual))+"　"+(entry.note||"");
         button.onclick=()=>editRank(date);return button;
@@ -3855,15 +4048,20 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
       function saveRankShare86(){
         const {month,sheet}=getRankShare86(),style=$("rankListCSS86").textContent;
         const html='<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+
-          month+' ランク計画一覧</title><style>body{background:#f3f7f4;margin:0}.rank-export{max-width:760px;margin:auto;padding:clamp(10px,3vw,24px)}@media print{body{background:#fff}.rank-export{max-width:none;padding:0}}'+
+          month+' ランク計画一覧</title><style>body{background:#fff6eb;margin:0}.rank-export{max-width:760px;margin:auto;padding:clamp(10px,3vw,24px)}@media print{body{background:#fff}.rank-export{max-width:none;padding:0}}'+
           style+'</style></head><body><main class="rank-export">'+sheet.outerHTML+'</main></body></html>';
         const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([html],{type:"text/html;charset=utf-8"}));
         a.download=month+"-rank-plan-for-streamer.html";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
       }
       $("exportRank86").onclick=$("exportRankPreview86").onclick=saveRankShare86;
+      let showRankAdmin=false;
+      $("toggleRankAdmin").onclick=()=>{showRankAdmin=!showRankAdmin;refreshMonthView();};
       function drawManagement(mode,first,last){
         const manage=mode==="calendar"||mode==="table";
-        $("manager").hidden=!manage;$("planTable").hidden=mode!=="table";$("shareMonth").hidden=mode!=="public";$("rankShareBar86").hidden=mode!=="table";
+        if(mode!=="table")showRankAdmin=false;
+        $("toggleRankAdmin").setAttribute("aria-pressed",String(showRankAdmin));
+        $("toggleRankAdmin").textContent=showRankAdmin?"編集・管理詳細を隠す":"編集・管理詳細を表示";
+        $("manager").hidden=mode!=="calendar" && !(mode==="table"&&showRankAdmin);$("planTable").hidden=mode!=="table";$("shareMonth").hidden=mode!=="public";$("rankShareBar86").hidden=mode!=="table";
         $("planTable").replaceChildren();$("rankStats").replaceChildren();$("warning").replaceChildren();
         if(manage || mode==="public")calculate(shiftDate(last,6));
         if(!manage)return;
@@ -3882,7 +4080,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
           $("warning").append("スキパ不足のため以降の計算を保留中です。 ",fix);
         }else if(last<planner.base.date)$("warning").textContent="計算開始日 "+planner.base.date+" より前です。";
         if(mode!=="table")return;
-        $("planTable").append(rankMonth86(activeMonth,first,last,false));
+        $("planTable").append(rankMonth86(activeMonth,first,last,!showRankAdmin));
       }
       $("shareMonth").onclick=()=>{
         const grid=$("month-grid").cloneNode(true);
@@ -3890,7 +4088,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
         const style=[...document.querySelectorAll("style")].map(el=>el.textContent).join("\n");
         const monthLabel=activeMonth.replace("-","年")+"月";
         const updated=new Date().toLocaleDateString("ja-JP",{timeZone:"Asia/Tokyo",year:"numeric",month:"long",day:"numeric"});
-        const html='<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+monthLabel+' ランク計画・参加イベント</title><style>body{background:#f3f7f4;margin:0}'+style+'</style></head><body><main class="public-export"><h1>'+monthLabel+' ランク計画・参加イベント</h1><p class="public-sub">各日のランク、目標スコア、参加イベントの一覧です。更新日：'+updated+'</p>'+legend.outerHTML+grid.outerHTML+'</main></body></html>';
+        const html='<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+monthLabel+' ランク計画・参加イベント</title><style>body{background:#fff6eb;margin:0}'+style+'</style></head><body><main class="public-export"><h1>'+monthLabel+' ランク計画・参加イベント</h1><p class="public-sub">各日のランク、スコア（実績優先）、参加イベントの一覧です。更新日：'+updated+'</p>'+legend.outerHTML+grid.outerHTML+$('public-notes').outerHTML+'</main></body></html>';
         const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([html],{type:"text/html"}));a.download=activeMonth+"-schedule.html";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
       };
 
@@ -3902,10 +4100,10 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
         const shared=$("schedule-mode").value==="public";
         const heights=dates.map(date=>{
           const day=timeline.get(date);
-          if(shared)return 152+Math.ceil((planner.entries[date]?.publicNote||"").length/3)*20;
+          if(shared)return 146;
           return 128+(day?.result||day?.shortage?22:0)+(day?.entry.note?22:0);
         });
-        week.style.gridTemplateRows=Math.max(...heights)+"px"+(items.length?" repeat("+items.length+",auto)":"");
+        week.style.gridTemplateRows=(shared?"var(--public-day-height)":Math.max(...heights)+"px")+(items.length?" repeat("+items.length+",auto)":"");
         dates.forEach((date,i)=>{
           const cell=document.createElement("time");
           cell.dateTime=date;
@@ -3928,8 +4126,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
               const badge={"キープ":"public-keep","アップ":"public-up","ダウン":"public-down"}[day.result];
               if(badge)cell.append(textNode("span",day.result,badge));
             }
-            const note=planner.entries[date]?.publicNote;
-            if(note)cell.append(textNode("small",note));
+            // 公開用のひとことは日付別一覧に移動
           }
           week.append(shared?cell:rankButton(date,cell));
         });
@@ -3974,6 +4171,15 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
           const header=document.createElement("span"); header.className=weekday==="土"?"sat":weekday==="日"?"sun":weekday==="月"?"mon":""; header.textContent=weekday;grid.append(header);
         }
         for(let w=weekStart(first);w<=last;w=shiftDate(w,7))drawWeek(grid,w,list);
+        const noteBoard=$("public-notes");noteBoard.replaceChildren();noteBoard.hidden=$("schedule-mode").value!=="public";
+        if(!noteBoard.hidden){
+          const notes=Object.entries(planner.entries).filter(([d,e])=>d>=first&&d<=last&&typeof e?.publicNote==="string"&&e.publicNote.trim()).sort(([a],[b])=>a.localeCompare(b));
+          if(notes.length){noteBoard.append(textNode("h3","公開用のひとこと"));
+            const ul=textNode("ul","","public-note-list");for(const [d,e] of notes){
+             const li=textNode("li","");li.append(textNode("b",md86(d)),textNode("span",e.publicNote));ul.append(li);}
+            noteBoard.append(ul);
+          }else noteBoard.hidden=true;
+        }
         $("undated").textContent="日付の要確認（"+events.filter(({row})=>!days(row)).length+"件）";
       }
       const compareFields={name:"名称",startDate:"開始日",startTime:"開始時刻",endTime:"終了日時",rank:"ランク",type:"形式",difficulty:"難易度"};
@@ -4073,7 +4279,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
         $("week-label").parentElement.hidden=mode!=="list";
         $("weekly-status").hidden=mode==="public";
         $("undated").hidden=mode==="public";
-        $("receipt").hidden=mode==="public";
+        $("receipt").hidden=mode==="public"||mode==="table";
         $("cloudPanel").hidden=mode==="public";
         $("public-legend").hidden=mode!=="public";
         if(mode!=="calendar")selectedDay="";
@@ -4081,7 +4287,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
 
         document.querySelectorAll("[data-mode]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.mode===mode)));
         const list=bookings();
-        $("plan-help").textContent=mode==="calendar"?"日付を押して編集。緑は計画、青は実績、Pはスキパ残数です。":mode==="table"?"備考も載せる場合は「ライバー向けプレビュー」から。広く共有する場合は「公開用」タブを使ってください。":calendar?"公開用プレビューです。共有する場合は「公開用HTMLを保存」を使ってください。":"開始日と終了日が両方同じイベントは、いずれか1件を選んでください。";
+        $("plan-help").textContent=mode==="calendar"?"日付を押して編集。オレンジは計画、青は実績、Pはスキパ残数です。":mode==="table"?"ライバー向けの計画と備考です。編集する場合は「編集・管理詳細を表示」、広く共有する場合は「公開用」を選んでください。":calendar?"公開用プレビューです。共有する場合は「公開用HTMLを保存」を使ってください。":"開始日と終了日が両方同じイベントは、いずれか1件を選んでください。";
         $("month-board").hidden=!calendar;$("week-label").hidden=calendar;
         if(calendar)drawCalendar(first,last,events,list);
         if(mode==="table" || mode==="public"){
