@@ -665,7 +665,26 @@ body{background:#fff5e9;color:#36291e}
 @media(max-width:380px){#month-grid .calendar-week>time .public-rank.transition{font-size:9px}#month-grid .calendar-week>time .public-rank:not(.transition){font-size:12px}#month-grid .calendar-week>time .public-up,#month-grid .calendar-week>time .public-keep,#month-grid .calendar-week>time .public-down{font-size:10px}}
 @media(max-width:899px){.proposal-app #views button{min-width:0;white-space:normal}}
 @media print{.public-export #month-grid{--public-day-height:112px}}
-</style></head>
+</style>
+<style id="publicQuietPalette">
+#month-grid[data-calendar-view="public"] .calendar-week>time:not(.adjacent){
+  background:#fff;border-color:#e1d9d0;box-shadow:none
+}
+#month-grid[data-calendar-view="public"] .calendar-week>time:not(.adjacent)[data-goal="2"]{background:#fffdf9}
+#month-grid[data-calendar-view="public"] .calendar-week>time:not(.adjacent)[data-goal="4"]{background:#fffaf3}
+#month-grid[data-calendar-view="public"] .calendar-week>time:not(.adjacent)[data-goal="6"]{background:#fff6ed}
+#month-grid[data-calendar-view="public"] .calendar-week>time:not(.adjacent)[data-goal="skip"]{background:#fafbfc}
+#month-grid[data-calendar-view="public"] .calendar-week>time[data-goal="1"] .public-score{
+  background:transparent;border-color:transparent;color:#65594f;font-weight:650
+}
+#month-grid[data-calendar-view="public"] .calendar-week>time.adjacent{background:#f6f4f1;border-color:#e3dcd4;color:#8c8179}
+#month-grid[data-calendar-view="public"]>span{background:#f6f4f1;color:#665950}
+#month-grid[data-calendar-view="public"]>span.sat{background:#f0f5fa;color:#18528a}
+#month-grid[data-calendar-view="public"]>span.sun{background:#fdf1f2;color:#983d40}
+#month-grid[data-calendar-view="public"]>span.mon{background:#fff5e7;color:#874915}
+#month-grid[data-calendar-view="public"] .calendar-week>time[data-goal="skip"] .public-score{border-style:dashed}
+</style>
+</head>
   <body>
     <main class="proposal-app">
       <header class="mast"><div><h1>IRIAM イベント手帳</h1><small>イベントとランク計画 ・ v0.8.11</small></div><button id="top-import">＋ イベント取り込み</button></header>
@@ -1001,7 +1020,7 @@ body{background:#fff5e9;color:#36291e}
         <div class="flex"><strong>S1〜S3対象</strong>
         <label hidden>表示<select id="schedule-mode"><option value="table">計画一覧</option><option value="public">公開用</option><option value="calendar" selected>月間カレンダー</option><option value="list">週ごとにイベントを選ぶ</option></select></label>
         <label id="week-label">開催週<select id="schedule-week"></select></label></div>
-        <p id="plan-help" role="status"></p><div id="month-board"><h3 id="month-heading"></h3><div id="public-legend" hidden><span><b>S2</b> その日のランク</span><span><b>S2→S3</b> 翌日にランクが変わる</span><span><b>+2 / +4 / +6</b> スコア（実績優先）</span><span><b>スキパ</b> ランク集計を休む日</span><span><b>キープ・アップ・ダウン</b> ランクの結果</span><span><b>青灰色の帯</b> 参加イベント</span><span>週は火曜始まり</span></div><div id="month-grid"></div><div id="public-notes" hidden></div>
+        <p id="plan-help" role="status"></p><div id="month-board"><h3 id="month-heading"></h3><div id="public-legend" hidden><span><b>S2</b> その日のランク</span><span><b>S2→S3</b> 翌日にランクが変わる</span><span><b>+1</b> 通常日（白）</span><span><b>+2 / +4 / +6</b> スコア（実績優先）</span><span><b>スキパ</b> ランク集計を休む日</span><span><b>キープ・アップ・ダウン</b> ランクの結果</span><span><b>青灰色の帯</b> 参加イベント</span><span>週は火曜始まり</span></div><div id="month-grid"></div><div id="public-notes" hidden></div>
         <button type="button" id="undated" class="secondary">日付の要確認</button></div>
         <p id="weekly-status" role="status"></p><p id="schedule-count" role="status"></p><div id="schedule-results"></div></details></section>
     </main>
@@ -4165,6 +4184,7 @@ body{background:#fff5e9;color:#36291e}
       function drawCalendar(first,last,events,list) {
         if(boardMonth!==activeMonth){selectedDay="";boardMonth=activeMonth;}
         const grid=$("month-grid");
+        grid.dataset.calendarView=$("schedule-mode").value==="public"?"public":"management";
         grid.replaceChildren();
         $("month-heading").textContent=activeMonth.replace("-","年")+"月";
         for(const weekday of "火水木金土日月"){
