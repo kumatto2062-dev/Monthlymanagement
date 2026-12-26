@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>IRIAM Event Collector v0.8.9</title>
+    <title>IRIAM Event Collector v0.8.10</title>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js"></script>
     <style>
       * {
@@ -475,7 +475,7 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
 </head>
   <body>
     <main>
-      <header class="mast"><div><h1>IRIAM イベント手帳</h1><small>Event Collector · v0.8.9　管理用</small></div><button id="top-import">イベントを取り込む</button></header>
+      <header class="mast"><div><h1>IRIAM イベント手帳</h1><small>Event Collector · v0.8.10　管理用</small></div><button id="top-import">イベントを取り込む</button></header>
 <section id="cloudPanel" aria-label="同期">
  <div class="sync-bar"><strong>同期</strong><span id="syncLabel" role="status">端末に保存中</span><button type="button" id="syncSettings" class="secondary" aria-expanded="false" aria-controls="cloudDetails">設定</button><button id="signOut06" hidden>ログアウト</button></div>
  <div class="sync-alert"><span id="eventSync" role="status"></span><button id="retryEvents" hidden>未同期のイベントを再送</button></div>
@@ -977,7 +977,14 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
       const catalogKey = "iriam-official-name-list-v1";
       let catalog = [];
       const nameKey = (value) =>
-        value.normalize("NFKC").toLowerCase().replace(/\s/g, "");
+        value
+          .normalize("NFKC")
+          .toLowerCase()
+          .replace(/[〜～~]/g, "ー")
+          .replace(/[\u30a1-\u30f6]/g, (c) =>
+            String.fromCharCode(c.charCodeAt(0) - 0x60),
+          )
+          .replace(/[^\p{L}\p{N}ー]/gu, "");
       function rankBounds(value) {
         const m = value
           .normalize("NFKC")
@@ -2805,11 +2812,54 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
         matchCache.set(cacheKey,result);
         return result;
       }
+      const deviationKey="iriam-ocr-deviation-dict-v1";
+      let deviationDict=null;
+      function loadDeviation(){
+        if(deviationDict)return deviationDict;
+        try{deviationDict=JSON.parse(localStorage.getItem(deviationKey)||"{}");}catch{deviationDict={};}
+        if(!deviationDict||typeof deviationDict!=="object")deviationDict={};
+        return deviationDict;
+      }
+      function learnDeviation(ocrName,officialName){
+        const key=nameKey(ocrName||""),official=nameKey(officialName||"");
+        if(!key||!official||key===official)return;
+        const dict=loadDeviation(),current=dict[key];
+        if(current&&current.official!==official){
+          if(!current.ambiguous){current.ambiguous=true;try{localStorage.setItem(deviationKey,JSON.stringify(dict));}catch{}}
+          return;
+        }
+        if(!current){
+          dict[key]={official,name:officialName};
+          try{localStorage.setItem(deviationKey,JSON.stringify(dict));}catch{}
+        }
+      }
+      function forgetDeviation(ocrName,officialName){
+        const key=nameKey(ocrName||""),dict=loadDeviation();
+        if(dict[key]&&dict[key].official===nameKey(officialName||"")){
+          delete dict[key];
+          try{localStorage.setItem(deviationKey,JSON.stringify(dict));}catch{}
+        }
+      }
+      function rankOverlaps(a,b){
+        const x=rankBounds(a||""),y=rankBounds(b||"");
+        return !x||!y||(x[0]<=y[1]&&y[0]<=x[1]);
+      }
       function officialInfo(row){
         if(row.eventId || row.official)return officialList[row.eventId] || row.official || null;
-        if(row.skipAuto)return null;
-        const exact=officialMatches(row).filter(x=>x.score===0);
-        return exact.length===1 && row.startDate && exact[0].event.startDate===row.startDate ? exact[0].event : null;
+        if(row.skipAuto||!row.startDate)return null;
+        const entry=loadDeviation()[nameKey(row.name||"")];
+        if(entry&&!entry.ambiguous){
+          const hits=Object.values(officialList).filter(event=>nameKey(event.name)===entry.official&&event.startDate===row.startDate&&rankOverlaps(row.rank,event.rank));
+          if(hits.length===1)return hits[0];
+        }
+        const matches=officialMatches(row).filter(x=>x.event.startDate===row.startDate&&(!row.endDate||!x.event.endTime||x.event.endTime.slice(0,10)===row.endDate));
+        if(!matches.length)return null;
+        const best=matches[0],second=matches[1];
+        const length=Math.max(nameKey(row.name).length,nameKey(best.event.name).length);
+        const close=best.score<=0.12||best.score*length<=2;
+        const clear=!second||second.score-best.score>=0.08;
+        if(close&&clear){learnDeviation(row.name,best.event.name);return best.event;}
+        return null;
       }
       function officialCaption(o){return o.name+" ／ "+(o.startTime||"開始未確認")+" ～ "+(o.endTime||"終了未確認")+" ／ 難易度 "+(o.difficulty??"未確認");}
       function officialControls(row){
@@ -2826,10 +2876,10 @@ main{padding:7px}#schedule{padding:7px}#rankStats{grid-template-columns:1fr 1fr}
           const matches=!query.value ? officialMatches(row).map(x=>x.event) : Object.values(officialList).filter(o=>key&&(nameKey(o.name).includes(key)||o.eventId===key));
           for(const o of matches.slice(0,25)){
             const b=document.createElement("button");b.textContent="照合："+officialCaption(o);
-            b.onclick=()=>{row.eventId=o.eventId;row.official=o;saveDraft();render();};list.append(b);
+            b.onclick=()=>{row.eventId=o.eventId;row.official=o;learnDeviation(row.name,o.name);saveDraft();render();};list.append(b);
           }
           if(!matches.length)list.textContent="候補なし。公式データを取り込むか、名前の一部で検索してください。";
-          if(current){const b=document.createElement("button");b.textContent="照合を解除";b.onclick=()=>{delete row.eventId;delete row.official;row.skipAuto=true;saveDraft();render();};list.append(b);}
+          if(current){const b=document.createElement("button");b.textContent="照合を解除";b.onclick=()=>{forgetDeviation(row.name,current.name);delete row.eventId;delete row.official;row.skipAuto=true;saveDraft();render();};list.append(b);}
         }
         box.ontoggle=()=>{if(box.open)show();};query.oninput=show;return box;
       }
