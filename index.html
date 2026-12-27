@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>IRIAM Event Collector v0.8.11</title>
+    <title>IRIAM Event Collector v0.8.12</title>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js"></script>
     <style>
       * {
@@ -687,7 +687,7 @@ body{background:#fff5e9;color:#36291e}
 </head>
   <body>
     <main class="proposal-app">
-      <header class="mast"><div><h1>IRIAM イベント手帳</h1><small>イベントとランク計画 ・ v0.8.11</small></div><button id="top-import">＋ イベント取り込み</button></header>
+      <header class="mast"><div><h1>IRIAM イベント手帳</h1><small>イベントとランク計画 ・ v0.8.12</small></div><button id="top-import">＋ イベント取り込み</button></header>
 <section id="cloudPanel" aria-label="同期">
  <div class="sync-bar"><strong>同期</strong><span id="syncLabel" role="status">端末に保存中</span><button type="button" id="syncSettings" class="secondary" aria-expanded="false" aria-controls="cloudDetails">設定</button><button id="signOut06" hidden>ログアウト</button></div>
  <div class="sync-alert"><span id="eventSync" role="status"></span><button id="retryEvents" hidden>未同期のイベントを再送</button></div>
@@ -3969,7 +3969,7 @@ body{background:#fff5e9;color:#36291e}
       const shareGoals86=[[2,"＋2狙い"],[4,"＋4狙い"],[6,"＋6狙い"],["スキパ","スキパ"]];
       const goalKey86=value=>value==="スキパ"?"skip":String(value??"none");
       const goalLabel86=value=>shareGoals86.find(([key])=>key===value)?.[1] ??
-        (value==null?"未設定":value===0?"＋0予定":"＋1予定");
+        (value===0?"＋0予定":"＋1予定");
       const md86=date=>Number(date.slice(5,7))+"/"+Number(date.slice(8,10));
       function appendRankDetails86(li,record,date){
         if(!record)return;
@@ -4002,7 +4002,7 @@ body{background:#fff5e9;color:#36291e}
         for(let date=first;date<=last;date=shiftDate(date,1)){
           if(date>=planner.base.date){
             const entry=planner.entries[date];
-            entries.push([date,entry?.plan,entry?.note,entry?.publicNote]);
+            entries.push([date,entry?.plan??1,entry?.note,entry?.publicNote]);
           }
         }
         const totals=textNode("ul","","rank-totals");
