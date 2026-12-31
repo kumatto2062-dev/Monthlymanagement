@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>IRIAM Event Collector v0.8.12</title>
+    <title>IRIAM Event Collector v0.8.13</title>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js"></script>
     <style>
       * {
@@ -683,11 +683,11 @@ body{background:#fff5e9;color:#36291e}
 #month-grid[data-calendar-view="public"]>span.sun{background:#fdf1f2;color:#983d40}
 #month-grid[data-calendar-view="public"]>span.mon{background:#fff5e7;color:#874915}
 #month-grid[data-calendar-view="public"] .calendar-week>time[data-goal="skip"] .public-score{border-style:dashed}
-</style>
+.public-event-share{margin:12px 0;padding:10px 12px;background:#fff9f2;border:1px solid #efd9c8;border-radius:10px;color:#69412b}.public-event-share p{margin:5px 0;font-size:13px;line-height:1.6}.public-event-explain{color:#765b4a}.public-event-share button{max-width:100%;white-space:normal}</style>
 </head>
   <body>
     <main class="proposal-app">
-      <header class="mast"><div><h1>IRIAM イベント手帳</h1><small>イベントとランク計画 ・ v0.8.12</small></div><button id="top-import">＋ イベント取り込み</button></header>
+      <header class="mast"><div><h1>IRIAM イベント手帳</h1><small>イベントとランク計画 ・ v0.8.13</small></div><button id="top-import">＋ イベント取り込み</button></header>
 <section id="cloudPanel" aria-label="同期">
  <div class="sync-bar"><strong>同期</strong><span id="syncLabel" role="status">端末に保存中</span><button type="button" id="syncSettings" class="secondary" aria-expanded="false" aria-controls="cloudDetails">設定</button><button id="signOut06" hidden>ログアウト</button></div>
  <div class="sync-alert"><span id="eventSync" role="status"></span><button id="retryEvents" hidden>未同期のイベントを再送</button></div>
@@ -700,6 +700,7 @@ body{background:#fff5e9;color:#36291e}
    <button id="connect06">ログインして同期</button>
   </form>
   <p id="cloudNote">初回は同じアカウントでログインし、移行用JSONを読み込んでください。同期対象はランク計画・実績・備考・公式イベント・参加予定です。OCR作業は端末ごとに保存します。</p>
+  <div class="public-event-share" aria-label="ボーダー管理連携"><strong>ボーダー管理への公式イベント連携</strong><p id="publicEventStatus" role="status">ログイン後に連携できます。</p><p class="public-event-explain">公開するのは確定した公式イベントID・開催日・対象ランク・形式・難易度・検証用の事前取得フラグのみ。ランク計画、参加予定、備考、名称の自由入力、画像、アカウント情報は公開しません。初回のみ共有を開始し、その後は保存済みの公式イベント変更を自動同期します。</p><button type="button" class="secondary" id="publicEventSync" disabled>公式イベントの公開共有を開始／再同期</button></div>
   <div class="flex"><button hidden class="danger" id="clearEvents06">同期したイベント・参加予定を削除</button><button id="saveCopy06" class="secondary">バックアップを保存</button>
    <label id="importLabel06">移行用JSONを選択<input type="file" accept=".json" id="loadCopy06"></label>
    <button id="startLocal06" hidden>この端末のデータで同期開始</button></div>
@@ -1024,6 +1025,8 @@ body{background:#fff5e9;color:#36291e}
         <button type="button" id="undated" class="secondary">日付の要確認</button></div>
         <p id="weekly-status" role="status"></p><p id="schedule-count" role="status"></p><div id="schedule-results"></div></details></section>
     </main>
+    <script src="public-event-catalog.js"></script>
+    <script src="public-event-sync.js"></script>
     <script>
       const $ = (id) => document.getElementById(id);
       let rows = [],
@@ -4455,6 +4458,52 @@ body{background:#fff5e9;color:#36291e}
       }
       const cloudConfig={"apiKey": "AIzaSyB6SdGnGZHAdEFYkjqJgJyqNWKW6tX0UuU", "authDomain": "bordermanagement-ecc46.firebaseapp.com", "databaseURL": "https://bordermanagement-ecc46-default-rtdb.firebaseio.com/", "projectId": "bordermanagement-ecc46", "storageBucket": "bordermanagement-ecc46.firebasestorage.app", "messagingSenderId": "1008015540514", "appId": "1:1008015540514:web:6bb448f77a9b9b541e257b", "measurementId": "G-MGJ2717PMP"};
       let cloud=null,cloudState=null,connecting=false,saving=false;
+      let publicSyncTimer=0,publicSyncRunning=false,publicSyncAgain=false,publicManualInProgress=false,publicLastKey="";
+      function publicStatus(message){$("publicEventStatus").textContent=message;$("publicEventSync").disabled=!cloud?.ready||!cloud?.connected||!cloudState||saving||publicSyncRunning;}
+      function queuePublicSync(){
+        if(!cloud?.ready||!cloud.connected||!cloudState||saving||publicManualInProgress)return;
+        if(publicSyncRunning){publicSyncAgain=true;return;}
+        clearTimeout(publicSyncTimer);publicSyncTimer=setTimeout(()=>syncPublicEvents(false),180);
+      }
+      async function syncPublicEvents(manual){
+        if(publicSyncRunning||!cloud?.ready||!cloud.connected||!cloudState||saving)return;
+        const session=cloud,state=cloudState;let key,projection;
+        try{projection=PublicEventCatalog.project(state.events);key=PublicEventCatalog.revision(state)+":"+PublicEventCatalog.canonical(projection.events);}
+        catch(error){publicStatus("公式イベント連携を保留しました："+error.message);return;}
+        if(!manual&&key===publicLastKey)return;
+        publicSyncRunning=true;publicStatus("公開用の公式イベントを確認中…");
+        try{
+          const result=await PublicEventSync.publish({db:session.db,ref:session.db.ref(session.database,PublicEventCatalog.PATH),state,allowCreate:manual,isCurrent:()=>cloud===session&&cloudState===state&&session.connected});
+          if(cloud!==session)return;
+          if(result.status==="published"||result.status==="unchanged"){
+            publicLastKey=key;publicStatus("公開用公式イベント "+result.count+"件 同期済み"+(projection.skipped?"（対象外・日付未確認 "+projection.skipped+"件）":""));
+          }else if(result.status==="not-started"){
+            publicLastKey=key;publicStatus("未共有：初回のみ公開共有を開始してください。");
+          }else if(result.status==="stale"||result.status==="conflict"){
+            publicStatus("公開データと保存版に差があります。最新の同期状態を確認して「再同期」を押してください。");
+          }else if(result.status==="superseded"){publicSyncAgain=true;}
+        }catch(error){publicStatus("公式イベント連携を保留（個人のデータは維持）："+(denied(error)?"公開共有先の権限を確認してください。":"通信またはデータ形式を確認してください。"));}
+        finally{publicSyncRunning=false;$("publicEventSync").disabled=!cloud?.ready||!cloud?.connected||!cloudState||saving;if(publicSyncAgain){publicSyncAgain=false;queuePublicSync();}}
+      }
+      $("publicEventSync").onclick=async()=>{
+        if(!cloud?.ready||!cloud.connected||!cloudState||saving||publicSyncRunning||publicManualInProgress)return;
+        let p;try{p=PublicEventCatalog.project(cloudState.events);}catch(error){publicStatus("公式イベント情報を確認してください："+error.message);return;}
+        if(!confirm("公式イベント "+p.count+"件を公開予測用に共有します。個人の計画・備考・参加予定は含みません。開始後は公式イベントの保存時に自動同期します。よろしいですか？"))return;
+        publicManualInProgress=true;clearTimeout(publicSyncTimer);
+        try{
+          // Verify the public path before writing any metadata, then guard against older cached revisions.
+          const session=cloud,shared=PublicEventCatalog.parse((await session.db.get(session.db.ref(session.database,PublicEventCatalog.PATH))).val());
+          if(cloud!==session||!session.connected)throw Error("接続を確認してください。");
+          const minRevision=(shared?.sourceRevision??0)+1;
+          await commitCloud(current=>current,false,minRevision);
+          const snap=await session.db.get(session.ref);
+          if(cloud!==session||!session.connected||!snap.exists())throw Error("最新の同期データを確認できません。");
+          acceptSnapshot(snap.val());
+          publicLastKey="";clearTimeout(publicSyncTimer);await syncPublicEvents(true);
+        }catch(error){publicStatus("公開共有を開始できませんでした："+(denied(error)?"公開共有先の権限を確認してください。":error.message));}
+        finally{publicManualInProgress=false;queuePublicSync();}
+      };
+
       let editOriginal="",baseOriginal="",baseDirty=false;
       function inboxKey(){
         return "iriam-event-outbox-v1/"+cloud.uid;
@@ -4610,6 +4659,7 @@ body{background:#fff5e9;color:#36291e}
         if(!cloud)return;
         const state=!cloud.ready?"接続確認中":!cloud.connected?"オフライン・保存待機":saving?"保存中…":cloudState?"同期済み":"初回データを選択してください";
         status06(state);
+        $("publicEventSync").disabled=!cloud.ready||!cloud.connected||!cloudState||saving||publicSyncRunning;
       }
       function report06(error){
         const code=String(error.code||"").toLowerCase();
@@ -4622,7 +4672,7 @@ body{background:#fff5e9;color:#36291e}
         if(connecting || saving || (cloud && (!cloud.ready || !cloud.connected)))throw Error("接続と保存の完了後に再度お試しください。");
         if(cloud && !cloudState)throw Error("初回データを選択して同期を開始してください。");
       }
-      async function commitCloud(update,first=false){
+      async function commitCloud(update,first=false,forceCatalogRevision=false){
         if(!first)requireReady();
         const session=cloud;
         if(!session?.ready||!session.connected||saving)throw Error("接続後にもう一度お試しください。");
@@ -4631,8 +4681,10 @@ body{background:#fff5e9;color:#36291e}
           const result=await session.db.runTransaction(session.ref,raw=>{
             if(session!==cloud||first!==(raw===null))return;
             const previous=raw===null?null:validateState(JSON.parse(raw));
+            const before=JSON.stringify(previous?.events||{}),priorRev=Number.isSafeInteger(previous?.eventCatalogRevision)&&previous.eventCatalogRevision>=0?previous.eventCatalogRevision:0;
             const changed=update(previous);
             if(!changed)return;
+            changed.eventCatalogRevision=Math.max(priorRev+((forceCatalogRevision||before!==JSON.stringify(changed.events||{}))?1:0),Number.isSafeInteger(forceCatalogRevision)?forceCatalogRevision:0);
             return JSON.stringify(validateState(changed));
           },{applyLocally:false});
           if(!result.committed)throw Error("別の端末で同じ項目が更新されました。最新の内容を確認して再編集してください。");
@@ -4640,7 +4692,7 @@ body{background:#fff5e9;color:#36291e}
         }catch(error){
           session.write=denied(error)?"拒否":"未確認";throw error;
         }finally{
-          saving=false;cloudStatus();
+          saving=false;cloudStatus();queuePublicSync();
           if(!uploading && session.write==="成功")queueMicrotask(flushPending);
         }
       }
@@ -4654,7 +4706,7 @@ body{background:#fff5e9;color:#36291e}
         $("importLabel06").hidden=!!cloudState;
         $("cloudNote").textContent=cloudState?"同じアカウントの端末で自動同期します。OCRの下書きはこの端末に保存されます。":"初回のみ移行用JSONを選ぶか、端末の内容で開始します。";
         if(cloudState && !cloud.started){$("cloudDetails").open=false;cloud.started=true;}
-        cloudStatus();queueMicrotask(flushPending);
+        cloudStatus();queueMicrotask(flushPending);queuePublicSync();
       }
       let auth06,authAPI;
       async function connect06(email,password){
@@ -4669,7 +4721,7 @@ body{background:#fff5e9;color:#36291e}
           const user=email?(await auth.signInWithEmailAndPassword(auth06,email,password)).user:auth06.currentUser;
           if(!user){status06("端末に保存中");return;}
           const database=db.getDatabase(instance);
-          const session={db,uid:user.uid,mail:user.email,ref:db.ref(database,"eventPlannerV06/"+user.uid),connected:false,ready:false};
+          const session={db,database,uid:user.uid,mail:user.email,ref:db.ref(database,"eventPlannerV06/"+user.uid),connected:false,ready:false};
           cloud=session;overlayPending();refreshMonthView();connectionSummary();
           $("cloudLogin").hidden=true;$("signOut06").hidden=false;
           $("reset-data").disabled=true;$("importLabel06").hidden=true;
@@ -4679,7 +4731,7 @@ body{background:#fff5e9;color:#36291e}
           });
           session.stopConnection=db.onValue(db.ref(database,".info/connected"),snap=>{
             session.connected=snap.val()===true;
-            if(cloud===session && !session.error){cloudStatus();if(session.connected)queueMicrotask(flushPending);}
+            if(cloud===session && !session.error){cloudStatus();if(session.connected){publicLastKey="";queueMicrotask(flushPending);queuePublicSync();}else publicStatus("オフライン：公開イベント同期は接続後に行います。");}
           });
           session.stopData=db.onValue(session.ref,snap=>{
             if(session!==cloud)return;
