@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>IRIAM Event Collector v0.8.14</title>
+    <title>IRIAM Event Collector v0.8.15</title>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js"></script>
     <style>
       * {
@@ -683,11 +683,46 @@ body{background:#fff5e9;color:#36291e}
 #month-grid[data-calendar-view="public"]>span.sun{background:#fdf1f2;color:#983d40}
 #month-grid[data-calendar-view="public"]>span.mon{background:#fff5e7;color:#874915}
 #month-grid[data-calendar-view="public"] .calendar-week>time[data-goal="skip"] .public-score{border-style:dashed}
-.public-event-share{margin:12px 0;padding:10px 12px;background:#fff9f2;border:1px solid #efd9c8;border-radius:10px;color:#69412b}.public-event-share p{margin:5px 0;font-size:13px;line-height:1.6}.public-event-explain{color:#765b4a}.public-event-share button{max-width:100%;white-space:normal}</style>
+.public-event-share{margin:12px 0;padding:10px 12px;background:#fff9f2;border:1px solid #efd9c8;border-radius:10px;color:#69412b}.public-event-share p{margin:5px 0;font-size:13px;line-height:1.6}.public-event-explain{color:#765b4a}.public-event-share button{max-width:100%;white-space:normal}
+/* Goal progress is management-only; exported/shared calendar markup remains unchanged. */
+#rankStats{display:block;margin:8px 0 12px}
+#rankStats[hidden]{display:none}
+#editor #projection{background:transparent;border:0;padding:0;margin:8px 0}
+.rank-progress-panel{background:#fffdfa;border:1px solid #efd9c5;border-radius:13px;padding:12px;color:#38271b;min-width:0;line-height:1.35}
+.rank-progress-panel p{margin:0}
+.rank-progress-head,.rank-progress-current,.rank-progress-meta{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}
+.rank-progress-head{justify-content:space-between}
+.rank-progress-title{font-size:15px;font-weight:800}
+.rank-progress-rank{background:#f8e2d0;border-radius:6px;padding:3px 8px;color:#883c11;font-weight:850}
+.rank-progress-current{margin:6px 0!important;justify-content:space-between}
+.rank-progress-basis{font-size:12px;color:#72583f}
+.rank-progress-sum{font-variant-numeric:tabular-nums;color:#5c3421;font-size:19px}
+.rank-progress-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;list-style:none;padding:0;margin:7px 0}
+.rank-progress-card{background:#f3faf5;border:1px solid #bcd9c6;border-radius:10px;padding:8px 10px;display:grid;gap:4px;min-width:0;color:#245e43;--progress-fill:#2e8b6e}
+.rank-progress-card[data-kind="up"]{background:#fff6dc;border-color:#ebcc83;color:#895600;--progress-fill:#c48b16}
+.rank-progress-card[data-reached="true"]{border-width:2px;padding:7px 9px}
+.rank-progress-label{font-size:12px;font-weight:750;white-space:nowrap}
+.rank-progress-amount{display:flex;align-items:baseline;gap:4px;min-width:0;white-space:nowrap;line-height:1.12}
+.rank-progress-prefix,.rank-progress-unit{font-size:12px;font-weight:700}
+.rank-progress-number{font-size:clamp(26px,7vw,36px);font-weight:900;font-variant-numeric:tabular-nums}
+.rank-progress-reached{font-size:clamp(17px,4.4vw,24px);font-weight:850}
+.rank-progress-card progress{width:100%;height:8px;border:0;border-radius:99px;overflow:hidden;accent-color:var(--progress-fill);background:#e9e4da}
+.rank-progress-card progress::-webkit-progress-bar{background:#e9e4da;border-radius:99px}
+.rank-progress-card progress::-webkit-progress-value{background:var(--progress-fill);border-radius:99px}
+.rank-progress-card progress::-moz-progress-bar{background:var(--progress-fill);border-radius:99px}
+.rank-progress-ratio{font-size:11px;font-variant-numeric:tabular-nums}
+.rank-progress-top{background:#f6f3ef;border-color:#e2d8cf;color:#776652}
+.rank-progress-top-text{font-size:clamp(15px,4vw,20px);align-self:center}
+.rank-progress-meta{font-size:12px;color:#6d5846;margin:5px 0!important}
+.rank-progress-result{font-weight:750;color:#995018}
+.rank-progress-after{font-size:13px;font-weight:700;background:#fff2e1;border-radius:7px;padding:6px 8px;color:#70401f}
+.rank-progress-note{display:block;font-size:10px;color:#756b61;margin-top:6px;line-height:1.4}
+@media(max-width:460px){.rank-progress-panel{padding:9px}.rank-progress-cards{gap:6px}.rank-progress-card{padding:7px}.rank-progress-card[data-reached="true"]{padding:6px}.rank-progress-label{font-size:11px}.rank-progress-head{gap:5px}.rank-progress-title{font-size:14px}.rank-progress-meta{gap:5px 8px}}
+</style>
 </head>
   <body>
     <main class="proposal-app">
-      <header class="mast"><div><h1>IRIAM イベント手帳</h1><small>イベントとランク計画 ・ v0.8.14</small></div><button id="top-import">＋ イベント取り込み</button></header>
+      <header class="mast"><div><h1>IRIAM イベント手帳</h1><small>イベントとランク計画 ・ v0.8.15</small></div><button id="top-import">＋ イベント取り込み</button></header>
 <section id="cloudPanel" aria-label="同期">
  <div class="sync-bar"><strong>同期</strong><span id="syncLabel" role="status">端末に保存中</span><button type="button" id="syncSettings" class="secondary" aria-expanded="false" aria-controls="cloudDetails">設定</button><button id="signOut06" hidden>ログアウト</button></div>
  <div class="sync-alert"><span id="eventSync" role="status"></span><button id="retryEvents" hidden>未同期のイベントを再送</button></div>
@@ -980,9 +1015,9 @@ body{background:#fff5e9;color:#36291e}
   <button type="button" id="toggleRankAdmin" class="secondary" aria-pressed="false">編集・管理詳細を表示</button>
   <button type="button" id="previewRank86">ライバー向けプレビュー</button><button type="button" id="exportRank86">ライバー向けHTMLを保存</button>
  </div>
+ <div id="rankStats" aria-label="ランク目標の進捗"></div>
  <div id="planTable" hidden></div>
  <div id="manager">
-  <div id="rankStats"></div>
 <details id="advanced-design"><summary>詳細設定・ボーダー分析</summary><details id="study"><summary>イベントとボーダーの関係を検証</summary>
 <label>対象ランク <select id="studyRank"><option>S1</option><option selected>S2</option><option>S3</option></select></label>
 <p id="coverage"></p>
@@ -1011,7 +1046,7 @@ body{background:#fff5e9;color:#36291e}
   <div class="flex"><h2 id="dateTitle"></h2><button type="button" id="closeEdit" aria-label="閉じる">×</button></div>
   <p id="todayState"></p>
   <div class="pair"><label>計画<select id="planned"></select></label><label>実績（優先）<select id="actual"></select></label></div>
-  <p id="projection" role="status"></p>
+  <div id="projection" role="status" aria-label="選択したスコアでのランク目標"></div>
   <div class="pair"><label>スキパ特別配布<input type="number" min="0" max="99" id="bonus" required></label><label>使用前の残数を補正<input id="override" type="number" min="0" max="10" placeholder="自動"></label></div>
   <label>備考（計画一覧・ライバー向け／公開用には出ません）<textarea rows="3" id="privateMemo"></textarea></label>
   <label>公開用のひとこと<input id="announcement" placeholder="公開したい内容だけ入力"></label>
@@ -1031,6 +1066,7 @@ body{background:#fff5e9;color:#36291e}
     <script src="public-event-catalog.js"></script>
     <script src="public-event-sync.js"></script>
     <script src="ocr-sync.js"></script>
+    <script src="rank-progress.js"></script>
     <script>
       const $ = (id) => document.getElementById(id);
       let rows = [],
@@ -3691,11 +3727,13 @@ body{background:#fff5e9;color:#36291e}
       }
       function calculate(end){
         timeline=new Map();
-        let state=planner.base;
+        let state=planner.base,priorAssumed=false;
         const through=[end,...Object.keys(planner.entries)].sort().at(-1);
         for(let date=state.date;date<=through;date=shiftDate(date,1)){
           const day=nextDay(date,state,planner.entries[date]);
+          day.priorAssumed=priorAssumed;
           timeline.set(date,day);
+          if(day.entry.actual==null)priorAssumed=true;
           if(day.shortage)break;
           state=day.next;
         }
@@ -3935,12 +3973,46 @@ body{background:#fff5e9;color:#36291e}
           bonus:+$("bonus").value,override:$("override").value===""?null:+$("override").value,
           note:$("privateMemo").value,publicNote:$("announcement").value};
       }
+      function renderRankProgress(target,day,editor){
+        const view=RankProgress.describe(day,{editor,today:day.date===todayJST()});
+        const panel=textNode("article","","rank-progress-panel");
+        const head=textNode("p","","rank-progress-head");
+        head.append(textNode("strong",editor?"選択後のランク目標":md86(day.date)+"（"+weekdays[weekDay(day.date)]+"）の目標","rank-progress-title"),textNode("span",view.rank,"rank-progress-rank"));
+        panel.append(head);
+        const current=textNode("p","","rank-progress-current");
+        current.append(textNode("span",view.basis,"rank-progress-basis"),textNode("strong",view.sum+" pt","rank-progress-sum"));
+        panel.append(current);
+        const cards=textNode("ul","","rank-progress-cards");
+        for(const item of view.goals){
+          const card=textNode("li","","rank-progress-card");card.dataset.kind=item.kind;card.dataset.reached=String(item.remaining===0);
+          card.append(textNode("span",item.label+"（"+item.target+"pt）","rank-progress-label"));
+          const amount=textNode("strong","","rank-progress-amount");
+          if(item.remaining===0)amount.append(textNode("span",view.estimated?"到達見込":"到達","rank-progress-reached"));
+          else amount.append(textNode("span","あと","rank-progress-prefix"),textNode("span",String(item.remaining),"rank-progress-number"),textNode("span","pt","rank-progress-unit"));
+          card.append(amount);
+          const meter=document.createElement("progress");meter.max=item.target;meter.value=Math.min(item.target,view.sum);
+          meter.setAttribute("aria-label",item.label+"への進捗 "+view.sum+" / "+item.target+"pt");
+          card.append(meter,textNode("small",view.sum+" / "+item.target+" pt","rank-progress-ratio"));cards.append(card);
+        }
+        if(view.rank==="S3"){
+          const top=textNode("li","","rank-progress-card rank-progress-top");top.append(textNode("span","ランクアップ","rank-progress-label"),textNode("strong","最高ランク S3","rank-progress-top-text"),textNode("small","キープを目指そう"));cards.append(top);
+        }
+        panel.append(cards);
+        const meta=textNode("p","","rank-progress-meta");
+        meta.append(textNode("span",view.remainingText),textNode("span","スキパ "+view.pass+"枚"));
+        if(view.resultText)meta.append(textNode("span",view.resultText,"rank-progress-result"));
+        panel.append(meta);
+        if(view.afterText)panel.append(textNode("p",view.afterText,"rank-progress-after"));
+        panel.append(textNode("small","※ 過去の実績未入力日は計画・既定＋1で計算しています。","rank-progress-note"));
+        target.replaceChildren(panel);
+      }
       function preview(){
         if(!timeline.has(editingDate))return;
         const day=nextDay(editingDate,timeline.get(editingDate).before,editEntry());
+        day.priorAssumed=timeline.get(editingDate).priorAssumed;
         $("dayError").textContent=day.shortage?"スキパ不足です。配布・残数を確認してください。":"";
         $("saveDay").disabled=day.shortage;
-        $("projection").textContent="合計 "+day.sum+" ／ キープまで "+Math.max(0,12-day.sum)+" ／ "+(day.before.rank==="S3"?"最上位":"アップまで "+Math.max(0,18-day.sum))+" ／ スキパ残 "+day.pass+"枚 "+day.result;
+        renderRankProgress($("projection"),day,true);
       }
       function editRank(date){
         const day=timeline.get(date);
@@ -4097,17 +4169,13 @@ body{background:#fff5e9;color:#36291e}
         $("toggleRankAdmin").setAttribute("aria-pressed",String(showRankAdmin));
         $("toggleRankAdmin").textContent=showRankAdmin?"編集・管理詳細を隠す":"編集・管理詳細を表示";
         $("manager").hidden=mode!=="calendar" && !(mode==="table"&&showRankAdmin);$("planTable").hidden=mode!=="table";$("shareMonth").hidden=mode!=="public";$("rankShareBar86").hidden=mode!=="table";
-        $("planTable").replaceChildren();$("rankStats").replaceChildren();$("warning").replaceChildren();
+        $("planTable").replaceChildren();$("rankStats").replaceChildren();$("rankStats").hidden=!manage;$("warning").replaceChildren();
         if(manage || mode==="public")calculate(shiftDate(last,6));
         if(!manage)return;
         historyLabel();
         const dates=[...timeline.values()].filter(d=>d.date>=first&&d.date<=last);
         const focus=timeline.get(todayJST().slice(0,7)===activeMonth?todayJST():first)||dates[0];
-        if(focus){
-          for(const [label,value] of [[focus.date.slice(5)+" のランク",focus.before.rank],["合計スコア",focus.sum],["キープまで",Math.max(0,12-focus.sum)],["スキパ残数",focus.pass+"枚"]]){
-            const box=textNode("div",label);box.append(textNode("b",value));$("rankStats").append(box);
-          }
-        }
+        if(focus)renderRankProgress($("rankStats"),focus,false);else $("rankStats").hidden=true;
         const final=[...timeline.values()].at(-1);
         if(final?.shortage){
           const fix=textNode("button",final.date+" を修正");
