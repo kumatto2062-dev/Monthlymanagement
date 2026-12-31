@@ -791,7 +791,8 @@ body{background:#fff5e9;color:#36291e}
       <label>集計範囲 <select id="range84"><option value="s">S1〜S3対象</option><option value="all">全ランク</option></select></label>
       <label>表示 <select id="filter84"><option value="changes">差分・未確認のみ</option><option value="all">全件</option></select></label>
     </div>
-    <div class="public-event-share" id="ocrCleanup" hidden><strong>画像のみのイベントを整理</strong><p>公式に該当する期間の未照合行を選んで一覧から除外できます。公式の取り込み漏れを考慮し、仮名以外は確認してから整理します。元のOCR表・参加予定は保持します。</p><button id="ocrSelectAll" type="button" class="secondary">候補を全選択</button> <button id="ocrHideSelected" type="button" class="secondary" disabled>選んだ候補を整理</button><p id="ocrCleanupStatus" role="status"></p><div id="ocrRestoreList"></div></div>
+    <div class="public-event-share" id="ocrWeekCleanup" aria-label="週単位の画像イベント自動整理"><strong>公式取り込み完了週の自動整理（S1〜S3）</strong><p>公式一覧をすべて取得した週だけ完了にしてください。開始日が火曜〜翌月曜の未照合画像イベントを自動で一覧から除外します。元のOCR表・参加予定は残ります。</p><label>対象週 <select id="ocrWeekSelect"></select></label> <button type="button" id="ocrWeekComplete" class="secondary" disabled>この週の取り込みを完了・整理</button><p id="ocrWeekStatus" role="status"></p></div>
+    <div class="public-event-share" id="ocrCleanup" hidden><strong>画像のみのイベントを整理</strong><p>公式に該当する期間の未照合行を選んで一覧から除外できます。公式取り込み未完了の週は、必要に応じて手動で選んで整理できます。元のOCR表・参加予定は保持します。</p><button id="ocrSelectAll" type="button" class="secondary">候補を全選択</button> <button id="ocrHideSelected" type="button" class="secondary" disabled>選んだ候補を整理</button><p id="ocrCleanupStatus" role="status"></p><div id="ocrRestoreList"></div></div>
     <ul id="list84"></ul>
   </details>
 </section>
@@ -3144,6 +3145,7 @@ body{background:#fff5e9;color:#36291e}
             }
             officialList=next;matchCache.clear();
             const records=[...received].map(id=>next[id]);
+            const receivedWeeks=[...new Set(records.map(o=>OcrEventSync.weekStart(o.startDate)).filter(Boolean))];if(receivedWeeks.length===1)ocrWeekFocus=receivedWeeks[0];
             const eligible=records.filter(o=>targetsS(o.rank));
             const inMonth=eligible.find(o=>o.startDate && o.startDate.slice(0,7)<=activeMonth && (o.endTime?.slice(0,7)||o.startDate.slice(0,7))>=activeMonth);
             const focus=inMonth || eligible.find(o=>o.startDate);
@@ -3279,7 +3281,7 @@ body{background:#fff5e9;color:#36291e}
           }catch{refs.set(id,{o,staged:true,changed:true});}
         }
         const items=monthRows84(activeMonth,input,[...refs.values()],all);
-        renderOcrCleanup(hiddenDrafts,items);
+        renderOcrWeekStatus();renderOcrCleanup(hiddenDrafts,items);
         const count=k=>items.filter(x=>x.kind===k).length;
         $("summary84").textContent=activeMonth+" ／ 公式・日付とランク確認 "+items.filter(x=>x.complete).length+"件 ／ 公式・情報不足 "+count("公式・情報不足")+"件 ／ 画像のみ・仮 "+count("画像のみ・仮")+"件 ／ 照合候補 "+count("照合候補")+"件";
         const expected=all?imageGroups:[imageGroups[0]];
@@ -4472,7 +4474,7 @@ body{background:#fff5e9;color:#36291e}
       // OCR sync is intentionally separate from the public official-event catalog.
       // The baseline belongs to one account on this browser; local edits can be
       // merged transactionally with remote rows without replacing another scope.
-      let ocrTimer=0,ocrRunning=false,ocrAgain=false,ocrManual=false,ocrMessage="",ocrBaseUid="",ocrBase={};
+      let ocrWeekFocus="",ocrTimer=0,ocrRunning=false,ocrAgain=false,ocrManual=false,ocrMessage="",ocrBaseUid="",ocrBase={};
       function readOcrBase(){
         if(!cloud)return {};
         if(ocrBaseUid!==cloud.uid){
@@ -4575,16 +4577,10 @@ body{background:#fff5e9;color:#36291e}
         const decision=ocrDecision(row,group);
         if(decision==="keep")return {hidden:false};
         // A saved explicit or normal name match already collapses through officialInfo.
-        if(row.eventId||row.official)return {hidden:false};
-        if(decision==="hide"&&!officialInfo(row))return {hidden:true,reason:"手動整理"};
-        if(!row.skipAuto&&OcrEventSync.placeholder(row.name)){
-          const candidates=savedOfficialRows().filter(o=>OcrEventSync.sameSlot(row,o,rankBounds));
-          if(candidates.length===1){
-            const otherRows=imageGroups.flatMap(g=>g===activeGroup?rows:storedBatchDraft(scope(activeMonth,g))?.rows||[]);
-            const competing=otherRows.some(r=>r.name?.trim()&&nameKey(r.name)!==nameKey(row.name)&&OcrEventSync.sameSlot(r,candidates[0],rankBounds));
-            if(!competing)return {hidden:true,reason:"正式名称へ置換："+candidates[0].name};
-          }
-        }
+        if(row.eventId||row.official||officialInfo(row))return {hidden:false};
+        if(decision==="hide")return {hidden:true,reason:"手動整理"};
+        const week=OcrEventSync.coveredWeek(row,cloudState?.ocrSyncV1?.completedWeeks,savedOfficialRows(),targetsS);
+        if(week)return {hidden:true,reason:"公式取込完了週・未照合（"+week+"〜"+shiftDate(week,6)+"）"};
         return {hidden:false};
       }
       function ocrCleanupEligible(x){
@@ -4601,6 +4597,44 @@ body{background:#fff5e9;color:#36291e}
           refreshMonthView();
         }catch(error){alert("整理を保存できませんでした："+error.message);}
       }
+      function weekOfficialRows(week,events=savedOfficialRows()){
+        return events.filter(o=>OcrEventSync.weekStart(o.startDate)===week&&targetsS(o.rank||""));
+      }
+      function renderOcrWeekStatus(){
+        const picker=$("ocrWeekSelect"),btn=$("ocrWeekComplete");
+        const first=activeMonth+"-01",last=new Date(Date.UTC(+activeMonth.slice(0,4),+activeMonth.slice(5),0)).toISOString().slice(0,10);
+        const weeks=[];for(let w=OcrEventSync.weekStart(first);w&&w<=last;w=shiftDate(w,7))weeks.push(w);
+        if(!weeks.includes(ocrWeekFocus))ocrWeekFocus=weeks.includes(OcrEventSync.weekStart(todayJST()))?OcrEventSync.weekStart(todayJST()):weeks[0];
+        const completed=cloudState?.ocrSyncV1?.completedWeeks||{};
+        picker.replaceChildren(...weeks.map(w=>new Option(w.slice(5).replace("-","/")+"(火)〜"+shiftDate(w,6).slice(5).replace("-","/")+"(月)"+(completed[w]?" ・完了済み":""),w)));
+        picker.value=ocrWeekFocus||"";
+        const count=weekOfficialRows(ocrWeekFocus).length,done=Boolean(completed[ocrWeekFocus]);
+        const ready=!!cloud?.ready&&cloud.connected&&!!cloudState?.ocrSyncV1&&!saving&&!working84&&!busy&&!stage84.size&&!Object.keys(pendingEvents()).length;
+        btn.disabled=!ready||(!done&&!count);
+        btn.textContent=done?"週の完了を解除（自動整理を戻す）":"この週の取り込みを完了・整理";
+        $("ocrWeekStatus").textContent=(done?"完了済み・自動整理中":"未完了・画像イベントを保持")+" ／ 保存済み公式 "+count+"件"+(!cloudState?.ocrSyncV1?" ／ 先に画像イベント共有を開始してください":stage84.size||Object.keys(pendingEvents()).length?" ／ 公式イベントの登録・同期を完了してください":"");
+      }
+      $("ocrWeekSelect").onchange=()=>{ocrWeekFocus=$("ocrWeekSelect").value;renderOcrWeekStatus()};
+      $("ocrWeekComplete").onclick=async()=>{
+        const week=$("ocrWeekSelect").value,done=!!cloudState?.ocrSyncV1?.completedWeeks?.[week];
+        if(!cloud?.ready||!cloud.connected||!cloudState?.ocrSyncV1||saving||working84||busy||stage84.size||Object.keys(pendingEvents()).length||OcrEventSync.weekStart(week)!==week)return;
+        const count=weekOfficialRows(week).length;
+        if(!done&&!count)return;
+        if(!confirm(done?week+"〜"+shiftDate(week,6)+" の完了を解除し、自動整理した画像イベントを一覧に戻しますか？（個別に手動整理した行は除く）":week+"〜"+shiftDate(week,6)+" のS1〜S3公式一覧 "+count+"件が揃っていることを確認しましたか？ 完了にすると、未照合の画像イベントを一覧から自動整理します。元のOCR表・参加予定は保持します。"))return;
+        try{
+          await commitCloud(current=>{
+            const latest=OcrEventSync.state(current.ocrSyncV1);
+            if(done){delete latest.completedWeeks[week];}
+            else{
+              const rows=weekOfficialRows(week,Object.values(current.events||{}));
+              if(!rows.length||rows.length!==count)return;
+              latest.completedWeeks[week]=true;
+            }
+            current.ocrSyncV1=latest;return current;
+          });
+          refreshMonthView();
+        }catch(error){alert("週の完了状態を保存できませんでした："+error.message);}
+      };
       function renderOcrCleanup(hiddenDrafts,items){
         const count=items.filter(ocrCleanupEligible).length;
         $("ocrCleanup").hidden=!count&&!hiddenDrafts.length;
@@ -4703,6 +4737,7 @@ body{background:#fff5e9;color:#36291e}
       function showTransfer(message){
         $("eventSync").textContent=message;
         $("retryEvents").hidden=!cloud||!Object.keys(pendingEvents()).length;
+        renderOcrWeekStatus();
       }
       function connectionSummary(){
         const c=cloud;
@@ -4826,7 +4861,7 @@ body{background:#fff5e9;color:#36291e}
         if(!cloud)return;
         const state=!cloud.ready?"接続確認中":!cloud.connected?"オフライン・保存待機":saving?"保存中…":cloudState?"同期済み":"初回データを選択してください";
         status06(state);
-        updateOcrStatus();
+        updateOcrStatus();renderOcrWeekStatus();
         $("publicEventSync").disabled=!cloud.ready||!cloud.connected||!cloudState||saving||publicSyncRunning;
       }
       function report06(error){
@@ -4947,6 +4982,7 @@ body{background:#fff5e9;color:#36291e}
           await commitCloud(current=>{
             if(!sameValue(current.events,previous.events)||!sameValue(current.bookings,previous.bookings))return;
             current.events={};current.bookings=[];
+            if(current.ocrSyncV1){const ocr=OcrEventSync.state(current.ocrSyncV1);ocr.completedWeeks={};current.ocrSyncV1=ocr;}
             return current;
           });
           localStorage.setItem(resetKey,String(Date.now()));
