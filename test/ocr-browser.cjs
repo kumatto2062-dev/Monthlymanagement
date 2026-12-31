@@ -23,7 +23,7 @@ const server=http.createServer(async(req,res)=>{
  res.end(JSON.stringify(pub?publicData:saved));return}
  if(u.pathname==="/mock.js"){res.setHeader("content-type","application/javascript");res.end(mock);return}
  if(u.pathname==="/"){res.setHeader("content-type","text/html");res.end(html);return}
- if(["/ocr-sync.js","/public-event-catalog.js","/public-event-sync.js"].includes(u.pathname)){res.setHeader("content-type","application/javascript");res.end(fs.readFileSync("."+u.pathname));return}
+ if(["/ocr-sync.js","/public-event-catalog.js","/public-event-sync.js","/rank-progress.js"].includes(u.pathname)){res.setHeader("content-type","application/javascript");res.end(fs.readFileSync("."+u.pathname));return}
  res.statusCode=404;res.end();
 });
 (async()=>{await new Promise(r=>server.listen(0,"127.0.0.1",r));const url="http://127.0.0.1:"+server.address().port,c=(await import(process.env.CHROMIUM_PACKAGE||'@sparticuz/chromium')).default;
