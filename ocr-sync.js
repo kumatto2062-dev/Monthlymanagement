@@ -32,18 +32,25 @@
     return out;
   }
   function state(raw){
-    const scopes={},decisions={};
+    const scopes={},decisions={},completedWeeks={};
     if(raw&&typeof raw==="object"){
       for(const [k,v] of Object.entries(raw.scopes||{}))if(validScope(k)&&Array.isArray(v))scopes[k]=clean(v);
       for(const [k,v] of Object.entries(raw.decisions||{}))if(typeof k==="string"&&(v==="hide"||v==="keep"))decisions[k]=v;
+      for(const [k,v] of Object.entries(raw.completedWeeks||{}))if(v===true&&weekStart(k)===k)completedWeeks[k]=true;
     }
-    return {scopes,decisions};
+    return {scopes,decisions,completedWeeks};
+  }
+  // IRIAM event weeks run from Tuesday through the following Monday.
+  function weekStart(date){
+    if(typeof date!=="string"||!/^(?:20\d{2}|2100)-\d{2}-\d{2}$/.test(date))return "";
+    const d=new Date(date+"T00:00:00Z");if(!Number.isFinite(d.valueOf())||d.toISOString().slice(0,10)!==date)return "";
+    d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+5)%7));return d.toISOString().slice(0,10);
+  }
+  function coveredWeek(row,completed,official,target){
+    const w=weekStart(row.startDate);if(!w||!completed?.[w]||!target(row.rank||""))return "";
+    // The completion flag is not sufficient if the official records were cleared.
+    return official.some(o=>weekStart(o.startDate)===w&&target(o.rank||""))?w:"";
   }
   const decisionKey=(scope,row)=>JSON.stringify([scope,row.name,row.rank,row.type,row.startDate,row.endDate,row.week||""]);
-  const placeholder=name=>/[?？]{2,}|[×✕xＸ]\s*[?？]|コラボ\s*(?:未定|未公開|近日公開)|シークレット|coming\s*soon/i.test(String(name||"").normalize("NFKC"));
-  function sameSlot(row,o,rankBounds){
-    const a=rankBounds(row.rank||""),b=rankBounds(o.rank||"");
-    return Boolean(a&&b&&a[0]===b[0]&&a[1]===b[1]&&row.startDate&&row.endDate&&row.startDate===o.startDate&&row.endDate===o.endTime?.slice(0,10)&&["達成","ランキング","複合"].includes(row.type)&&row.type===o.type);
-  }
-  return {clean,key,equal,merge,state,validScope,decisionKey,placeholder,sameSlot};
+  return {clean,key,equal,merge,state,validScope,decisionKey,weekStart,coveredWeek};
 });
