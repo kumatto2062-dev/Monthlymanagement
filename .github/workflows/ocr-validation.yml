@@ -1,0 +1,18 @@
+name: OCR validation only
+on:
+  push:
+    branches: [ocr-week-browser-ci]
+permissions:
+  contents: read
+jobs:
+  ocr-validation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test test/ocr-sync.test.cjs test/ocr-week-flow.test.cjs
+      - run: npm install --no-save --no-package-lock playwright @sparticuz/chromium
+      - run: node test/ocr-browser.cjs
