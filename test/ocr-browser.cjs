@@ -43,16 +43,30 @@ const errors=[];try{
  // Real official ingestion, not a fabricated replacement row.
  const officialRows=[official("正式コラボイベント","2027-01-05","2027-01-11","ランキング","10000000-0000-0000-0000-000000000001"),official("正式企画イベント","2027-01-12","2027-01-18","ランキング","10000000-0000-0000-0000-000000000002")];
  await p.evaluate(async data=>{await receive.official(data,{keepScope:true})},officialRows);
- await m.waitForFunction(()=>collectMonthEvents().some(x=>x.row.name==="正式コラボイベント")&&!collectMonthEvents().some(x=>x.row.name==="IRIAM×???"));
- assert(await m.evaluate(()=>collectMonthEvents().some(x=>x.row.name==="未発表の別週")));
+ await m.waitForFunction(()=>collectMonthEvents().some(x=>x.row.name==="正式コラボイベント"));
+ assert(await m.evaluate(()=>collectMonthEvents().some(x=>x.row.name==="IRIAM×???")));
  await m.evaluate(()=>{setView("import");document.querySelector("#review85").open=true;document.querySelector("#filter84").value="all";render84()});
- await m.locator("#ocrCleanup").waitFor({state:"visible"});
- await m.locator("#ocrSelectAll").click();await m.locator("#ocrHideSelected").click();
+ await m.locator("#ocrWeekSelect").selectOption("2027-01-05");
+ await m.locator("#ocrWeekComplete").click();
+ await m.waitForFunction(()=>!collectMonthEvents().some(x=>x.row.name==="IRIAM×???"));
+ await p.waitForFunction(()=>!collectMonthEvents().some(x=>x.row.name==="IRIAM×???"));
+ assert(await m.evaluate(()=>collectMonthEvents().some(x=>x.row.name==="画像だけの別イベント")));
+ assert(await m.evaluate(()=>collectMonthEvents().some(x=>x.row.name==="未発表の別週")));
+ await m.locator("#ocrWeekSelect").selectOption("2027-01-12");
+ await m.locator("#ocrWeekComplete").click();
  await m.waitForFunction(()=>!collectMonthEvents().some(x=>x.row.name==="画像だけの別イベント"));
  await p.waitForFunction(()=>!collectMonthEvents().some(x=>x.row.name==="画像だけの別イベント"));
  await m.evaluate(()=>{document.querySelector("#ocrRestoreList details").open=true});
  await m.locator("#ocrRestoreList p").filter({hasText:"画像だけの別イベント"}).getByRole("button",{name:"復元"}).click();
  await p.waitForFunction(()=>collectMonthEvents().some(x=>x.row.name==="画像だけの別イベント"));
+ await m.locator("#ocrWeekSelect").selectOption("2027-01-05");
+ await m.locator("#ocrWeekComplete").click();
+ await m.waitForFunction(()=>collectMonthEvents().some(x=>x.row.name==="IRIAM×???"));
+ await m.locator("#ocrWeekComplete").click();
+ await m.waitForFunction(()=>!collectMonthEvents().some(x=>x.row.name==="IRIAM×???"));
+ // Unannounced week cannot be marked accidentally.
+ await m.locator("#ocrWeekSelect").selectOption("2027-01-19");
+ assert(await m.locator("#ocrWeekComplete").isDisabled());
  // Add new event and confirm auto sync to both devices without touching old scope.
  await p.evaluate(row=>{rows.push(row);saveDraft();render()},fixture("追加イベント","2027-01-26","2027-02-01"));
  await m.waitForFunction(()=>collectMonthEvents().some(x=>x.row.name==="追加イベント"));
@@ -60,13 +74,13 @@ const errors=[];try{
  assert.equal(JSON.parse(saved).ocrSyncV1.scopes["2026-12/S1～S3"].length,1);
  assert.equal(JSON.parse(saved).events["10000000-0000-0000-0000-000000000001"].name,"正式コラボイベント");
  assert.equal(publicWrites,0);assert.deepEqual(errors,[]);
- // A conflicting real OCR event or an existing booking prevents automatic cleanup.
- assert(await p.evaluate(()=>{const placeholder=rows.find(r=>r.name==="IRIAM×???");const competing={...placeholder,name:"同期間の別イベント"};rows.push(competing);const visible=!ocrDisposition(placeholder,activeGroup).hidden;rows.pop();return visible}));
+ // A completed week removes all unmatched image rows, regardless of name, but preserves bookings and unknown dates.
+ assert(await p.evaluate(()=>{const placeholder=rows.find(r=>r.name==="IRIAM×???");const competing={...placeholder,name:"同期間の別イベント"};const hidden=ocrDisposition(competing,activeGroup).hidden;return hidden&&!ocrDisposition({...competing,startDate:""},activeGroup).hidden}));
  assert(await p.evaluate(()=>{const placeholder=rows.find(r=>r.name==="IRIAM×???");cloudState.bookings.push({key:eventKey(placeholder),name:placeholder.name,startDate:placeholder.startDate,endDate:placeholder.endDate});const visible=!ocrDisposition(placeholder,activeGroup).hidden;cloudState.bookings.pop();return visible}));
  // Delete one newly entered row and ensure only that row is synced away.
  await p.evaluate(()=>{rows=rows.filter(r=>r.name!=="追加イベント");saveDraft();render()});
  await m.waitForFunction(()=>!collectMonthEvents().some(x=>x.row.name==="追加イベント"));
  assert.equal(JSON.parse(saved).ocrSyncV1.scopes["2026-12/S1～S3"].length,1);
  assert.deepEqual(errors,[]);
- console.log("PASS: PC 4 rows (2 months) -> mobile, official import, placeholder removal, unchecked week preserved, manual cleanup & restore, new row auto sync and reload, planner and public catalog unchanged", {writes});
+ console.log("PASS: PC 4 rows (2 months) -> mobile, official import, completed-week automatic cleanup, unmarked week preserved, reopen and individual restore, new row auto sync and reload, planner and public catalog unchanged", {writes});
  }finally{await br.close();server.close();}})().catch(e=>{console.error(e);server.close();process.exit(1)});
