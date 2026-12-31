@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>IRIAM Event Collector v0.8.13</title>
+    <title>IRIAM Event Collector v0.8.14</title>
     <script src="https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js"></script>
     <style>
       * {
@@ -687,7 +687,7 @@ body{background:#fff5e9;color:#36291e}
 </head>
   <body>
     <main class="proposal-app">
-      <header class="mast"><div><h1>IRIAM イベント手帳</h1><small>イベントとランク計画 ・ v0.8.13</small></div><button id="top-import">＋ イベント取り込み</button></header>
+      <header class="mast"><div><h1>IRIAM イベント手帳</h1><small>イベントとランク計画 ・ v0.8.14</small></div><button id="top-import">＋ イベント取り込み</button></header>
 <section id="cloudPanel" aria-label="同期">
  <div class="sync-bar"><strong>同期</strong><span id="syncLabel" role="status">端末に保存中</span><button type="button" id="syncSettings" class="secondary" aria-expanded="false" aria-controls="cloudDetails">設定</button><button id="signOut06" hidden>ログアウト</button></div>
  <div class="sync-alert"><span id="eventSync" role="status"></span><button id="retryEvents" hidden>未同期のイベントを再送</button></div>
@@ -699,7 +699,8 @@ body{background:#fff5e9;color:#36291e}
    <label>パスワード<input id="password06" type="password" autocomplete="current-password" required></label>
    <button id="connect06">ログインして同期</button>
   </form>
-  <p id="cloudNote">初回は同じアカウントでログインし、移行用JSONを読み込んでください。同期対象はランク計画・実績・備考・公式イベント・参加予定です。OCR作業は端末ごとに保存します。</p>
+  <p id="cloudNote">初回は同じアカウントでログインし、移行用JSONを読み込んでください。同期対象はランク計画・実績・備考・公式イベント・参加予定です。画像のイベント表も同期できます。元画像・OCRテキストは端末に保存します。</p>
+  <div class="public-event-share" aria-label="画像イベント同期"><strong>画像OCRイベントの端末間同期（本人のみ）</strong><p id="ocrSyncStatus" role="status">PCで取り込んだ画像イベント表を共有できます。元画像とOCRテキストはこの端末に保存されます。</p><button id="ocrSyncNow" class="secondary" type="button" disabled>画像イベントの共有を開始／再同期</button></div>
   <div class="public-event-share" aria-label="ボーダー管理連携"><strong>ボーダー管理への公式イベント連携</strong><p id="publicEventStatus" role="status">ログイン後に連携できます。</p><p class="public-event-explain">公開するのは確定した公式イベントID・開催日・対象ランク・形式・難易度・検証用の事前取得フラグのみ。ランク計画、参加予定、備考、名称の自由入力、画像、アカウント情報は公開しません。初回のみ共有を開始し、その後は保存済みの公式イベント変更を自動同期します。</p><button type="button" class="secondary" id="publicEventSync" disabled>公式イベントの公開共有を開始／再同期</button></div>
   <div class="flex"><button hidden class="danger" id="clearEvents06">同期したイベント・参加予定を削除</button><button id="saveCopy06" class="secondary">バックアップを保存</button>
    <label id="importLabel06">移行用JSONを選択<input type="file" accept=".json" id="loadCopy06"></label>
@@ -790,6 +791,7 @@ body{background:#fff5e9;color:#36291e}
       <label>集計範囲 <select id="range84"><option value="s">S1〜S3対象</option><option value="all">全ランク</option></select></label>
       <label>表示 <select id="filter84"><option value="changes">差分・未確認のみ</option><option value="all">全件</option></select></label>
     </div>
+    <div class="public-event-share" id="ocrCleanup" hidden><strong>画像のみのイベントを整理</strong><p>公式に該当する期間の未照合行を選んで一覧から除外できます。公式の取り込み漏れを考慮し、仮名以外は確認してから整理します。元のOCR表・参加予定は保持します。</p><button id="ocrSelectAll" type="button" class="secondary">候補を全選択</button> <button id="ocrHideSelected" type="button" class="secondary" disabled>選んだ候補を整理</button><p id="ocrCleanupStatus" role="status"></p><div id="ocrRestoreList"></div></div>
     <ul id="list84"></ul>
   </details>
 </section>
@@ -1027,6 +1029,7 @@ body{background:#fff5e9;color:#36291e}
     </main>
     <script src="public-event-catalog.js"></script>
     <script src="public-event-sync.js"></script>
+    <script src="ocr-sync.js"></script>
     <script>
       const $ = (id) => document.getElementById(id);
       let rows = [],
@@ -1375,6 +1378,7 @@ body{background:#fff5e9;color:#36291e}
         try {
           localStorage.setItem(draftKey + "/" + currentScope(), draft);
           localStorage.setItem(draftKey + "/active", currentScope());
+          queueOcrSync();
           $("draft-status").textContent =
             "編集中の表とOCRテキストをこのブラウザに保存済み";
         } catch {
@@ -2758,6 +2762,7 @@ body{background:#fff5e9;color:#36291e}
           lockProcessing(false);
           await refreshCollection(true);
           refreshMonthView();
+          queueOcrSync();
         }
         return completed;
       }
@@ -3254,7 +3259,7 @@ body{background:#fff5e9;color:#36291e}
       function render84(){
         if(!$("month84"))return;
         $("month84").value=activeMonth;
-        const all=$("range84").value==="all", loaded=[], input=[];
+        const all=$("range84").value==="all", loaded=[], input=[], hiddenDrafts=[];
         let unparsedCount=0;
         for(const group of imageGroups){
           const current=group===activeGroup;
@@ -3262,7 +3267,7 @@ body{background:#fff5e9;color:#36291e}
           const list=(draft?.rows||[]).map((row,index)=>({row,index})).filter(x=>x.row.source!=="demo"&&x.row.name?.trim());
           const uns=(draft?.unparsed||[]).length;
           if(list.length||uns){loaded.push(group);unparsedCount+=uns;}
-          list.forEach(x=>input.push({...x,group}));
+          list.forEach(x=>{const disposition=ocrDisposition(x.row,group);if(disposition.hidden)hiddenDrafts.push({...x,group,disposition});else input.push({...x,group});});
         }
         const months=unknownMonths84();
         const refs=new Map(Object.values(officialList).map(o=>[o.eventId,{o,reviewMonth:months[o.eventId]}]));
@@ -3274,6 +3279,7 @@ body{background:#fff5e9;color:#36291e}
           }catch{refs.set(id,{o,staged:true,changed:true});}
         }
         const items=monthRows84(activeMonth,input,[...refs.values()],all);
+        renderOcrCleanup(hiddenDrafts,items);
         const count=k=>items.filter(x=>x.kind===k).length;
         $("summary84").textContent=activeMonth+" ／ 公式・日付とランク確認 "+items.filter(x=>x.complete).length+"件 ／ 公式・情報不足 "+count("公式・情報不足")+"件 ／ 画像のみ・仮 "+count("画像のみ・仮")+"件 ／ 照合候補 "+count("照合候補")+"件";
         const expected=all?imageGroups:[imageGroups[0]];
@@ -3287,6 +3293,9 @@ body{background:#fff5e9;color:#36291e}
           line.append(textNode("strong",x.kind+"："));
           if(row.url){const link=textNode("a",row.name);link.href=row.url;link.target="_blank";link.rel="noopener noreferrer";line.append(link);}
           else line.append(row.name);
+          if(ocrCleanupEligible(x)){
+            const label=textNode("label"," 整理対象として選択");const check=document.createElement("input");check.type="checkbox";check.className="ocr-cleanup-check";check.dataset.keys=JSON.stringify(x.groups.map(g=>OcrEventSync.decisionKey(scope(activeMonth,g),row)));check.onchange=updateOcrSelection;label.prepend(check);line.append(document.createElement("br"),label);
+          }
           line.append(textNode("div",period(row)+" ／ "+(row.rank||"ランク未確認")+(x.staged?" ／ 保存前":"")));
           if(row.week&&!row.startDate)line.append(textNode("div","画像掲載週: "+row.week+"（開催日ではありません）"));
           if(x.diff.length){
@@ -3312,6 +3321,7 @@ body{background:#fff5e9;color:#36291e}
           }
           $("list84").append(line);
         }
+        updateOcrSelection();
         $("commit84").disabled=!stage84.size||working84||busy;
         $("run84").disabled=working84||busy;
         sync85();
@@ -3544,6 +3554,7 @@ body{background:#fff5e9;color:#36291e}
         for (const group of imageGroups) {
           const list = group === activeGroup ? rows : storedBatchDraft(scope(activeMonth, group))?.rows || [];
           list.forEach((row, index) => {
+            if(ocrDisposition(row,group).hidden)return;
             const bounds = rankBounds(row.rank || "");
             const complete = bounds && valid(row);
             const linked=officialInfo(row);
@@ -4458,6 +4469,162 @@ body{background:#fff5e9;color:#36291e}
       }
       const cloudConfig={"apiKey": "AIzaSyB6SdGnGZHAdEFYkjqJgJyqNWKW6tX0UuU", "authDomain": "bordermanagement-ecc46.firebaseapp.com", "databaseURL": "https://bordermanagement-ecc46-default-rtdb.firebaseio.com/", "projectId": "bordermanagement-ecc46", "storageBucket": "bordermanagement-ecc46.firebasestorage.app", "messagingSenderId": "1008015540514", "appId": "1:1008015540514:web:6bb448f77a9b9b541e257b", "measurementId": "G-MGJ2717PMP"};
       let cloud=null,cloudState=null,connecting=false,saving=false;
+      // OCR sync is intentionally separate from the public official-event catalog.
+      // The baseline belongs to one account on this browser; local edits can be
+      // merged transactionally with remote rows without replacing another scope.
+      let ocrTimer=0,ocrRunning=false,ocrAgain=false,ocrManual=false,ocrMessage="",ocrBaseUid="",ocrBase={};
+      function readOcrBase(){
+        if(!cloud)return {};
+        if(ocrBaseUid!==cloud.uid){
+          ocrBaseUid=cloud.uid;
+          try{ocrBase=JSON.parse(localStorage.getItem("iriam-ocr-sync-base-v1/"+cloud.uid)||"{}");}catch{ocrBase={};}
+          ocrBase=OcrEventSync.state({scopes:ocrBase}).scopes;
+        }
+        return ocrBase;
+      }
+      function localOcrScopes(){
+        const keys=new Set([currentScope(),...sessionDrafts.keys()]);
+        for(let i=0;i<localStorage.length;i++){
+          const key=localStorage.key(i);
+          if(key?.startsWith(draftKey+"/"))keys.add(key.slice(draftKey.length+1));
+        }
+        const result={};
+        for(const k of keys){
+          if(!OcrEventSync.validScope(k))continue;
+          const list=k===currentScope()?rows:storedBatchDraft(k)?.rows;
+          if(!Array.isArray(list)||list.some(r=>r?.source==="demo"))continue;
+          result[k]=OcrEventSync.clean(list);
+        }
+        return result;
+      }
+      function updateOcrStatus(message){
+        if(typeof message==="string")ocrMessage=message;
+        const enabled=!!cloudState?.ocrSyncV1;
+        $("ocrSyncNow").disabled=!cloud?.ready||!cloud.connected||!cloudState||saving||ocrRunning;
+        $("ocrSyncNow").textContent=enabled?"画像イベントを再同期":"画像イベントの共有を開始";
+        $("ocrSyncStatus").textContent=ocrMessage||(enabled?"画像イベントを自動同期します。":cloudState?"最初に画像イベントを保存したPCで共有を開始してください。":"ログインしてから画像イベントを同期できます。");
+      }
+      function queueOcrSync(){
+        if(!cloud?.ready||!cloud.connected||!cloudState||!cloudState.ocrSyncV1&&!ocrManual)return;
+        if(ocrRunning){ocrAgain=true;return;}
+        clearTimeout(ocrTimer);ocrTimer=setTimeout(runOcrSync,650);
+      }
+      function putOcrScope(k,newRows){
+        const active=k===currentScope(),old=active?{rows,unparsed,source,ocrText,raw:$("raw").value,filter:$("filter").value}:storedBatchDraft(k);
+        if(old?.rows?.some(r=>r.source==="demo"))return false;
+        const keep=(old?.rows||[]).filter(r=>!r.name?.trim());
+        if(OcrEventSync.equal(old?.rows,newRows))return false;
+        const payload={...old,rows:[...normalizeRows(newRows),...keep],unparsed:old?.unparsed||[],source:old?.source||"ocr",ocrText:old?.ocrText||"",raw:old?.raw||"",filter:old?.filter||"all",month:k.slice(0,7),group:k.slice(8)};
+        const draft=JSON.stringify(payload);
+        // Store before replacing the active editor so a storage failure never loses it.
+        localStorage.setItem(draftKey+"/"+k,draft);sessionDrafts.set(k,draft);
+        if(active){localStorage.setItem(draftKey+"/active",k);rows=payload.rows;render();}
+        return true;
+      }
+      async function runOcrSync(){
+        if(ocrRunning||!cloud?.ready||!cloud.connected||!cloudState||!cloudState.ocrSyncV1&&!ocrManual)return;
+        if(saving||connecting||busy||working84||draftTimer){queueOcrSync();return;}
+        const session=cloud,manual=ocrManual;ocrManual=false;ocrRunning=true;updateOcrStatus("画像イベントを確認中…");
+        try{
+          const local=localOcrScopes(),base=readOcrBase(),remote=OcrEventSync.state(cloudState.ocrSyncV1);
+          const pending=Object.keys(local).filter(k=>!OcrEventSync.equal(base[k],local[k]));
+          const needsWrite=!cloudState.ocrSyncV1&&manual||pending.some(k=>!OcrEventSync.equal(OcrEventSync.merge(base[k],local[k],remote.scopes[k]),remote.scopes[k]));
+          let shared=remote;
+          if(needsWrite){
+            const raw=await commitCloud(current=>{
+              const latest=OcrEventSync.state(current.ocrSyncV1);
+              for(const k of pending)latest.scopes[k]=OcrEventSync.merge(base[k],local[k],latest.scopes[k]);
+              current.ocrSyncV1=latest;return current;
+            });
+            shared=OcrEventSync.state(JSON.parse(raw).ocrSyncV1);
+          }
+          if(cloud!==session)return;
+          const latestLocal=localOcrScopes(),nextBase={...base};let changed=false,again=false;
+          for(const k of new Set([...Object.keys(shared.scopes),...Object.keys(local),...Object.keys(base)])){
+            if(!OcrEventSync.validScope(k))continue;
+            // Editing during a transaction is reconciled as a new delta, not lost.
+            const newRows=OcrEventSync.merge(local[k],latestLocal[k]??local[k],shared.scopes[k]);
+            changed=putOcrScope(k,newRows)||changed;
+            nextBase[k]=shared.scopes[k]||[];
+            if(!OcrEventSync.equal(newRows,shared.scopes[k]))again=true;
+          }
+          localStorage.setItem("iriam-ocr-sync-base-v1/"+session.uid,JSON.stringify(nextBase));ocrBase=nextBase;
+          const count=Object.values(shared.scopes).reduce((n,a)=>n+a.length,0);
+          updateOcrStatus("画像イベント "+count+"件 同期済み（元画像・OCRテキストは端末保存）");
+          if(changed)refreshMonthView();
+          if(again)setTimeout(queueOcrSync,100);
+        }catch(error){updateOcrStatus("画像イベント同期を保留しました。端末のデータは保持しています："+error.message);}
+        finally{ocrRunning=false;updateOcrStatus();if(ocrAgain){ocrAgain=false;queueOcrSync();}}
+      }
+      $("ocrSyncNow").onclick=()=>{
+        if(!cloud?.ready||!cloudState||!cloud.connected||saving||ocrRunning)return;
+        if(!cloudState.ocrSyncV1&&!confirm("この端末の全月・全区分の画像イベント表を本人専用の保存先へ同期します。公式イベントや計画は変更せず、元画像・OCRテキストは端末に残ります。開始しますか？"))return;
+        ocrManual=true;clearTimeout(ocrTimer);void runOcrSync();
+      };
+      function ocrDecision(row,group){
+        return (cloudState?.ocrSyncV1?.decisions||{})[OcrEventSync.decisionKey(scope(activeMonth,group),row)];
+      }
+      function ocrBooked(row){
+        return bookings().some(b=>b.key===eventKey(row)||(b.name===row.name&&b.startDate===row.startDate&&b.endDate===row.endDate));
+      }
+      function savedOfficialRows(){
+        return Object.values(cloud?cloudState?.events||{}:officialList);
+      }
+      function ocrDisposition(row,group){
+        if(!row?.name?.trim()||row.source==="demo"||ocrBooked(row))return {hidden:false};
+        const decision=ocrDecision(row,group);
+        if(decision==="keep")return {hidden:false};
+        // A saved explicit or normal name match already collapses through officialInfo.
+        if(row.eventId||row.official)return {hidden:false};
+        if(decision==="hide"&&!officialInfo(row))return {hidden:true,reason:"手動整理"};
+        if(!row.skipAuto&&OcrEventSync.placeholder(row.name)){
+          const candidates=savedOfficialRows().filter(o=>OcrEventSync.sameSlot(row,o,rankBounds));
+          if(candidates.length===1){
+            const otherRows=imageGroups.flatMap(g=>g===activeGroup?rows:storedBatchDraft(scope(activeMonth,g))?.rows||[]);
+            const competing=otherRows.some(r=>r.name?.trim()&&nameKey(r.name)!==nameKey(row.name)&&OcrEventSync.sameSlot(r,candidates[0],rankBounds));
+            if(!competing)return {hidden:true,reason:"正式名称へ置換："+candidates[0].name};
+          }
+        }
+        return {hidden:false};
+      }
+      function ocrCleanupEligible(x){
+        const row=x.row;
+        if(!x.groups.length||!["画像のみ・仮","照合候補"].includes(x.kind)||officialInfo(row)||ocrBooked(row)||!row.startDate||!row.endDate)return false;
+        const a=rankBounds(row.rank||"");if(!a)return false;
+        return savedOfficialRows().some(o=>{const b=rankBounds(o.rank||"");return b&&a[0]<=b[1]&&b[0]<=a[1]&&o.startDate&&o.endTime&&row.startDate<=o.endTime.slice(0,10)&&row.endDate>=o.startDate;});
+      }
+      async function setOcrDecisions(keys,value){
+        if(!cloud?.ready||!cloud.connected||!cloudState||saving){alert("ログイン・同期の接続を確認してください。");return;}
+        if(!cloudState.ocrSyncV1){alert("先に設定から画像イベントの共有を開始してください。");return;}
+        try{
+          await commitCloud(current=>{const data=OcrEventSync.state(current.ocrSyncV1);for(const key of keys)data.decisions[key]=value;current.ocrSyncV1=data;return current;});
+          refreshMonthView();
+        }catch(error){alert("整理を保存できませんでした："+error.message);}
+      }
+      function renderOcrCleanup(hiddenDrafts,items){
+        const count=items.filter(ocrCleanupEligible).length;
+        $("ocrCleanup").hidden=!count&&!hiddenDrafts.length;
+        $("ocrSelectAll").hidden=!count;$("ocrHideSelected").hidden=!count;
+        $("ocrCleanupStatus").textContent="整理候補 "+count+"件 ／ 整理済み "+hiddenDrafts.length+"件（OCR表の元データは保持）";
+        const div=$("ocrRestoreList");div.replaceChildren();
+        if(hiddenDrafts.length){
+          const details=document.createElement("details");details.append(textNode("summary","整理済みを見る・復元する"));
+          for(const {row,group,disposition} of hiddenDrafts){
+            const p=textNode("p",row.name+" ／ "+disposition.reason+" ");
+            const btn=textNode("button","復元","secondary");btn.type="button";btn.onclick=()=>setOcrDecisions([OcrEventSync.decisionKey(scope(activeMonth,group),row)],"keep");p.append(btn);details.append(p);
+          }
+          div.append(details);
+        }
+      }
+      function updateOcrSelection(){
+        $("ocrHideSelected").disabled=![...document.querySelectorAll(".ocr-cleanup-check")].some(c=>c.checked);
+      }
+      $("ocrSelectAll").onclick=()=>{document.querySelectorAll(".ocr-cleanup-check").forEach(c=>c.checked=true);updateOcrSelection();};
+      $("ocrHideSelected").onclick=()=>{
+        const selected=[...document.querySelectorAll(".ocr-cleanup-check:checked")],keys=selected.flatMap(c=>JSON.parse(c.dataset.keys));
+        if(keys.length&&confirm(selected.length+"件の画像だけのイベントを一覧から除外します。公式イベント・参加予定・元OCR表は削除しません。続けますか？"))void setOcrDecisions(keys,"hide");
+      };
+
       let publicSyncTimer=0,publicSyncRunning=false,publicSyncAgain=false,publicManualInProgress=false,publicLastKey="";
       function publicStatus(message){$("publicEventStatus").textContent=message;$("publicEventSync").disabled=!cloud?.ready||!cloud?.connected||!cloudState||saving||publicSyncRunning;}
       function queuePublicSync(){
@@ -4659,6 +4826,7 @@ body{background:#fff5e9;color:#36291e}
         if(!cloud)return;
         const state=!cloud.ready?"接続確認中":!cloud.connected?"オフライン・保存待機":saving?"保存中…":cloudState?"同期済み":"初回データを選択してください";
         status06(state);
+        updateOcrStatus();
         $("publicEventSync").disabled=!cloud.ready||!cloud.connected||!cloudState||saving||publicSyncRunning;
       }
       function report06(error){
@@ -4689,10 +4857,11 @@ body{background:#fff5e9;color:#36291e}
           },{applyLocally:false});
           if(!result.committed)throw Error("別の端末で同じ項目が更新されました。最新の内容を確認して再編集してください。");
           session.write="成功";
+          return result.snapshot.val();
         }catch(error){
           session.write=denied(error)?"拒否":"未確認";throw error;
         }finally{
-          saving=false;cloudStatus();queuePublicSync();
+          saving=false;cloudStatus();queuePublicSync();queueOcrSync();
           if(!uploading && session.write==="成功")queueMicrotask(flushPending);
         }
       }
@@ -4704,9 +4873,9 @@ body{background:#fff5e9;color:#36291e}
         $("clearEvents06").hidden=!cloudState;
         $("startLocal06").hidden=!!cloudState;
         $("importLabel06").hidden=!!cloudState;
-        $("cloudNote").textContent=cloudState?"同じアカウントの端末で自動同期します。OCRの下書きはこの端末に保存されます。":"初回のみ移行用JSONを選ぶか、端末の内容で開始します。";
+        $("cloudNote").textContent=cloudState?"同じアカウントの端末で自動同期します。画像イベント表は共有開始後に同期します。元画像とOCRテキストは端末に保存されます。":"初回のみ移行用JSONを選ぶか、端末の内容で開始します。";
         if(cloudState && !cloud.started){$("cloudDetails").open=false;cloud.started=true;}
-        cloudStatus();queueMicrotask(flushPending);queuePublicSync();
+        cloudStatus();queueMicrotask(flushPending);queuePublicSync();queueOcrSync();
       }
       let auth06,authAPI;
       async function connect06(email,password){
@@ -4731,7 +4900,7 @@ body{background:#fff5e9;color:#36291e}
           });
           session.stopConnection=db.onValue(db.ref(database,".info/connected"),snap=>{
             session.connected=snap.val()===true;
-            if(cloud===session && !session.error){cloudStatus();if(session.connected){publicLastKey="";queueMicrotask(flushPending);queuePublicSync();}else publicStatus("オフライン：公開イベント同期は接続後に行います。");}
+            if(cloud===session && !session.error){cloudStatus();if(session.connected){publicLastKey="";queueMicrotask(flushPending);queuePublicSync();queueOcrSync();}else publicStatus("オフライン：公開イベント同期は接続後に行います。");}
           });
           session.stopData=db.onValue(session.ref,snap=>{
             if(session!==cloud)return;
@@ -4794,7 +4963,7 @@ body{background:#fff5e9;color:#36291e}
       initializeCatalog();
       setupPortalCollection();
       restoreDraft(true);
-      if(!localStorage.getItem(draftKey+"/active"))$("month").value=activeMonth=todayJST().slice(0,7);
+      if(!localStorage.getItem(draftKey+"/active")){$("month").value=activeMonth=todayJST().slice(0,7);restoreDraft();}
       refreshMonthView();
       renderBatchFields();
       render();
