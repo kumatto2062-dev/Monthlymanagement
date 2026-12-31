@@ -718,6 +718,17 @@ body{background:#fff5e9;color:#36291e}
 .rank-progress-after{font-size:13px;font-weight:700;background:#fff2e1;border-radius:7px;padding:6px 8px;color:#70401f}
 .rank-progress-note{display:block;font-size:10px;color:#756b61;margin-top:6px;line-height:1.4}
 @media(max-width:460px){.rank-progress-panel{padding:9px}.rank-progress-cards{gap:6px}.rank-progress-card{padding:7px}.rank-progress-card[data-reached="true"]{padding:6px}.rank-progress-label{font-size:11px}.rank-progress-head{gap:5px}.rank-progress-title{font-size:14px}.rank-progress-meta{gap:5px 8px}}
+
+.daily-goals{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 8px;align-items:center}
+.daily-goal-chip{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;font-size:12px;font-weight:650;border:1px solid #bcd9c6;border-radius:6px;padding:3px 7px;background:#f3faf5;color:#245e43}
+.daily-goal-chip[data-kind="up"]{background:#fff6dc;border-color:#ebcc83;color:#895600}
+.daily-goal-chip strong{font-weight:850;font-variant-numeric:tabular-nums}
+.daily-goal-chip[data-reached="true"]{background:#e3f2e8;border-color:#76b69a}
+.daily-goal-chip[data-kind="up"][data-reached="true"]{background:#ffe59e;border-color:#d7a53a}
+#month-grid .rankCell .daily-goals{display:grid;gap:2px;padding:0;margin:1px auto 0;width:100%;max-width:100%}
+#month-grid .rankCell .daily-goal-chip{display:flex;justify-content:space-between;gap:1px;font-size:clamp(8px,2.3vw,12px);line-height:1.15;padding:2px 2px;border-radius:3px;background:#f3faf5;border:1px solid #bcd9c6;color:#245e43}
+#month-grid .rankCell .daily-goal-chip[data-kind="up"]{background:#fff6dc;border-color:#ebcc83;color:#895600}
+@media(max-width:460px){.daily-goals{padding:0 8px 7px;gap:5px}.daily-goal-chip{font-size:11px;padding:3px 6px}}
 </style>
 </head>
   <body>
@@ -4039,6 +4050,22 @@ body{background:#fff5e9;color:#36291e}
         $("saveDay").disabled=false;
         if(saved)$("editor").close();
       };
+      function dailyGoalBadges(day,compact){
+        if(!day||day.shortage)return null;
+        const wrap=textNode("span","",compact?"daily-goals compact":"daily-goals");
+        wrap.setAttribute("aria-label","日別スコア反映後の残ポイント");
+        for(const g of RankProgress.goals(day.before.rank,day.sum)){
+          const chip=textNode("span","", "daily-goal-chip");chip.dataset.kind=g.kind;
+          chip.dataset.reached=String(g.remaining===0);
+          chip.dataset.remaining=String(g.remaining);
+          chip.title=g.label+(g.remaining===0?"基準に到達（予定・実績反映後）":"まであと"+g.remaining+"pt（予定・実績反映後）");
+          chip.setAttribute("aria-label",chip.title);
+          chip.append(textNode("span",compact?(g.kind==="keep"?"K":"UP"):g.label,"daily-goal-name"),
+            textNode("strong",g.remaining===0?(compact?"✓":"到達"):(compact?g.remaining+"pt":"あと"+g.remaining+"pt")));
+          wrap.append(chip);
+        }
+        return wrap;
+      }
       function rankButton(date,time){
         const button=document.createElement("button"),day=timeline.get(date);
         button.className="rankCell"+(date===todayJST()?" current":"");
@@ -4049,6 +4076,7 @@ body{background:#fff5e9;color:#36291e}
         const {entry,before,score}=day;
         button.append(textNode("span",before.rank+" 残"+before.left),textNode("span",displayScore(score),"score"+(entry.actual!=null?" done":"")),
           textNode("span","計"+day.sum+" P"+day.pass));
+        const daily=dailyGoalBadges(day,true);if(daily)button.append(daily);
         if(day.result||day.shortage){const badge=textNode("span",day.shortage?"不足":day.result,"result");badge.dataset.result=day.shortage?"不足":day.result;button.append(badge);}
         if(entry.note)button.append(textNode("span",entry.note,"memo"));
         button.title=date+"　計画 "+displayScore(day.plan)+"　実績 "+(entry.actual==null?"未入力":displayScore(entry.actual))+"　"+(entry.note||"");
@@ -4080,11 +4108,12 @@ body{background:#fff5e9;color:#36291e}
         ])list.append(textNode("dt",label),textNode("dd",value));
         details.append(list);tools.append(edit,details);li.append(tools);
       }
-      function rankMonth86(month,first,last,shared){
+      function rankMonth86(month,first,last,shared,showDaily=false){
         const wrap=textNode("div","","rank-sheet");
         const hero=textNode("div","","rank-hero"),heading=textNode("h2",month.replace("-","年")+"月","rank-month");
         hero.append(textNode("p","ランク計画一覧","rank-kicker"),heading,
           textNode("p",shared?"ライバー向け｜計画と備考を掲載。":"ライバー向け｜備考は日付ごとに表示。実績やスキパ残数は「管理詳細」で確認できます。","rank-intro"));
+        if(showDaily)hero.append(textNode("p","日別の残ポイントは予定反映後（実績があれば実績優先）","rank-intro"));
         wrap.append(hero);
         const entries=[];
         for(let date=first;date<=last;date=shiftDate(date,1)){
@@ -4137,6 +4166,7 @@ body{background:#fff5e9;color:#36291e}
             row.append(notes);
           }
           li.append(row);
+          if(showDaily){const badges=dailyGoalBadges(timeline.get(date),false);if(badges)li.append(badges);}
           if(!shared)appendRankDetails86(li,timeline.get(date),date);
           dayList.append(li);
         }
@@ -4183,7 +4213,7 @@ body{background:#fff5e9;color:#36291e}
           $("warning").append("スキパ不足のため以降の計算を保留中です。 ",fix);
         }else if(last<planner.base.date)$("warning").textContent="計算開始日 "+planner.base.date+" より前です。";
         if(mode!=="table")return;
-        $("planTable").append(rankMonth86(activeMonth,first,last,!showRankAdmin));
+        $("planTable").append(rankMonth86(activeMonth,first,last,!showRankAdmin,true));
       }
       $("shareMonth").onclick=()=>{
         const grid=$("month-grid").cloneNode(true);
@@ -4204,7 +4234,7 @@ body{background:#fff5e9;color:#36291e}
         const heights=dates.map(date=>{
           const day=timeline.get(date);
           if(shared)return 146;
-          return 128+(day?.result||day?.shortage?22:0)+(day?.entry.note?22:0);
+          return 128+(day&&!day.shortage?34:0)+(day?.result||day?.shortage?22:0)+(day?.entry.note?22:0);
         });
         week.style.gridTemplateRows=(shared?"var(--public-day-height)":Math.max(...heights)+"px")+(items.length?" repeat("+items.length+",auto)":"");
         dates.forEach((date,i)=>{
@@ -4391,7 +4421,7 @@ body{background:#fff5e9;color:#36291e}
 
         document.querySelectorAll("[data-mode]").forEach(button=>button.setAttribute("aria-pressed",String(button.dataset.mode===mode)));
         const list=bookings();
-        $("plan-help").textContent=mode==="calendar"?"日付を押して編集。オレンジは計画、青は実績、Pはスキパ残数です。":mode==="table"?"ライバー向けの計画と備考です。編集する場合は「編集・管理詳細を表示」、広く共有する場合は「公開用」を選んでください。":calendar?"公開用プレビューです。共有する場合は「公開用HTMLを保存」を使ってください。":"開始日と終了日が両方同じイベントは、いずれか1件を選んでください。";
+        $("plan-help").textContent=mode==="calendar"?"日付を押して編集。K＝キープ、UP＝アップまで残り（実績優先）。橙＝計画、青＝実績、P＝スキパ残数。":mode==="table"?"ライバー向けの計画と備考です。編集する場合は「編集・管理詳細を表示」、広く共有する場合は「公開用」を選んでください。":calendar?"公開用プレビューです。共有する場合は「公開用HTMLを保存」を使ってください。":"開始日と終了日が両方同じイベントは、いずれか1件を選んでください。";
         $("month-board").hidden=!calendar;$("week-label").hidden=calendar;
         if(calendar)drawCalendar(first,last,events,list);
         if(mode==="table" || mode==="public"){
